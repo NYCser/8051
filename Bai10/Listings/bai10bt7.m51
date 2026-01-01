@@ -1,0 +1,71 @@
+BL51 BANKED LINKER/LOCATER V6.22.2.0                                                    12/31/2025  09:08:55  PAGE 1
+
+
+BL51 BANKED LINKER/LOCATER V6.22.2.0, INVOKED BY:
+C:\KEIL_V5\C51\BIN\BL51.EXE .\Objects\bai10bt7.obj TO .\Objects\bai10bt7 PRINT (.\Listings\bai10bt7.m51)
+
+
+INPUT MODULES INCLUDED:
+  .\Objects\bai10bt7.obj (BAI10BT7)
+
+
+LINK MAP OF MODULE:  .\Objects\bai10bt7 (BAI10BT7)
+
+
+            TYPE    BASE      LENGTH    RELOCATION   SEGMENT NAME
+            -----------------------------------------------------
+
+            * * * * * * *   D A T A   M E M O R Y   * * * * * * *
+            REG     0000H     0008H     ABSOLUTE     "REG BANK 0"
+
+            * * * * * * *   C O D E   M E M O R Y   * * * * * * *
+            CODE    0000H     0045H     ABSOLUTE     
+
+
+
+SYMBOL TABLE OF MODULE:  .\Objects\bai10bt7 (BAI10BT7)
+
+  VALUE           TYPE          NAME
+  ----------------------------------
+
+  -------         MODULE        BAI10BT7
+  D:00A8H         SYMBOL        IE
+  C:001EH         SYMBOL        MAIN
+  C:0033H         SYMBOL        MAIN_LOOP
+  D:00A0H         SYMBOL        P2
+  C:0044H         SYMBOL        SKIP_LED
+  D:008DH         SYMBOL        TH1
+  C:0035H         SYMBOL        TIMER1_ISR
+  D:008BH         SYMBOL        TL1
+  D:0089H         SYMBOL        TMOD
+  B:0088H.6       SYMBOL        TR1
+  C:0000H         LINE#         3
+  C:001BH         LINE#         7
+  C:001EH         LINE#         12
+  C:0021H         LINE#         13
+  C:0023H         LINE#         16
+  C:0025H         LINE#         19
+  C:0028H         LINE#         22
+  C:002BH         LINE#         23
+  C:002EH         LINE#         26
+  C:0031H         LINE#         28
+  C:0033H         LINE#         31
+  C:0035H         LINE#         36
+  C:0038H         LINE#         37
+  C:003BH         LINE#         40
+  C:003CH         LINE#         43
+  C:003DH         LINE#         44
+  C:0040H         LINE#         47
+  C:0042H         LINE#         49
+  C:0044H         LINE#         52
+  -------         ENDMOD        BAI10BT7
+BL51 BANKED LINKER/LOCATER V6.22.2.0                                                  12/31/2025  09:08:55  PAGE 2
+
+
+
+******************************************************************************
+* RESTRICTED VERSION WITH 0800H BYTE CODE SIZE LIMIT; USED: 002DH BYTE ( 2%) *
+******************************************************************************
+
+Program Size: data=8.0 xdata=0 code=69
+LINK/LOCATE RUN COMPLETE.  0 WARNING(S),  0 ERROR(S)

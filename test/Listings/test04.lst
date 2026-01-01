@@ -1,0 +1,105 @@
+C51 COMPILER V9.60.0.0   TEST04                                                            12/17/2025 18:29:42 PAGE 1   
+
+
+C51 COMPILER V9.60.0.0, COMPILATION OF MODULE TEST04
+OBJECT MODULE PLACED IN .\Objects\test04.obj
+COMPILER INVOKED BY: C:\Keil_v5\C51\BIN\C51.EXE test04.c OPTIMIZE(8,SPEED) BROWSE DEBUG OBJECTEXTEND PRINT(.\Listings\te
+                    -st04.lst) TABS(2) OBJECT(.\Objects\test04.obj)
+
+line level    source
+
+   1          #include <REGX51.H>
+   2          
+   3          // Mã s? 0,1,2,3 và ch? 'A' (index 4)
+   4          unsigned char seg_code[] = {0x3F, 0x06, 0x5B, 0x4F, 0x77};
+   5          // Các m?u sáng LED don cho t?ng Level
+   6          unsigned char led_lv[] = {0xFF, 0xFC, 0xF0, 0x00}; 
+   7          
+   8          unsigned char mode = 0;
+   9          bit alarm_flag = 0;
+  10          unsigned int timer_blink = 0;
+  11          bit blink_bit = 0;
+  12          
+  13          // --- C?u hình ch?n LED ---
+  14          void select_led(unsigned char pos_index) {
+  15   1          // pos_index 0->Y0, 1->Y1...
+  16   1          P2 = (P2 & 0xF0) | (pos_index << 1) | 0x01;
+  17   1      }
+  18          
+  19          // --- UART Functions ---
+  20          void uart_init() {
+  21   1          SCON = 0x50; TMOD &= 0x0F; TMOD |= 0x20; 
+  22   1          TH1 = 0xFD; TR1 = 1; TI = 1;
+  23   1      }
+  24          
+  25          void send_msg(char *s) {
+  26   1          while(*s) { while(!TI); TI = 0; SBUF = *s++; }
+  27   1      }
+  28          
+  29          // --- Ng?t Ngoài 0 (P3.2) ---
+  30          void external0_ISR(void) interrupt 0 {
+  31   1          // Ch?ng rung don gi?n trong ng?t (th?c t? nên dùng timer)
+  32   1          if (mode < 3) mode++;
+  33   1          else mode = 0;
+  34   1          
+  35   1          // G?i thông báo ngay khi d?i mode
+  36   1          send_msg("MODE CHANGED\r\n");
+  37   1      }
+  38          
+  39          // --- Ng?t Timer 0 (Quét LED và t?o nh?p nháy) ---
+  40          void timer0_ISR(void) interrupt 1 {
+  41   1          TH0 = 0xFC; TL0 = 0x18;
+  42   1          timer_blink++;
+  43   1          
+  44   1          if(timer_blink >= 500) { 
+  45   2              blink_bit = !blink_bit;
+  46   2              timer_blink = 0;
+  47   2          }
+  48   1      
+  49   1          P0 = 0x00; // Ch?ng lem
+  50   1          if (alarm_flag) {
+  51   2              if(blink_bit) { select_led(7); P0 = seg_code[4]; P1 = 0x00; }
+  52   2              else { P1 = 0xFF; }
+  53   2          } else {
+  54   2              select_led(mode); // S? hi?n th? t?i v? trí tuong ?ng v?i Mode
+C51 COMPILER V9.60.0.0   TEST04                                                            12/17/2025 18:29:42 PAGE 2   
+
+  55   2              P0 = seg_code[mode];
+  56   2              P1 = led_lv[mode];
+  57   2          }
+  58   1      }
+  59          
+  60          void init_all() {
+  61   1          TMOD |= 0x01; ET0 = 1; 
+  62   1          EX0 = 1; IT0 = 1; // Cho phép ng?t ngoài 0, ng?t theo c?nh xu?ng
+  63   1          EA = 1; TR0 = 1;
+  64   1          uart_init();
+  65   1      }
+  66          
+  67          void main(void) {
+  68   1          init_all();
+  69   1          while(1) {
+  70   2              if (RI) {
+  71   3                  char cmd = SBUF; RI = 0;
+  72   3                  if (cmd == 'Q' || cmd == 'q') {
+  73   4                      send_msg("STATUS: OK\r\n");
+  74   4                  }
+  75   3                  if (cmd == 'E') alarm_flag = 1; // Gi? l?p l?i t? xa
+  76   3                  if (cmd == 'R') alarm_flag = 0; // Reset l?i
+  77   3              }
+  78   2          }
+  79   1      }
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =    296    ----
+   CONSTANT SIZE    =     28    ----
+   XDATA SIZE       =   ----    ----
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =     12       4
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =      2    ----
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)

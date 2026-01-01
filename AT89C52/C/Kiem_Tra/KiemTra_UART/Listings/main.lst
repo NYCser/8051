@@ -1,0 +1,216 @@
+C51 COMPILER V9.60.7.0   MAIN                                                              12/17/2025 21:41:01 PAGE 1   
+
+
+C51 COMPILER V9.60.7.0, COMPILATION OF MODULE MAIN
+OBJECT MODULE PLACED IN .\Objects\main.obj
+COMPILER INVOKED BY: C:\Users\minhn\AppData\Local\Keil_v5\C51\BIN\C51.EXE main.c OPTIMIZE(8,SPEED) BROWSE DEBUG OBJECTEX
+                    -TEND PRINT(.\Listings\main.lst) TABS(2) OBJECT(.\Objects\main.obj)
+
+line level    source
+
+   1          #include <REGX51.H>
+   2          
+   3          #define SEGMENT_PORT P0
+   4          #define SELECT_PORT P2
+   5          
+   6          #define LED_PORT P1
+   7          #define SO_LED_7_HIEN_THI 8
+   8          
+   9          /* Private variables */
+  10          unsigned char digit_patterns[] = {
+  11              0x3F, 0x06, 0x5B, 0x4F, 0x66, 
+  12              0x6D, 0x7D, 0x07, 0x7F, 0x6F, 0x00
+  13          };
+  14          
+  15          unsigned char gia_tri_hien_thi[SO_LED_7_HIEN_THI] = {
+  16            10, 10, 10, 10,
+  17            10, 10, 10 ,10
+  18          };
+  19          
+  20          unsigned char led_hien_thi[] = {
+  21            0xFE, // 1111_1110
+  22            0xFF  // 1111_1111
+  23          };
+  24          
+  25          unsigned int digit1, digit2, digit3, digit4;
+  26          
+  27          unsigned char vi_tri_hien_thi = 0;
+  28          
+  29          unsigned int dem_100ms = 0;
+  30          
+  31          unsigned int dem_treo = 0;
+  32          
+  33          unsigned int trang_thai = 0;
+  34          
+  35          bit trang_thai_treo;
+  36          
+  37          void settup_isr();
+  38          
+  39          void hien_thi_7_doan(unsigned char vi_tri, unsigned char so);
+  40          
+  41          void cap_nhat_T(void);
+  42          
+  43          unsigned int T = 1000;
+  44          
+  45          unsigned int T_Treo = 500;
+  46          
+  47          void main(void)
+  48          {
+  49   1        P1 = 0xFF; // OFF ALL
+  50   1        
+  51   1        settup_isr();
+  52   1        cap_nhat_T();
+  53   1        
+  54   1        while (1)
+C51 COMPILER V9.60.7.0   MAIN                                                              12/17/2025 21:41:01 PAGE 2   
+
+  55   1        {
+  56   2          if (trang_thai_treo)
+  57   2          {
+  58   3            LED_PORT = led_hien_thi[0];
+  59   3          }
+  60   2          else
+  61   2          {
+  62   3            LED_PORT = led_hien_thi[trang_thai];
+  63   3          }
+  64   2        }
+  65   1      }
+  66          
+  67          void settup_isr()
+  68          {
+  69   1        // Ngat nut nha
+  70   1        IT0 = 1;
+  71   1        IT1 = 1;
+  72   1        
+  73   1        EX0 = 1;
+  74   1        EX1 = 1;
+  75   1        
+  76   1        // Init timer_isr
+  77   1        TMOD = 0x11;
+  78   1        
+  79   1        //2ms
+  80   1        TH0 = 0xF8;
+  81   1        TL0 = 0x30;
+  82   1        ET0 = 1;
+  83   1        
+  84   1        //2ms
+  85   1        TH1 = 0xF8;
+  86   1        TL1 = 0x30;
+  87   1        ET1 = 1;
+  88   1        
+  89   1        // Cho phep tat ca
+  90   1        EA = 1;
+  91   1        
+  92   1        // Start timer
+  93   1        TR0 = 1;
+  94   1        TR1 = 1;
+  95   1      }
+  96          
+  97          void hien_thi_7_doan(unsigned char vi_tri, unsigned char so)
+  98          {
+  99   1          SELECT_PORT = (SELECT_PORT & 0xE3) | (vi_tri << 2);
+ 100   1          
+ 101   1          SEGMENT_PORT = digit_patterns[so];
+ 102   1      }
+ 103          
+ 104          void cap_nhat_T(void)
+ 105          {
+ 106   1        digit1 = (T / 1000) % 10; 
+ 107   1        digit2 = (T / 100) % 10;
+ 108   1        digit3 = (T / 10) % 10;
+ 109   1        digit4 = (T / 1) % 10;
+ 110   1      }
+ 111          
+ 112          void button0_isr(void) interrupt 0
+ 113          {
+ 114   1        trang_thai_treo = 1;
+ 115   1        dem_treo = 0;
+ 116   1      }
+C51 COMPILER V9.60.7.0   MAIN                                                              12/17/2025 21:41:01 PAGE 3   
+
+ 117          
+ 118          void button1_isr(void) interrupt 2
+ 119          {
+ 120   1        T_Treo += 250;
+ 121   1        if (T_Treo == 1250)
+ 122   1        {
+ 123   2          T_Treo = 250;
+ 124   2        }
+ 125   1        
+ 126   1        T += 500;
+ 127   1        if (T == 2500)
+ 128   1        {
+ 129   2          T = 500;
+ 130   2        }
+ 131   1        cap_nhat_T();
+ 132   1      }
+ 133          
+ 134          void timer0_isr(void) interrupt 1
+ 135          {
+ 136   1        // 2ms
+ 137   1        TH0 = 0xF8;
+ 138   1        TL0 = 0x30;
+ 139   1        
+ 140   1        gia_tri_hien_thi[3] = digit1;
+ 141   1        gia_tri_hien_thi[2] = digit2;
+ 142   1        gia_tri_hien_thi[1] = digit3;
+ 143   1        gia_tri_hien_thi[0] = digit4;
+ 144   1        
+ 145   1        hien_thi_7_doan(vi_tri_hien_thi, gia_tri_hien_thi[vi_tri_hien_thi]);
+ 146   1          
+ 147   1        vi_tri_hien_thi++;
+ 148   1        
+ 149   1        if (vi_tri_hien_thi >= SO_LED_7_HIEN_THI)
+ 150   1        {
+ 151   2          vi_tri_hien_thi = 0;
+ 152   2        }
+ 153   1      }
+ 154          
+ 155          void timer1_isr(void) interrupt 3
+ 156          {
+ 157   1        // 2ms
+ 158   1        TH1 = 0xF8;
+ 159   1        TL1 = 0x30;
+ 160   1        
+ 161   1        dem_100ms++;
+ 162   1        
+ 163   1        if (dem_100ms >= 50)
+ 164   1        {
+ 165   2          dem_100ms = 0;
+ 166   2          
+ 167   2          trang_thai++;
+ 168   2          
+ 169   2          if (trang_thai == 2)
+ 170   2          {
+ 171   3            trang_thai = 0;
+ 172   3          }
+ 173   2        }
+ 174   1        
+ 175   1        dem_treo++;
+ 176   1        
+ 177   1        if (dem_treo >= T_Treo)
+ 178   1        {
+C51 COMPILER V9.60.7.0   MAIN                                                              12/17/2025 21:41:01 PAGE 4   
+
+ 179   2          dem_treo = 0;
+ 180   2          
+ 181   2          if (trang_thai_treo)
+ 182   2          {
+ 183   3            trang_thai_treo = 0;
+ 184   3          }
+ 185   2        }
+ 186   1      }
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =    417    ----
+   CONSTANT SIZE    =   ----    ----
+   XDATA SIZE       =   ----    ----
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =     40    ----
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =      1    ----
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)

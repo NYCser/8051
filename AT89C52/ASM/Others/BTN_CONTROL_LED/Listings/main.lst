@@ -1,0 +1,311 @@
+A51 MACRO ASSEMBLER  MAIN                                                                 11/20/2025 13:54:12 PAGE     1
+
+
+MACRO ASSEMBLER A51 V8.2.7.0
+OBJECT MODULE PLACED IN .\Objects\main.obj
+ASSEMBLER INVOKED BY: C:\Users\minhn\AppData\Local\Keil_v5\C51\BIN\A51.EXE main.asc SET(SMALL) DEBUG PRINT(.\Listings\ma
+                      in.lst) OBJECT(.\Objects\main.obj) EP
+
+LOC  OBJ            LINE     SOURCE
+
+  0008                 1     DELAY_FLAG BIT 08H
+                       2     
+0000                   3     ORG 0000H
+0000 8013              4         JMP MAIN
+                       5         
+0003                   6     ORG 0003H
+0003 01A7              7         JMP INT_ISR0
+                       8         
+000B                   9     ORG 000BH
+000B 01C3             10         JMP INT_TIMER0
+                      11         
+0013                  12     ORG 0013H
+0013 01B7             13         JMP INT_ISR1
+                      14     
+0015                  15     MAIN:
+0015 D2B2             16         SETB P3.2
+0017 D2B3             17         SETB P3.3
+                      18         
+0019 7F00             19         MOV R7, #0          ; Mode selector
+001B 75A0FF           20         MOV P2, #0FFH       ; All LEDs OFF (active low)
+                      21         
+                      22         ; CONFIG INT0 (Mode change button)
+001E D288             23         SETB IT0            ; Edge triggered
+0020 D2A8             24         SETB EX0            ; Enable INT0
+                      25         
+                      26         ; CONFIG INT1 (Reset button)
+0022 D28A             27         SETB IT1            ; Edge triggered
+0024 D2AA             28         SETB EX1            ; Enable INT1
+                      29         
+                      30         ; CONFIG TIMER0 (50ms delay)
+0026 758901           31         MOV TMOD, #01H      ; Timer0 Mode 1 (16-bit)
+0029 758C3C           32         MOV TH0, #3CH       ; Load for 50ms
+002C 758AB0           33         MOV TL0, #0B0H
+002F D2A9             34         SETB ET0            ; Enable Timer0 interrupt
+                      35                     
+                      36         ;(200ms delay)
+0031 7E04             37         MOV R6, #4
+                      38         
+                      39         ; CONFIG INTERRUPT
+0033 D2AF             40         SETB EA             ; Enable global interrupts
+                      41         
+                      42         ; START TIMER0
+0035 D28C             43         SETB TR0
+                      44     
+0037                  45     LOOP:
+                      46         ; Wait for timer flag
+0037 3008FD           47         JNB DELAY_FLAG, LOOP
+003A C208             48         CLR DELAY_FLAG
+                      49         
+                      50         ; Check current mode
+003C EF               51         MOV A, R7
+                      52         
+003D B40004           53         CJNE A, #0, CHECK_1
+0040 1160             54         CALL MODE_DICH
+0042 80F3             55         JMP LOOP
+                      56         
+0044                  57     CHECK_1:
+A51 MACRO ASSEMBLER  MAIN                                                                 11/20/2025 13:54:12 PAGE     2
+
+0044 B40104           58         CJNE A, #1, CHECK_2
+0047 116B             59         CALL MODE_SANG_DAN
+0049 80EC             60         JMP LOOP
+                      61         
+004B                  62     CHECK_2:
+004B B40204           63         CJNE A, #2, CHECK_3
+004E 117B             64         CALL MODE_TAT_DAN
+0050 80E5             65         JMP LOOP
+                      66         
+0052                  67     CHECK_3:
+0052 B40304           68         CJNE A, #3, CHECK_4
+0055 118B             69         CALL MODE_CHOP_TAT
+0057 80DE             70         JMP LOOP
+                      71         
+0059                  72     CHECK_4:
+0059 B404DB           73         CJNE A, #4, LOOP
+005C 1198             74         CALL MODE_SANG_DON
+005E 80D7             75         JMP LOOP
+                      76     
+                      77     ;===========================================
+                      78     ; MODE 0: DICH - Rotating single LED
+                      79     ;===========================================
+0060                  80     MODE_DICH:
+0060 EB               81         MOV A, R3           ; Get current pattern
+0061 B40002           82         CJNE A, #0, DICH_CONTINUE
+0064 74FE             83         MOV A, #11111110B   ; Initialize pattern
+                      84         
+0066                  85     DICH_CONTINUE:
+0066 F5A0             86         MOV P2, A
+0068 23               87         RL A                ; Rotate left
+0069 FB               88         MOV R3, A           ; Save pattern
+006A 22               89         RET
+                      90     
+                      91     ;===========================================
+                      92     ; MODE 1: SANG_DAN - All LEDs on gradually
+                      93     ;===========================================
+006B                  94     MODE_SANG_DAN:
+006B EC               95         MOV A, R4           ; Counter
+006C 0C               96         INC R4
+006D B40804           97         CJNE A, #8, SANG_DAN_CONTINUE
+0070 7C00             98         MOV R4, #0          ; Reset counter
+0072 7BFF             99         MOV R3, #0FFH       ; All OFF
+                     100         
+0074                 101     SANG_DAN_CONTINUE:
+0074 EB              102         MOV A, R3
+0075 C3              103         CLR C
+0076 F5A0            104         MOV P2, A
+0078 13              105         RRC A               ; Turn on one more LED
+0079 FB              106         MOV R3, A
+007A 22              107         RET
+                     108     
+                     109     ;===========================================
+                     110     ; MODE 2: TAT_DAN - All LEDs off gradually
+                     111     ;===========================================
+007B                 112     MODE_TAT_DAN:
+007B EC              113         MOV A, R4           ; Counter
+007C 0C              114         INC R4
+007D B40804          115         CJNE A, #8, TAT_DAN_CONTINUE
+0080 7C00            116         MOV R4, #0          ; Reset counter
+0082 7B00            117         MOV R3, #00H        ; All ON
+                     118         
+0084                 119     TAT_DAN_CONTINUE:
+0084 EB              120         MOV A, R3
+0085 D3              121         SETB C
+0086 F5A0            122         MOV P2, A
+0088 13              123         RRC A               ; Turn off one more LED
+A51 MACRO ASSEMBLER  MAIN                                                                 11/20/2025 13:54:12 PAGE     3
+
+0089 FB              124         MOV R3, A
+008A 22              125         RET
+                     126     
+                     127     ;===========================================
+                     128     ; MODE 3: CHOP_TAT - Blinking (alternate)
+                     129     ;===========================================
+008B                 130     MODE_CHOP_TAT:
+008B ED              131         MOV A, R5           ; Delay counter
+008C 0D              132         INC R5
+008D B40407          133         CJNE A, #4, CHOP_SKIP   ; Delay 200ms (4 x 50ms)
+0090 7D00            134         MOV R5, #0
+                     135         
+0092 E5A0            136         MOV A, P2
+0094 F4              137         CPL A               ; Toggle pattern
+0095 F5A0            138         MOV P2, A
+                     139         
+0097                 140     CHOP_SKIP:
+0097 22              141         RET
+                     142     
+                     143     ;===========================================
+                     144     ; MODE 4: SANG_DON - LEDs converge to center
+                     145     ;===========================================
+0098                 146     MODE_SANG_DON:
+0098 EC              147         MOV A, R4           ; Pattern index counter
+                     148         
+                     149         ; Load pattern from table using DPTR
+0099 9000D0          150         MOV DPTR, #PATTERN_TABLE
+009C 93              151         MOVC A, @A+DPTR
+                     152         
+009D F5A0            153         MOV P2, A           ; Output to LEDs
+                     154         
+                     155         ; Increment counter
+009F 0C              156         INC R4
+00A0 EC              157         MOV A, R4
+00A1 B42602          158         CJNE A, #38, SANG_DON_SKIP  ; Check if reached end (38 patterns)
+00A4 7C00            159         MOV R4, #0          ; Reset to beginning
+                     160         
+00A6                 161     SANG_DON_SKIP:
+00A6 22              162         RET
+                     163     
+                     164     ;===========================================
+                     165     ; INTERRUPT SERVICE ROUTINES
+                     166     ;===========================================
+00A7                 167     INT_ISR0:
+                     168         ; Mode change button (INT0)
+00A7 0F              169         INC R7
+00A8 BF0502          170         CJNE R7, #5, INT0_RESET_CHECK
+00AB 7F00            171         MOV R7, #0
+                     172         
+00AD                 173     INT0_RESET_CHECK:
+                     174         ; Reset pattern variables for new mode
+00AD 7B00            175         MOV R3, #0
+00AF 7C00            176         MOV R4, #0
+00B1 7D00            177         MOV R5, #0
+00B3 75A0FF          178         MOV P2, #0FFH
+                     179         
+00B6 32              180         RETI
+                     181     
+00B7                 182     INT_ISR1:
+                     183         ; Reset button (INT1)
+00B7 7F00            184         MOV R7, #0
+00B9 7B00            185         MOV R3, #0
+00BB 7C00            186         MOV R4, #0
+00BD 7D00            187         MOV R5, #0
+00BF 75A0FF          188         MOV P2, #0FFH
+00C2 32              189         RETI
+A51 MACRO ASSEMBLER  MAIN                                                                 11/20/2025 13:54:12 PAGE     4
+
+                     190     
+00C3                 191     INT_TIMER0:
+                     192         ; Timer0 ISR - 50ms tick
+00C3 758C3C          193         MOV TH0, #3CH
+00C6 758AB0          194         MOV TL0, #0B0H
+                     195                     
+00C9 DE04            196         DJNZ R6, EXIT_ISR
+00CB 7E04            197         MOV R6, #4
+00CD D208            198         SETB DELAY_FLAG
+                     199     
+00CF                 200     EXIT_ISR:
+00CF 32              201         RETI
+                     202     
+                     203     ;===========================================
+                     204     ; PATTERN TABLE FOR SANG_DON MODE
+                     205     ;===========================================
+00D0                 206     PATTERN_TABLE:
+00D0 FF              207         DB 11111111B  ; 0
+00D1 7F              208         DB 01111111B  ; 1  
+00D2 BF              209         DB 10111111B  ; 2  
+00D3 DF              210         DB 11011111B  ; 3  
+00D4 EF              211         DB 11101111B  ; 4  
+00D5 F7              212         DB 11110111B  ; 5  
+00D6 FB              213         DB 11111011B  ; 6  
+00D7 FD              214         DB 11111101B  ; 7  
+00D8 FE              215         DB 11111110B  ; 8  
+00D9 7E              216         DB 01111110B  ; 9  
+00DA BE              217         DB 10111110B  ; 10 
+00DB DE              218         DB 11011110B  ; 11 
+00DC EE              219         DB 11101110B  ; 12 
+00DD F6              220         DB 11110110B  ; 13 
+00DE FA              221         DB 11111010B  ; 14 
+00DF FC              222         DB 11111100B  ; 15 
+00E0 7C              223         DB 01111100B  ; 16
+00E1 BC              224         DB 10111100B  ; 17
+00E2 DC              225         DB 11011100B  ; 18
+00E3 EC              226         DB 11101100B  ; 19
+00E4 F4              227         DB 11110100B  ; 20
+00E5 F8              228         DB 11111000B  ; 21
+00E6 78              229         DB 01111000B  ; 22
+00E7 B8              230         DB 10111000B  ; 23
+00E8 D8              231         DB 11011000B  ; 24
+00E9 E8              232         DB 11101000B  ; 25
+00EA F0              233         DB 11110000B  ; 26
+00EB 70              234         DB 01110000B  ; 27
+00EC B0              235         DB 10110000B  ; 28
+00ED D0              236         DB 11010000B  ; 29
+00EE E0              237         DB 11100000B  ; 30
+00EF 60              238         DB 01100000B  ; 31
+00F0 A0              239         DB 10100000B  ; 32
+00F1 C0              240         DB 11000000B  ; 33
+00F2 40              241         DB 01000000B  ; 34
+00F3 80              242         DB 10000000B  ; 35
+00F4 00              243         DB 00000000B  ; 36
+00F5 FF              244         DB 11111111B  ; 37
+                     245     
+                     246     END
+A51 MACRO ASSEMBLER  MAIN                                                                 11/20/2025 13:54:12 PAGE     5
+
+SYMBOL TABLE LISTING
+------ ----- -------
+
+
+N A M E             T Y P E  V A L U E   ATTRIBUTES
+
+CHECK_1. . . . . .  C ADDR   0044H   A   
+CHECK_2. . . . . .  C ADDR   004BH   A   
+CHECK_3. . . . . .  C ADDR   0052H   A   
+CHECK_4. . . . . .  C ADDR   0059H   A   
+CHOP_SKIP. . . . .  C ADDR   0097H   A   
+DELAY_FLAG . . . .  B ADDR   0021H.0 A   
+DICH_CONTINUE. . .  C ADDR   0066H   A   
+EA . . . . . . . .  B ADDR   00A8H.7 A   
+ET0. . . . . . . .  B ADDR   00A8H.1 A   
+EX0. . . . . . . .  B ADDR   00A8H.0 A   
+EX1. . . . . . . .  B ADDR   00A8H.2 A   
+EXIT_ISR . . . . .  C ADDR   00CFH   A   
+INT0_RESET_CHECK .  C ADDR   00ADH   A   
+INT_ISR0 . . . . .  C ADDR   00A7H   A   
+INT_ISR1 . . . . .  C ADDR   00B7H   A   
+INT_TIMER0 . . . .  C ADDR   00C3H   A   
+IT0. . . . . . . .  B ADDR   0088H.0 A   
+IT1. . . . . . . .  B ADDR   0088H.2 A   
+LOOP . . . . . . .  C ADDR   0037H   A   
+MAIN . . . . . . .  C ADDR   0015H   A   
+MODE_CHOP_TAT. . .  C ADDR   008BH   A   
+MODE_DICH. . . . .  C ADDR   0060H   A   
+MODE_SANG_DAN. . .  C ADDR   006BH   A   
+MODE_SANG_DON. . .  C ADDR   0098H   A   
+MODE_TAT_DAN . . .  C ADDR   007BH   A   
+P2 . . . . . . . .  D ADDR   00A0H   A   
+P3 . . . . . . . .  D ADDR   00B0H   A   
+PATTERN_TABLE. . .  C ADDR   00D0H   A   
+SANG_DAN_CONTINUE.  C ADDR   0074H   A   
+SANG_DON_SKIP. . .  C ADDR   00A6H   A   
+TAT_DAN_CONTINUE .  C ADDR   0084H   A   
+TH0. . . . . . . .  D ADDR   008CH   A   
+TL0. . . . . . . .  D ADDR   008AH   A   
+TMOD . . . . . . .  D ADDR   0089H   A   
+TR0. . . . . . . .  B ADDR   0088H.4 A   
+
+
+REGISTER BANK(S) USED: 0 
+
+
+ASSEMBLY COMPLETE.  0 WARNING(S), 0 ERROR(S)

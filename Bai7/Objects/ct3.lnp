@@ -1,0 +1,3 @@
+".\Objects\ct3.obj" 
+TO ".\Objects\ct3" 
+PRINT(".\Listings\ct3.m51")

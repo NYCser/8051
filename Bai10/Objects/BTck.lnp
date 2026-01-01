@@ -1,0 +1,3 @@
+".\Objects\BTck.obj" 
+TO ".\Objects\BTck" 
+PRINT(".\Listings\BTck.m51")

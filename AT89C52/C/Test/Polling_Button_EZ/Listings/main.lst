@@ -1,0 +1,145 @@
+C51 COMPILER V9.60.7.0   MAIN                                                              12/24/2025 22:36:24 PAGE 1   
+
+
+C51 COMPILER V9.60.7.0, COMPILATION OF MODULE MAIN
+OBJECT MODULE PLACED IN .\Objects\main.obj
+COMPILER INVOKED BY: C:\Users\minhn\AppData\Local\Keil_v5\C51\BIN\C51.EXE main.c OPTIMIZE(8,SPEED) BROWSE DEBUG OBJECTEX
+                    -TEND PRINT(.\Listings\main.lst) TABS(2) OBJECT(.\Objects\main.obj)
+
+line level    source
+
+   1          #include <REGX51.H>
+   2          
+   3          #define LED_PORT P1
+   4          
+   5          /* ---------- BUTTON BEGIN ---------- */
+   6          
+   7          sbit btn_a = P3^4;
+   8          sbit btn_b = P3^5;
+   9          sbit btn_c = P3^6;
+  10          sbit btn_d = P3^7;
+  11          
+  12          bit flag_btn_a = 0;
+  13          bit flag_btn_b = 0;
+  14          bit flag_btn_c = 0;
+  15          bit flag_btn_d = 0;
+  16          
+  17          void btn_polling_init(void);
+  18          
+  19          void btn_polling_handle(void );
+  20          
+  21          void btn_a_handler(void);
+  22          void btn_b_handler(void);
+  23          void btn_c_handler(void);
+  24          void btn_d_handler(void);
+  25          
+  26          /* ----------- BUTTON END ----------- */
+  27          
+  28          void main(void)
+  29          {
+  30   1        LED_PORT = 0xFF;
+  31   1        
+  32   1        btn_polling_init();
+  33   1        
+  34   1        while (1)
+  35   1        {
+  36   2          btn_polling_handle ();
+  37   2          
+  38   2          if(flag_btn_a)
+  39   2          {
+  40   3            flag_btn_a = 0;
+  41   3            btn_a_handler();
+  42   3          }
+  43   2          
+  44   2          if(flag_btn_b)
+  45   2          {
+  46   3            flag_btn_b = 0;
+  47   3            btn_b_handler();
+  48   3          }
+  49   2          
+  50   2          if(flag_btn_c)
+  51   2          {
+  52   3            flag_btn_c = 0;
+  53   3            btn_c_handler();
+  54   3          }
+C51 COMPILER V9.60.7.0   MAIN                                                              12/24/2025 22:36:24 PAGE 2   
+
+  55   2          
+  56   2          if(flag_btn_d)
+  57   2          {
+  58   3            flag_btn_d = 0;
+  59   3            btn_d_handler();
+  60   3          }
+  61   2        }
+  62   1      }
+  63          
+  64          void btn_polling_init(void)
+  65          {
+  66   1        btn_a = 1;
+  67   1        btn_b = 1;
+  68   1        btn_c = 1;
+  69   1        btn_d = 1;
+  70   1      }
+  71          
+  72          void btn_polling_handle(void)
+  73          {
+  74   1        if (btn_a == 0)
+  75   1        {
+  76   2          flag_btn_a = 1;
+  77   2          while(btn_a == 0);
+  78   2        }
+  79   1      
+  80   1        if (btn_b == 0)
+  81   1        {
+  82   2          flag_btn_b = 1;
+  83   2          while(btn_b == 0);
+  84   2        }
+  85   1      
+  86   1        if (btn_c == 0)
+  87   1        {
+  88   2          flag_btn_c = 1;
+  89   2          while(btn_c == 0);
+  90   2        }
+  91   1      
+  92   1        if (btn_d == 0)
+  93   1        {
+  94   2          flag_btn_d = 1;
+  95   2          while(btn_d == 0);
+  96   2        }
+  97   1      }
+  98          
+  99          void btn_a_handler(void)
+ 100          {
+ 101   1        P1_0 = !P1_0;
+ 102   1      }
+ 103          
+ 104          void btn_b_handler(void)
+ 105          {
+ 106   1        P1_1 = !P1_1;
+ 107   1      }
+ 108          
+ 109          void btn_c_handler(void)
+ 110          {
+ 111   1        P1_2 = !P1_2;
+ 112   1      }
+ 113          
+ 114          void btn_d_handler(void)
+ 115          {
+ 116   1        P1_3 = !P1_3;
+C51 COMPILER V9.60.7.0   MAIN                                                              12/24/2025 22:36:24 PAGE 3   
+
+ 117   1      }
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =     97    ----
+   CONSTANT SIZE    =   ----    ----
+   XDATA SIZE       =   ----    ----
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =   ----    ----
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =      4    ----
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)

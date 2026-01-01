@@ -1,0 +1,268 @@
+BL51 BANKED LINKER/LOCATER V6.22.2.0                                                    12/18/2025  07:55:53  PAGE 1
+
+
+BL51 BANKED LINKER/LOCATER V6.22.2.0, INVOKED BY:
+C:\KEIL_V5\C51\BIN\BL51.EXE .\Objects\test08.obj TO .\Objects\test08 PRINT (.\Listings\test08.m51)
+
+
+MEMORY MODEL: SMALL
+
+
+INPUT MODULES INCLUDED:
+  .\Objects\test08.obj (TEST08)
+  C:\KEIL_V5\C51\LIB\C51S.LIB (?C_STARTUP)
+  C:\KEIL_V5\C51\LIB\C51S.LIB (?C?CLDPTR)
+  C:\KEIL_V5\C51\LIB\C51S.LIB (?C?STRCMP)
+  C:\KEIL_V5\C51\LIB\C51S.LIB (?C?MEMSET)
+  C:\KEIL_V5\C51\LIB\C51S.LIB (?C_INIT)
+
+
+LINK MAP OF MODULE:  .\Objects\test08 (TEST08)
+
+
+            TYPE    BASE      LENGTH    RELOCATION   SEGMENT NAME
+            -----------------------------------------------------
+
+            * * * * * * *   D A T A   M E M O R Y   * * * * * * *
+            REG     0000H     0008H     ABSOLUTE     "REG BANK 0"
+            DATA    0008H     0003H     UNIT         ?DT?_SEND_STR?TEST08
+            DATA    000BH     0002H     UNIT         _DATA_GROUP_
+                    000DH     0013H                  *** GAP ***
+            BIT     0020H.0   0000H.1   UNIT         ?BI?TEST08
+                    0020H.1   0000H.7                *** GAP ***
+            DATA    0021H     0019H     UNIT         ?DT?TEST08
+            IDATA   003AH     0001H     UNIT         ?STACK
+
+            * * * * * * *   C O D E   M E M O R Y   * * * * * * *
+            CODE    0000H     0003H     ABSOLUTE     
+            CODE    0003H     0003H     ABSOLUTE     
+                    0006H     0005H                  *** GAP ***
+            CODE    000BH     0003H     ABSOLUTE     
+                    000EH     0005H                  *** GAP ***
+            CODE    0013H     0003H     ABSOLUTE     
+                    0016H     07EAH                  *** GAP ***
+            CODE    0800H     01E0H     UNIT         ?C?LIB_CODE
+            CODE    09E0H     00B4H     UNIT         ?PR?TIMER0_ISR?TEST08
+            CODE    0A94H     008CH     UNIT         ?C_C51STARTUP
+            CODE    0B20H     006CH     UNIT         ?PR?MAIN?TEST08
+            CODE    0B8CH     0067H     UNIT         ?PR?CHECK_UART_CMD?TEST08
+            CODE    0BF3H     002CH     UNIT         ?PR?_SEND_STR?TEST08
+            CODE    0C1FH     001CH     UNIT         ?C_INITSEG
+            CODE    0C3BH     0011H     UNIT         ?PR?UART_INIT?TEST08
+            CODE    0C4CH     0010H     UNIT         ?CO?TEST08
+            CODE    0C5CH     000EH     UNIT         ?PR?_SELECT_LED?TEST08
+            CODE    0C6AH     000DH     UNIT         ?PR?EXT0_ISR?TEST08
+            CODE    0C77H     000DH     UNIT         ?PR?EXT1_ISR?TEST08
+
+
+
+OVERLAY MAP OF MODULE:   .\Objects\test08 (TEST08)
+
+
+BL51 BANKED LINKER/LOCATER V6.22.2.0                                                  12/18/2025  07:55:53  PAGE 2
+
+
+SEGMENT                             DATA_GROUP 
+  +--> CALLED SEGMENT             START    LENGTH
+-------------------------------------------------
+?PR?TIMER0_ISR?TEST08             -----    -----
+  +--> ?PR?_SELECT_LED?TEST08
+
+*** NEW ROOT ***************************************************
+
+?C_C51STARTUP                     -----    -----
+  +--> ?PR?MAIN?TEST08
+  +--> ?C_INITSEG
+
+?PR?MAIN?TEST08                   000BH    0002H
+  +--> ?PR?UART_INIT?TEST08
+  +--> ?PR?CHECK_UART_CMD?TEST08
+
+?PR?CHECK_UART_CMD?TEST08         -----    -----
+  +--> ?CO?TEST08
+
+
+
+SYMBOL TABLE OF MODULE:  .\Objects\test08 (TEST08)
+
+  VALUE           TYPE          NAME
+  ----------------------------------
+
+  -------         MODULE        TEST08
+  C:0000H         SYMBOL        _ICE_DUMMY_
+  D:0080H         PUBLIC        P0
+  D:0090H         PUBLIC        P1
+  D:00A0H         PUBLIC        P2
+  D:00B0H         PUBLIC        P3
+  B:00A8H.7       PUBLIC        EA
+  D:0021H         PUBLIC        rx_buf
+  D:002BH         PUBLIC        current_mode
+  B:0020H.0       PUBLIC        blink_state
+  C:0C5CH         PUBLIC        _select_led
+  D:002CH         PUBLIC        index
+  B:0098H.0       PUBLIC        RI
+  B:0098H.1       PUBLIC        TI
+  C:09E0H         PUBLIC        timer0_ISR
+  C:0B20H         PUBLIC        main
+  D:0099H         PUBLIC        SBUF
+  D:0098H         PUBLIC        SCON
+  D:0089H         PUBLIC        TMOD
+  C:0B8CH         PUBLIC        check_uart_cmd
+  B:00B0H.4       PUBLIC        BTN_BLINK
+  D:002DH         PUBLIC        seg_code
+  D:0037H         PUBLIC        ms_counter
+  B:00A8H.1       PUBLIC        ET0
+  D:008CH         PUBLIC        TH0
+  B:00A8H.0       PUBLIC        EX0
+  B:0088H.0       PUBLIC        IT0
+  D:008DH         PUBLIC        TH1
+  B:00A8H.2       PUBLIC        EX1
+  B:0088H.2       PUBLIC        IT1
+  D:008AH         PUBLIC        TL0
+BL51 BANKED LINKER/LOCATER V6.22.2.0                                                  12/18/2025  07:55:53  PAGE 3
+
+
+  C:0C6AH         PUBLIC        ext0_ISR
+  C:0C77H         PUBLIC        ext1_ISR
+  C:0C3BH         PUBLIC        uart_init
+  B:0088H.4       PUBLIC        TR0
+  B:0088H.6       PUBLIC        TR1
+  D:0039H         PUBLIC        buf_idx
+  C:0BF3H         PUBLIC        _send_str
+  -------         PROC          _SELECT_LED
+  D:0007H         SYMBOL        pos
+  C:0C5CH         LINE#         26
+  C:0C5CH         LINE#         27
+  C:0C69H         LINE#         28
+  -------         ENDPROC       _SELECT_LED
+  -------         PROC          UART_INIT
+  C:0C3BH         LINE#         31
+  C:0C3BH         LINE#         32
+  C:0C44H         LINE#         33
+  C:0C4BH         LINE#         34
+  -------         ENDPROC       UART_INIT
+  -------         PROC          _SEND_STR
+  D:0008H         SYMBOL        s
+  C:0BF3H         LINE#         36
+  C:0BF9H         LINE#         37
+  C:0C1EH         LINE#         38
+  -------         ENDPROC       _SEND_STR
+  -------         PROC          EXT0_ISR
+  C:0C6AH         LINE#         41
+  C:0C6AH         LINE#         42
+  C:0C6DH         LINE#         43
+  C:0C70H         LINE#         44
+  C:0C76H         LINE#         45
+  -------         ENDPROC       EXT0_ISR
+  -------         PROC          EXT1_ISR
+  C:0C77H         LINE#         47
+  C:0C77H         LINE#         48
+  C:0C7AH         LINE#         49
+  C:0C7DH         LINE#         50
+  C:0C83H         LINE#         51
+  -------         ENDPROC       EXT1_ISR
+  -------         PROC          TIMER0_ISR
+  C:09E0H         LINE#         54
+  C:09F1H         LINE#         55
+  C:09F7H         LINE#         56
+  C:09FFH         LINE#         59
+  C:0A08H         LINE#         60
+  C:0A0EH         LINE#         62
+  C:0A17H         LINE#         63
+  C:0A27H         LINE#         64
+  C:0A29H         LINE#         65
+  C:0A2FH         LINE#         66
+  C:0A38H         LINE#         67
+  C:0A3AH         LINE#         68
+  C:0A3CH         LINE#         69
+  C:0A42H         LINE#         70
+  C:0A44H         LINE#         71
+  C:0A44H         LINE#         72
+  C:0A44H         LINE#         75
+BL51 BANKED LINKER/LOCATER V6.22.2.0                                                  12/18/2025  07:55:53  PAGE 4
+
+
+  C:0A47H         LINE#         76
+  C:0A50H         LINE#         77
+  C:0A53H         LINE#         78
+  C:0A57H         LINE#         79
+  C:0A5AH         LINE#         80
+  C:0A5DH         LINE#         81
+  C:0A5FH         LINE#         82
+  C:0A62H         LINE#         83
+  C:0A62H         LINE#         84
+  C:0A68H         LINE#         85
+  C:0A6DH         LINE#         86
+  C:0A75H         LINE#         87
+  C:0A85H         LINE#         88
+  C:0A85H         LINE#         89
+  -------         ENDPROC       TIMER0_ISR
+  -------         PROC          CHECK_UART_CMD
+  C:0B8CH         LINE#         92
+  C:0B8CH         LINE#         93
+  C:0BA2H         LINE#         94
+  C:0BA7H         LINE#         95
+  C:0BBFH         LINE#         96
+  C:0BC5H         LINE#         97
+  C:0BDDH         LINE#         98
+  C:0BE0H         LINE#         99
+  C:0BE0H         LINE#         101
+  C:0BEFH         LINE#         102
+  C:0BF2H         LINE#         103
+  -------         ENDPROC       CHECK_UART_CMD
+  -------         PROC          MAIN
+  -------         DO            
+  D:000BH         SYMBOL        c
+  D:000BH         SYMBOL        i
+  -------         ENDDO         
+  -------         DO            
+  D:000BH         SYMBOL        i
+  -------         ENDDO         
+  C:0B20H         LINE#         105
+  C:0B20H         LINE#         106
+  C:0B25H         LINE#         107
+  C:0B29H         LINE#         108
+  C:0B2DH         LINE#         109
+  C:0B30H         LINE#         110
+  C:0B34H         LINE#         112
+  C:0B34H         LINE#         114
+  C:0B37H         LINE#         115
+  C:0B3CH         LINE#         116
+  C:0B53H         LINE#         117
+  C:0B5AH         LINE#         118
+  C:0B5DH         LINE#         119
+  C:0B5FH         LINE#         120
+  C:0B69H         LINE#         121
+  C:0B69H         LINE#         122
+  C:0B69H         LINE#         125
+  C:0B6CH         LINE#         127
+  C:0B81H         LINE#         128
+  C:0B84H         LINE#         129
+  C:0B87H         LINE#         130
+BL51 BANKED LINKER/LOCATER V6.22.2.0                                                  12/18/2025  07:55:53  PAGE 5
+
+
+  -------         ENDPROC       MAIN
+  -------         ENDMOD        TEST08
+
+  -------         MODULE        ?C?CLDPTR
+  C:0800H         PUBLIC        ?C?CLDPTR
+  -------         ENDMOD        ?C?CLDPTR
+
+  -------         MODULE        ?C?STRCMP
+  C:0997H         PUBLIC        ?C?STRCMP
+  -------         ENDMOD        ?C?STRCMP
+
+  -------         MODULE        ?C?MEMSET
+  C:09B4H         PUBLIC        ?C?MEMSET
+  -------         ENDMOD        ?C?MEMSET
+
+*** WARNING L16: UNCALLED SEGMENT, IGNORED FOR OVERLAY PROCESS
+    SEGMENT: ?PR?_SEND_STR?TEST08
+
+******************************************************************************
+* RESTRICTED VERSION WITH 0800H BYTE CODE SIZE LIMIT; USED: 0220H BYTE (26%) *
+******************************************************************************
+
+Program Size: data=39.1 xdata=0 code=1168
+LINK/LOCATE RUN COMPLETE.  1 WARNING(S),  0 ERROR(S)

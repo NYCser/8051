@@ -1,0 +1,85 @@
+C51 COMPILER V9.60.7.0   MAIN                                                              12/11/2025 09:01:01 PAGE 1   
+
+
+C51 COMPILER V9.60.7.0, COMPILATION OF MODULE MAIN
+OBJECT MODULE PLACED IN .\Objects\main.obj
+COMPILER INVOKED BY: C:\Users\minhn\AppData\Local\Keil_v5\C51\BIN\C51.EXE main.c OPTIMIZE(8,SPEED) BROWSE DEBUG OBJECTEX
+                    -TEND PRINT(.\Listings\main.lst) TABS(2) OBJECT(.\Objects\main.obj)
+
+line level    source
+
+   1          #include <REGX51.H>
+   2          #include <string.h>
+   3          
+   4          void UART_Init(void)
+   5          {
+   6   1        SCON = 0x50;
+   7   1        
+   8   1        TMOD &= 0x0F;
+   9   1        TMOD |= 0x20;
+  10   1        TH1 = 0xFD;
+  11   1      
+  12   1        
+  13   1        TR1 = 1;
+  14   1        
+  15   1        TI = 1;
+  16   1      }
+  17          
+  18          void UART_SendChar(char c)
+  19          {
+  20   1        while (!TI);
+  21   1        TI = 0;
+  22   1        SBUF = c;
+  23   1      }
+  24          
+  25          char UART_GetChar(void)
+  26          {
+  27   1        while (!RI);
+  28   1        RI = 0;
+  29   1        return SBUF;
+  30   1      }
+  31          
+  32          void UART_SendString(char *str)
+  33          {
+  34   1        while (*str)
+  35   1        {
+  36   2          UART_SendChar(*str);
+  37   2          str++;
+  38   2        }
+  39   1      }
+  40          
+  41          void main(void)
+  42          {
+  43   1        char received_char;
+  44   1        
+  45   1        UART_Init();
+  46   1        
+  47   1        UART_SendString("8051 UART Echo Demo\r\n");
+  48   1        UART_SendString("Type 1 charater and Enter:\r\n");
+  49   1        
+  50   1        while (1)
+  51   1        {
+  52   2          received_char = UART_GetChar();
+  53   2          
+  54   2          UART_SendString("\rReceived Character: ");
+C51 COMPILER V9.60.7.0   MAIN                                                              12/11/2025 09:01:01 PAGE 2   
+
+  55   2          
+  56   2          UART_SendChar(received_char);
+  57   2          UART_SendChar('\r');
+  58   2        }
+  59   1      }
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =     97    ----
+   CONSTANT SIZE    =     73    ----
+   XDATA SIZE       =   ----    ----
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =   ----    ----
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =   ----    ----
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)

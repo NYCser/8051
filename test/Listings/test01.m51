@@ -1,0 +1,241 @@
+BL51 BANKED LINKER/LOCATER V6.22.2.0                                                    12/17/2025  13:55:12  PAGE 1
+
+
+BL51 BANKED LINKER/LOCATER V6.22.2.0, INVOKED BY:
+C:\KEIL_V5\C51\BIN\BL51.EXE .\Objects\test01.obj TO .\Objects\test01 PRINT (.\Listings\test01.m51)
+
+
+MEMORY MODEL: SMALL
+
+
+INPUT MODULES INCLUDED:
+  .\Objects\test01.obj (TEST01)
+  C:\KEIL_V5\C51\LIB\C51S.LIB (?C_STARTUP)
+  C:\KEIL_V5\C51\LIB\C51S.LIB (?C?CLDPTR)
+  C:\KEIL_V5\C51\LIB\C51S.LIB (?C_INIT)
+
+
+LINK MAP OF MODULE:  .\Objects\test01 (TEST01)
+
+
+            TYPE    BASE      LENGTH    RELOCATION   SEGMENT NAME
+            -----------------------------------------------------
+
+            * * * * * * *   D A T A   M E M O R Y   * * * * * * *
+            REG     0000H     0008H     ABSOLUTE     "REG BANK 0"
+            DATA    0008H     0015H     UNIT         ?DT?TEST01
+            DATA    001DH     0002H     UNIT         _DATA_GROUP_
+            IDATA   001FH     0001H     UNIT         ?STACK
+
+            * * * * * * *   C O D E   M E M O R Y   * * * * * * *
+            CODE    0000H     0003H     ABSOLUTE     
+                    0003H     0008H                  *** GAP ***
+            CODE    000BH     0003H     ABSOLUTE     
+                    000EH     07F2H                  *** GAP ***
+            CODE    0800H     008CH     UNIT         ?C_C51STARTUP
+            CODE    088CH     006BH     UNIT         ?PR?MAIN?TEST01
+            CODE    08F7H     0036H     UNIT         ?PR?TIMER0_ISR?TEST01
+            CODE    092DH     0028H     UNIT         ?PR?_SELECT_LED?TEST01
+            CODE    0955H     0020H     UNIT         ?PR?_DELAY_MS?TEST01
+            CODE    0975H     001FH     UNIT         ?CO?TEST01
+            CODE    0994H     001BH     UNIT         ?C_INITSEG
+            CODE    09AFH     0019H     UNIT         ?C?LIB_CODE
+            CODE    09C8H     0014H     UNIT         ?PR?UART_INIT?TEST01
+            CODE    09DCH     0013H     UNIT         ?PR?_UART_SEND_STRING?TEST01
+            CODE    09EFH     0010H     UNIT         ?PR?TIMER0_INIT?TEST01
+            CODE    09FFH     0008H     UNIT         ?PR?_UART_SEND_CHAR?TEST01
+            CODE    0A07H     0008H     UNIT         ?PR?UART_GET_CHAR?TEST01
+
+
+
+OVERLAY MAP OF MODULE:   .\Objects\test01 (TEST01)
+
+
+SEGMENT                                DATA_GROUP 
+  +--> CALLED SEGMENT                START    LENGTH
+----------------------------------------------------
+?PR?TIMER0_ISR?TEST01                -----    -----
+  +--> ?PR?_SELECT_LED?TEST01
+
+*** NEW ROOT ***************************************************
+
+BL51 BANKED LINKER/LOCATER V6.22.2.0                                                  12/17/2025  13:55:12  PAGE 2
+
+
+?C_C51STARTUP                        -----    -----
+  +--> ?PR?MAIN?TEST01
+  +--> ?C_INITSEG
+
+?PR?MAIN?TEST01                      001DH    0002H
+  +--> ?PR?TIMER0_INIT?TEST01
+  +--> ?PR?UART_INIT?TEST01
+  +--> ?CO?TEST01
+  +--> ?PR?UART_GET_CHAR?TEST01
+  +--> ?PR?_UART_SEND_STRING?TEST01
+  +--> ?PR?_UART_SEND_CHAR?TEST01
+
+?PR?_UART_SEND_STRING?TEST01         -----    -----
+  +--> ?PR?_UART_SEND_CHAR?TEST01
+
+
+
+SYMBOL TABLE OF MODULE:  .\Objects\test01 (TEST01)
+
+  VALUE           TYPE          NAME
+  ----------------------------------
+
+  -------         MODULE        TEST01
+  C:0000H         SYMBOL        _ICE_DUMMY_
+  D:0080H         PUBLIC        P0
+  D:0090H         PUBLIC        P1
+  D:00A0H         PUBLIC        P2
+  B:00A8H.7       PUBLIC        EA
+  D:0008H         PUBLIC        led_pattern
+  C:092DH         PUBLIC        _select_led
+  B:0098H.0       PUBLIC        RI
+  B:0098H.1       PUBLIC        TI
+  C:08F7H         PUBLIC        timer0_ISR
+  C:088CH         PUBLIC        main
+  D:0011H         PUBLIC        led_digit
+  D:0099H         PUBLIC        SBUF
+  D:0098H         PUBLIC        SCON
+  D:0089H         PUBLIC        TMOD
+  D:0012H         PUBLIC        seg_code
+  C:09DCH         PUBLIC        _uart_send_string
+  B:00A8H.1       PUBLIC        ET0
+  C:09FFH         PUBLIC        _uart_send_char
+  D:008CH         PUBLIC        TH0
+  D:008DH         PUBLIC        TH1
+  D:008AH         PUBLIC        TL0
+  D:008BH         PUBLIC        TL1
+  C:0955H         PUBLIC        _delay_ms
+  C:09C8H         PUBLIC        uart_init
+  B:0088H.4       PUBLIC        TR0
+  B:0088H.6       PUBLIC        TR1
+  C:0A07H         PUBLIC        uart_get_char
+  C:09EFH         PUBLIC        timer0_init
+  D:001CH         PUBLIC        position
+  -------         PROC          _DELAY_MS
+  D:0006H         SYMBOL        ms
+  -------         DO            
+  D:0004H         SYMBOL        i
+BL51 BANKED LINKER/LOCATER V6.22.2.0                                                  12/17/2025  13:55:12  PAGE 3
+
+
+  D:0002H         SYMBOL        j
+  -------         ENDDO         
+  C:0955H         LINE#         21
+  C:0955H         LINE#         23
+  C:095FH         LINE#         24
+  C:0974H         LINE#         25
+  -------         ENDPROC       _DELAY_MS
+  -------         PROC          _SELECT_LED
+  D:0007H         SYMBOL        index
+  -------         DO            
+  D:0006H         SYMBOL        pos
+  -------         ENDDO         
+  C:092DH         LINE#         36
+  C:092DH         LINE#         39
+  C:0942H         LINE#         40
+  C:0942H         LINE#         41
+  C:0944H         LINE#         42
+  C:0944H         LINE#         43
+  C:0944H         LINE#         45
+  C:0954H         LINE#         46
+  -------         ENDPROC       _SELECT_LED
+  -------         PROC          _UART_SEND_CHAR
+  D:0007H         SYMBOL        c
+  C:09FFH         LINE#         48
+  C:09FFH         LINE#         49
+  C:0A02H         LINE#         50
+  C:0A04H         LINE#         51
+  C:0A06H         LINE#         52
+  -------         ENDPROC       _UART_SEND_CHAR
+  -------         PROC          _UART_SEND_STRING
+  D:0001H         SYMBOL        str
+  C:09DCH         LINE#         54
+  C:09DCH         LINE#         55
+  C:09E2H         LINE#         56
+  C:09E5H         LINE#         57
+  C:09ECH         LINE#         58
+  C:09EEH         LINE#         59
+  -------         ENDPROC       _UART_SEND_STRING
+  -------         PROC          UART_GET_CHAR
+  C:0A07H         LINE#         61
+  C:0A07H         LINE#         62
+  C:0A0AH         LINE#         63
+  C:0A0CH         LINE#         64
+  C:0A0EH         LINE#         65
+  -------         ENDPROC       UART_GET_CHAR
+  -------         PROC          TIMER0_ISR
+  C:08F7H         LINE#         77
+  C:0908H         LINE#         78
+  C:090BH         LINE#         79
+  C:090EH         LINE#         80
+  C:0911H         LINE#         83
+  C:0916H         LINE#         85
+  C:091EH         LINE#         88
+  -------         ENDPROC       TIMER0_ISR
+  -------         PROC          TIMER0_INIT
+  C:09EFH         LINE#         90
+  C:09EFH         LINE#         91
+BL51 BANKED LINKER/LOCATER V6.22.2.0                                                  12/17/2025  13:55:12  PAGE 4
+
+
+  C:09F2H         LINE#         92
+  C:09F5H         LINE#         93
+  C:09F8H         LINE#         94
+  C:09FAH         LINE#         95
+  C:09FCH         LINE#         96
+  C:09FEH         LINE#         97
+  -------         ENDPROC       TIMER0_INIT
+  -------         PROC          UART_INIT
+  C:09C8H         LINE#         99
+  C:09C8H         LINE#         100
+  C:09CBH         LINE#         101
+  C:09CEH         LINE#         102
+  C:09D1H         LINE#         103
+  C:09D4H         LINE#         104
+  C:09D7H         LINE#         105
+  C:09D9H         LINE#         106
+  C:09DBH         LINE#         107
+  -------         ENDPROC       UART_INIT
+  -------         PROC          MAIN
+  -------         DO            
+  D:0006H         SYMBOL        c
+  D:001DH         SYMBOL        num
+  -------         ENDDO         
+  C:088CH         LINE#         109
+  C:088CH         LINE#         113
+  C:088FH         LINE#         114
+  C:0892H         LINE#         116
+  C:089AH         LINE#         118
+  C:089AH         LINE#         119
+  C:089FH         LINE#         123
+  C:08BBH         LINE#         124
+  C:08CAH         LINE#         127
+  C:08D3H         LINE#         130
+  C:08D5H         LINE#         132
+  C:08DEH         LINE#         133
+  C:08E3H         LINE#         134
+  C:08EAH         LINE#         135
+  C:08ECH         LINE#         136
+  C:08ECH         LINE#         137
+  C:08F5H         LINE#         138
+  C:08F5H         LINE#         140
+  -------         ENDPROC       MAIN
+  -------         ENDMOD        TEST01
+
+  -------         MODULE        ?C?CLDPTR
+  C:09AFH         PUBLIC        ?C?CLDPTR
+  -------         ENDMOD        ?C?CLDPTR
+
+*** WARNING L16: UNCALLED SEGMENT, IGNORED FOR OVERLAY PROCESS
+    SEGMENT: ?PR?_DELAY_MS?TEST01
+
+******************************************************************************
+* RESTRICTED VERSION WITH 0800H BYTE CODE SIZE LIMIT; USED: 016CH BYTE (17%) *
+******************************************************************************
+
+Program Size: data=32.0 xdata=0 code=533
+LINK/LOCATE RUN COMPLETE.  1 WARNING(S),  0 ERROR(S)

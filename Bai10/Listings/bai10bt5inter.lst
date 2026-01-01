@@ -1,0 +1,60 @@
+A51 MACRO ASSEMBLER  BAI10BT5INTER                                                        12/31/2025 08:35:53 PAGE     1
+
+
+MACRO ASSEMBLER A51 V8.2.7.0
+OBJECT MODULE PLACED IN .\Objects\bai10bt5inter.obj
+ASSEMBLER INVOKED BY: C:\Keil_v5\C51\BIN\A51.EXE bai10bt5inter.asm SET(SMALL) DEBUG PRINT(.\Listings\bai10bt5inter.lst) 
+                      OBJECT(.\Objects\bai10bt5inter.obj) EP
+
+LOC  OBJ            LINE     SOURCE
+
+0000                   1             ORG 0000H
+0000 802E              2             SJMP  MAIN         
+                       3     
+0003                   4             ORG 0003H        
+0003 8036              5             JMP INT0_ISR     
+                       6     
+0013                   7             ORG 0013H         
+0013 8029              8             JMP INT1_ISR     
+0030                   9             ORG 0030H
+0030                  10     MAIN:
+0030 75A0FF           11             MOV P2, #0FFH     
+                      12             
+0033 75A885           13             MOV IE, #10000101B 
+                      14     
+                      15            
+0036 758805           16             MOV TCON, #00000101B
+                      17     
+0039 80FE             18     HERE:   JMP HERE        
+                      19             
+                      20     
+003B                  21     INT0_ISR:
+003B C2A0             22             CLR P2.0           
+003D 32               23             RETI
+                      24     
+003E                  25     INT1_ISR:
+003E D2A0             26             SETB P2.0          
+0040 32               27             RETI
+                      28     
+                      29             END
+A51 MACRO ASSEMBLER  BAI10BT5INTER                                                        12/31/2025 08:35:53 PAGE     2
+
+SYMBOL TABLE LISTING
+------ ----- -------
+
+
+N A M E             T Y P E  V A L U E   ATTRIBUTES
+
+HERE . . . . . . .  C ADDR   0039H   A   
+IE . . . . . . . .  D ADDR   00A8H   A   
+INT0_ISR . . . . .  C ADDR   003BH   A   
+INT1_ISR . . . . .  C ADDR   003EH   A   
+MAIN . . . . . . .  C ADDR   0030H   A   
+P2 . . . . . . . .  D ADDR   00A0H   A   
+TCON . . . . . . .  D ADDR   0088H   A   
+
+
+REGISTER BANK(S) USED: 0 
+
+
+ASSEMBLY COMPLETE.  0 WARNING(S), 0 ERROR(S)

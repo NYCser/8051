@@ -1,0 +1,59 @@
+BL51 BANKED LINKER/LOCATER V6.22.2.0                                                    12/31/2025  00:32:42  PAGE 1
+
+
+BL51 BANKED LINKER/LOCATER V6.22.2.0, INVOKED BY:
+C:\KEIL_V5\C51\BIN\BL51.EXE .\Objects\ct4.obj TO .\Objects\ct4 PRINT (.\Listings\ct4.m51)
+
+
+INPUT MODULES INCLUDED:
+  .\Objects\ct4.obj (CT4)
+
+
+LINK MAP OF MODULE:  .\Objects\ct4 (CT4)
+
+
+            TYPE    BASE      LENGTH    RELOCATION   SEGMENT NAME
+            -----------------------------------------------------
+
+            * * * * * * *   D A T A   M E M O R Y   * * * * * * *
+            REG     0000H     0008H     ABSOLUTE     "REG BANK 0"
+
+            * * * * * * *   C O D E   M E M O R Y   * * * * * * *
+            CODE    0000H     001CH     ABSOLUTE     
+
+
+
+SYMBOL TABLE OF MODULE:  .\Objects\ct4 (CT4)
+
+  VALUE           TYPE          NAME
+  ----------------------------------
+
+  -------         MODULE        CT4
+  D:00F0H         SYMBOL        B
+  C:000EH         SYMBOL        DIVIDE
+  D:0090H         SYMBOL        P1
+  D:00A0H         SYMBOL        P2
+  C:0000H         LINE#         6
+  C:0002H         LINE#         7
+  C:0004H         LINE#         8
+  C:0005H         LINE#         10
+  C:0007H         LINE#         11
+  C:0009H         LINE#         12
+  C:000AH         LINE#         14
+  C:000CH         LINE#         16
+  C:000EH         LINE#         19
+  C:0010H         LINE#         20
+  C:0011H         LINE#         22
+  C:0013H         LINE#         23
+  C:0015H         LINE#         25
+  C:0016H         LINE#         28
+  C:0018H         LINE#         29
+  C:001BH         LINE#         31
+  -------         ENDMOD        CT4
+
+******************************************************************************
+* RESTRICTED VERSION WITH 0800H BYTE CODE SIZE LIMIT; USED: 001CH BYTE ( 1%) *
+******************************************************************************
+
+Program Size: data=8.0 xdata=0 code=28
+LINK/LOCATE RUN COMPLETE.  0 WARNING(S),  0 ERROR(S)

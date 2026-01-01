@@ -1,0 +1,169 @@
+BL51 BANKED LINKER/LOCATER V6.22.2.0                                                    12/31/2025  12:39:07  PAGE 1
+
+
+BL51 BANKED LINKER/LOCATER V6.22.2.0, INVOKED BY:
+C:\KEIL_V5\C51\BIN\BL51.EXE .\Objects\cau4.obj TO .\Objects\cau4 PRINT (.\Listings\cau4.m51)
+
+
+MEMORY MODEL: SMALL
+
+
+INPUT MODULES INCLUDED:
+  .\Objects\cau4.obj (CAU4)
+  C:\KEIL_V5\C51\LIB\C51S.LIB (?C_STARTUP)
+  C:\KEIL_V5\C51\LIB\C51S.LIB (?C?CLDPTR)
+
+
+LINK MAP OF MODULE:  .\Objects\cau4 (CAU4)
+
+
+            TYPE    BASE      LENGTH    RELOCATION   SEGMENT NAME
+            -----------------------------------------------------
+
+            * * * * * * *   D A T A   M E M O R Y   * * * * * * *
+            REG     0000H     0008H     ABSOLUTE     "REG BANK 0"
+            DATA    0008H     0003H     UNIT         _DATA_GROUP_
+            DATA    000BH     0001H     UNIT         ?DT?CAU4
+            IDATA   000CH     0001H     UNIT         ?STACK
+
+            * * * * * * *   C O D E   M E M O R Y   * * * * * * *
+            CODE    0000H     0003H     ABSOLUTE     
+                    0003H     07FDH                  *** GAP ***
+            CODE    0800H     00FBH     UNIT         ?CO?CAU4
+            CODE    08FBH     0093H     UNIT         ?PR?DISPLAY_MENU?CAU4
+            CODE    098EH     0058H     UNIT         ?PR?MAIN?CAU4
+            CODE    09E6H     002BH     UNIT         ?PR?_SEND_STR?CAU4
+            CODE    0A11H     0019H     UNIT         ?C?LIB_CODE
+            CODE    0A2AH     000EH     UNIT         ?PR?UART_INIT?CAU4
+            CODE    0A38H     000CH     UNIT         ?C_C51STARTUP
+            CODE    0A44H     0008H     UNIT         ?PR?_SEND_CHAR?CAU4
+
+
+
+OVERLAY MAP OF MODULE:   .\Objects\cau4 (CAU4)
+
+
+SEGMENT                          DATA_GROUP 
+  +--> CALLED SEGMENT          START    LENGTH
+----------------------------------------------
+?C_C51STARTUP                  -----    -----
+  +--> ?PR?MAIN?CAU4
+
+?PR?MAIN?CAU4                  -----    -----
+  +--> ?PR?UART_INIT?CAU4
+  +--> ?PR?DISPLAY_MENU?CAU4
+
+?PR?DISPLAY_MENU?CAU4          -----    -----
+  +--> ?CO?CAU4
+  +--> ?PR?_SEND_STR?CAU4
+
+?PR?_SEND_STR?CAU4             0008H    0003H
+  +--> ?CO?CAU4
+BL51 BANKED LINKER/LOCATER V6.22.2.0                                                  12/31/2025  12:39:07  PAGE 2
+
+
+  +--> ?PR?_SEND_CHAR?CAU4
+
+
+
+SYMBOL TABLE OF MODULE:  .\Objects\cau4 (CAU4)
+
+  VALUE           TYPE          NAME
+  ----------------------------------
+
+  -------         MODULE        CAU4
+  C:0000H         SYMBOL        _ICE_DUMMY_
+  D:0090H         PUBLIC        P1
+  B:0090H.0       PUBLIC        LED1
+  B:0090H.1       PUBLIC        LED2
+  B:0090H.2       PUBLIC        LED3
+  B:0090H.3       PUBLIC        LED4
+  C:08FBH         PUBLIC        display_menu
+  B:0098H.0       PUBLIC        RI
+  B:0098H.1       PUBLIC        TI
+  C:098EH         PUBLIC        main
+  C:0A44H         PUBLIC        _send_char
+  D:0099H         PUBLIC        SBUF
+  D:0098H         PUBLIC        SCON
+  D:0089H         PUBLIC        TMOD
+  D:008DH         PUBLIC        TH1
+  C:0A2AH         PUBLIC        uart_init
+  B:0088H.6       PUBLIC        TR1
+  C:09ECH         PUBLIC        _send_str
+  D:000BH         PUBLIC        rx_char
+  -------         PROC          UART_INIT
+  C:0A2AH         LINE#         15
+  C:0A2AH         LINE#         16
+  C:0A2DH         LINE#         17
+  C:0A30H         LINE#         18
+  C:0A33H         LINE#         19
+  C:0A35H         LINE#         20
+  C:0A37H         LINE#         21
+  -------         ENDPROC       UART_INIT
+  -------         PROC          _SEND_CHAR
+  D:0007H         SYMBOL        c
+  C:0A44H         LINE#         24
+  C:0A44H         LINE#         25
+  C:0A47H         LINE#         26
+  C:0A49H         LINE#         27
+  C:0A4BH         LINE#         28
+  -------         ENDPROC       _SEND_CHAR
+  C:09E6H         SYMBOL        L?0033
+  -------         PROC          L?0032
+  -------         ENDPROC       L?0032
+  C:09E6H         SYMBOL        L?0033
+  -------         PROC          _SEND_STR
+  D:0008H         SYMBOL        s
+  C:09ECH         LINE#         31
+  C:09F2H         LINE#         32
+  C:09FDH         LINE#         33
+  C:0A0EH         LINE#         34
+  C:0A10H         LINE#         35
+BL51 BANKED LINKER/LOCATER V6.22.2.0                                                  12/31/2025  12:39:07  PAGE 3
+
+
+  -------         ENDPROC       _SEND_STR
+  -------         PROC          DISPLAY_MENU
+  C:08FBH         LINE#         38
+  C:08FBH         LINE#         42
+  C:0904H         LINE#         44
+  C:0922H         LINE#         45
+  C:0940H         LINE#         46
+  C:095EH         LINE#         47
+  C:097CH         LINE#         49
+  C:0985H         LINE#         51
+  -------         ENDPROC       DISPLAY_MENU
+  -------         PROC          MAIN
+  C:098EH         LINE#         54
+  C:098EH         LINE#         56
+  C:0991H         LINE#         57
+  C:0994H         LINE#         60
+  C:0997H         LINE#         62
+  C:0997H         LINE#         64
+  C:099AH         LINE#         65
+  C:099DH         LINE#         66
+  C:099FH         LINE#         67
+  C:09A2H         LINE#         69
+  C:09C2H         LINE#         70
+  C:09C6H         LINE#         71
+  C:09CAH         LINE#         72
+  C:09CEH         LINE#         73
+  C:09D2H         LINE#         74
+  C:09D2H         LINE#         75
+  C:09DAH         LINE#         76
+  C:09DCH         LINE#         77
+  C:09DCH         LINE#         78
+  C:09E4H         LINE#         79
+  -------         ENDPROC       MAIN
+  -------         ENDMOD        CAU4
+
+  -------         MODULE        ?C?CLDPTR
+  C:0A11H         PUBLIC        ?C?CLDPTR
+  -------         ENDMOD        ?C?CLDPTR
+
+******************************************************************************
+* RESTRICTED VERSION WITH 0800H BYTE CODE SIZE LIMIT; USED: 0227H BYTE (26%) *
+******************************************************************************
+
+Program Size: data=13.0 xdata=0 code=591
+LINK/LOCATE RUN COMPLETE.  0 WARNING(S),  0 ERROR(S)

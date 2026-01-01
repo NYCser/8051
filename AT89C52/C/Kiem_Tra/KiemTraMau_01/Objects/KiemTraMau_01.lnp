@@ -1,0 +1,3 @@
+".\Objects\main.obj" 
+TO ".\Objects\KiemTraMau_01" 
+PRINT(".\Listings\KiemTraMau_01.m51") RAMSIZE(256) 

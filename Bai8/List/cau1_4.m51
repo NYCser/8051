@@ -1,0 +1,67 @@
+BL51 BANKED LINKER/LOCATER V6.22.2.0                                                    12/31/2025  02:12:15  PAGE 1
+
+
+BL51 BANKED LINKER/LOCATER V6.22.2.0, INVOKED BY:
+C:\KEIL_V5\C51\BIN\BL51.EXE .\Objects\offleft_right.obj TO .\Objects\cau1_4 PRINT (.\Listings\cau1_4.m51)
+
+
+INPUT MODULES INCLUDED:
+  .\Objects\offleft_right.obj (OFFLEFT_RIGHT)
+
+
+LINK MAP OF MODULE:  .\Objects\cau1_4 (OFFLEFT_RIGHT)
+
+
+            TYPE    BASE      LENGTH    RELOCATION   SEGMENT NAME
+            -----------------------------------------------------
+
+            * * * * * * *   D A T A   M E M O R Y   * * * * * * *
+            REG     0000H     0008H     ABSOLUTE     "REG BANK 0"
+
+            * * * * * * *   C O D E   M E M O R Y   * * * * * * *
+            CODE    0000H     0020H     ABSOLUTE     
+
+
+
+SYMBOL TABLE OF MODULE:  .\Objects\cau1_4 (OFFLEFT_RIGHT)
+
+  VALUE           TYPE          NAME
+  ----------------------------------
+
+  -------         MODULE        OFFLEFT_RIGHT
+  C:0000H         SYMBOL        BEGIN_ENTRY
+  C:0014H         SYMBOL        DELAY200MS
+  C:0018H         SYMBOL        LAP1
+  C:0016H         SYMBOL        LAP2
+  C:0004H         SYMBOL        MAIN_LOOP
+  C:000BH         SYMBOL        OFFLED
+  D:0090H         SYMBOL        P1
+  C:0000H         LINE#         3
+  C:0002H         LINE#         4
+  C:0004H         LINE#         6
+  C:0006H         LINE#         7
+  C:0009H         LINE#         8
+  C:000BH         LINE#         10
+  C:000DH         LINE#         11
+  C:000FH         LINE#         12
+  C:0010H         LINE#         13
+  C:0012H         LINE#         14
+  C:0014H         LINE#         16
+  C:0016H         LINE#         18
+  C:0018H         LINE#         20
+  C:0019H         LINE#         21
+  C:001AH         LINE#         22
+  C:001BH         LINE#         23
+  C:001DH         LINE#         24
+  C:001FH         LINE#         25
+  -------         ENDMOD        OFFLEFT_RIGHT
+
+******************************************************************************
+* RESTRICTED VERSION WITH 0800H BYTE CODE SIZE LIMIT; USED: 0020H BYTE ( 1%) *
+******************************************************************************
+BL51 BANKED LINKER/LOCATER V6.22.2.0                                                  12/31/2025  02:12:15  PAGE 2
+
+
+
+Program Size: data=8.0 xdata=0 code=32
+LINK/LOCATE RUN COMPLETE.  0 WARNING(S),  0 ERROR(S)

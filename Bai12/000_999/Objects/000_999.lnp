@@ -1,0 +1,3 @@
+".\Objects\main.obj" 
+TO ".\Objects\000_999" 
+PRINT(".\Listings\000_999.m51") RAMSIZE(256) 

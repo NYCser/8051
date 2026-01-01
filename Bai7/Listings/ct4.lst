@@ -1,0 +1,61 @@
+A51 MACRO ASSEMBLER  CT4                                                                  12/31/2025 00:32:42 PAGE     1
+
+
+MACRO ASSEMBLER A51 V8.2.7.0
+OBJECT MODULE PLACED IN .\Objects\ct4.obj
+ASSEMBLER INVOKED BY: C:\Keil_v5\C51\BIN\A51.EXE ct4.asm SET(SMALL) DEBUG PRINT(.\Listings\ct4.lst) OBJECT(.\Objects\ct4
+                      .obj) EP
+
+LOC  OBJ            LINE     SOURCE
+
+                       1     
+                       2     
+0000                   3         ORG 0000H           ; Dia chi bat dau chuong trinh
+                       4     
+                       5         ; --- CHUONG TRINH CHINH ---
+0000 7830              6         MOV R0, #30H        ; Dung R0 lam con tro dia chi o nho 30H
+0002 7414              7         MOV A, #20          ; Nap so bi chia (20 thap phan = 14h) vao A
+0004 F6                8         MOV @R0, A          ; Luu 20 vao o nho 30H
+                       9     
+0005 7931             10         MOV R1, #31H        ; Dung R1 lam con tro dia chi o nho 31H
+0007 7406             11         MOV A, #6           ; Nap so chia (6 thap phan = 06h) vao A
+0009 F7               12         MOV @R1, A          ; Luu 6 vao o nho 31H
+                      13     
+000A 110E             14         CALL DIVIDE         ; Goi chuong trinh con thuc hien phep chia
+                      15         
+000C 80FE             16         JMP $               ; Vong lap vo han de dung chuong trinh
+                      17     
+000E                  18     DIVIDE: 
+000E 7830             19         MOV R0, #30H        ; Tro ve o nho 30H
+0010 E6               20         MOV A, @R0          ; Lay so bi chia vao thanh ghi A (A = 20)
+                      21         
+0011 7931             22         MOV R1, #31H        ; Tro ve o nho 31H
+0013 87F0             23         MOV B, @R1          ; Lay so chia vao thanh ghi B (B = 6)
+                      24         
+0015 84               25         DIV AB              ; Thuc hien phep chia A / B
+                      26                             ; Ket qua: A = Thuong so, B = So du
+                      27         
+0016 F590             28         MOV P1, A           ; Xuat thuong so ra Port 1
+0018 85F0A0           29         MOV P2, B           ; Xuat so du ra Port 2
+                      30         
+001B 22               31         RET                 ; Quay tro ve chuong trinh chinh
+                      32         
+                      33         END                 ; Ket thuc tap ma nguon
+A51 MACRO ASSEMBLER  CT4                                                                  12/31/2025 00:32:42 PAGE     2
+
+SYMBOL TABLE LISTING
+------ ----- -------
+
+
+N A M E             T Y P E  V A L U E   ATTRIBUTES
+
+B. . . . . . . . .  D ADDR   00F0H   A   
+DIVIDE . . . . . .  C ADDR   000EH   A   
+P1 . . . . . . . .  D ADDR   0090H   A   
+P2 . . . . . . . .  D ADDR   00A0H   A   
+
+
+REGISTER BANK(S) USED: 0 
+
+
+ASSEMBLY COMPLETE.  0 WARNING(S), 0 ERROR(S)

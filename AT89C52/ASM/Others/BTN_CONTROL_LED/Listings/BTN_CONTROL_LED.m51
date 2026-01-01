@@ -1,0 +1,187 @@
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                    11/20/2025  13:54:12  PAGE 1
+
+
+BL51 BANKED LINKER/LOCATER V6.22.4.0, INVOKED BY:
+C:\USERS\MINHN\APPDATA\LOCAL\KEIL_V5\C51\BIN\BL51.EXE .\Objects\main.obj TO .\Objects\BTN_CONTROL_LED PRINT (.\Listings\
+>> BTN_CONTROL_LED.m51) RAMSIZE (256)
+
+
+INPUT MODULES INCLUDED:
+  .\Objects\main.obj (MAIN)
+
+
+LINK MAP OF MODULE:  .\Objects\BTN_CONTROL_LED (MAIN)
+
+
+            TYPE    BASE      LENGTH    RELOCATION   SEGMENT NAME
+            -----------------------------------------------------
+
+            * * * * * * *   D A T A   M E M O R Y   * * * * * * *
+            REG     0000H     0008H     ABSOLUTE     "REG BANK 0"
+
+            * * * * * * *   C O D E   M E M O R Y   * * * * * * *
+            CODE    0000H     00F6H     ABSOLUTE     
+
+
+
+SYMBOL TABLE OF MODULE:  .\Objects\BTN_CONTROL_LED (MAIN)
+
+  VALUE           TYPE          NAME
+  ----------------------------------
+
+  -------         MODULE        MAIN
+  C:0044H         SYMBOL        CHECK_1
+  C:004BH         SYMBOL        CHECK_2
+  C:0052H         SYMBOL        CHECK_3
+  C:0059H         SYMBOL        CHECK_4
+  C:0097H         SYMBOL        CHOP_SKIP
+  B:0021H.0       SYMBOL        DELAY_FLAG
+  C:0066H         SYMBOL        DICH_CONTINUE
+  B:00A8H.7       SYMBOL        EA
+  B:00A8H.1       SYMBOL        ET0
+  B:00A8H.0       SYMBOL        EX0
+  B:00A8H.2       SYMBOL        EX1
+  C:00CFH         SYMBOL        EXIT_ISR
+  C:00ADH         SYMBOL        INT0_RESET_CHECK
+  C:00A7H         SYMBOL        INT_ISR0
+  C:00B7H         SYMBOL        INT_ISR1
+  C:00C3H         SYMBOL        INT_TIMER0
+  B:0088H.0       SYMBOL        IT0
+  B:0088H.2       SYMBOL        IT1
+  C:0037H         SYMBOL        LOOP
+  C:0015H         SYMBOL        MAIN
+  C:008BH         SYMBOL        MODE_CHOP_TAT
+  C:0060H         SYMBOL        MODE_DICH
+  C:006BH         SYMBOL        MODE_SANG_DAN
+  C:0098H         SYMBOL        MODE_SANG_DON
+  C:007BH         SYMBOL        MODE_TAT_DAN
+  D:00A0H         SYMBOL        P2
+  D:00B0H         SYMBOL        P3
+  C:00D0H         SYMBOL        PATTERN_TABLE
+  C:0074H         SYMBOL        SANG_DAN_CONTINUE
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  11/20/2025  13:54:12  PAGE 2
+
+
+  C:00A6H         SYMBOL        SANG_DON_SKIP
+  C:0084H         SYMBOL        TAT_DAN_CONTINUE
+  D:008CH         SYMBOL        TH0
+  D:008AH         SYMBOL        TL0
+  D:0089H         SYMBOL        TMOD
+  B:0088H.4       SYMBOL        TR0
+  C:0000H         LINE#         4
+  C:0003H         LINE#         7
+  C:000BH         LINE#         10
+  C:0013H         LINE#         13
+  C:0015H         LINE#         16
+  C:0017H         LINE#         17
+  C:0019H         LINE#         19
+  C:001BH         LINE#         20
+  C:001EH         LINE#         23
+  C:0020H         LINE#         24
+  C:0022H         LINE#         27
+  C:0024H         LINE#         28
+  C:0026H         LINE#         31
+  C:0029H         LINE#         32
+  C:002CH         LINE#         33
+  C:002FH         LINE#         34
+  C:0031H         LINE#         37
+  C:0033H         LINE#         40
+  C:0035H         LINE#         43
+  C:0037H         LINE#         47
+  C:003AH         LINE#         48
+  C:003CH         LINE#         51
+  C:003DH         LINE#         53
+  C:0040H         LINE#         54
+  C:0042H         LINE#         55
+  C:0044H         LINE#         58
+  C:0047H         LINE#         59
+  C:0049H         LINE#         60
+  C:004BH         LINE#         63
+  C:004EH         LINE#         64
+  C:0050H         LINE#         65
+  C:0052H         LINE#         68
+  C:0055H         LINE#         69
+  C:0057H         LINE#         70
+  C:0059H         LINE#         73
+  C:005CH         LINE#         74
+  C:005EH         LINE#         75
+  C:0060H         LINE#         81
+  C:0061H         LINE#         82
+  C:0064H         LINE#         83
+  C:0066H         LINE#         86
+  C:0068H         LINE#         87
+  C:0069H         LINE#         88
+  C:006AH         LINE#         89
+  C:006BH         LINE#         95
+  C:006CH         LINE#         96
+  C:006DH         LINE#         97
+  C:0070H         LINE#         98
+  C:0072H         LINE#         99
+  C:0074H         LINE#         102
+  C:0075H         LINE#         103
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  11/20/2025  13:54:12  PAGE 3
+
+
+  C:0076H         LINE#         104
+  C:0078H         LINE#         105
+  C:0079H         LINE#         106
+  C:007AH         LINE#         107
+  C:007BH         LINE#         113
+  C:007CH         LINE#         114
+  C:007DH         LINE#         115
+  C:0080H         LINE#         116
+  C:0082H         LINE#         117
+  C:0084H         LINE#         120
+  C:0085H         LINE#         121
+  C:0086H         LINE#         122
+  C:0088H         LINE#         123
+  C:0089H         LINE#         124
+  C:008AH         LINE#         125
+  C:008BH         LINE#         131
+  C:008CH         LINE#         132
+  C:008DH         LINE#         133
+  C:0090H         LINE#         134
+  C:0092H         LINE#         136
+  C:0094H         LINE#         137
+  C:0095H         LINE#         138
+  C:0097H         LINE#         141
+  C:0098H         LINE#         147
+  C:0099H         LINE#         150
+  C:009CH         LINE#         151
+  C:009DH         LINE#         153
+  C:009FH         LINE#         156
+  C:00A0H         LINE#         157
+  C:00A1H         LINE#         158
+  C:00A4H         LINE#         159
+  C:00A6H         LINE#         162
+  C:00A7H         LINE#         169
+  C:00A8H         LINE#         170
+  C:00ABH         LINE#         171
+  C:00ADH         LINE#         175
+  C:00AFH         LINE#         176
+  C:00B1H         LINE#         177
+  C:00B3H         LINE#         178
+  C:00B6H         LINE#         180
+  C:00B7H         LINE#         184
+  C:00B9H         LINE#         185
+  C:00BBH         LINE#         186
+  C:00BDH         LINE#         187
+  C:00BFH         LINE#         188
+  C:00C2H         LINE#         189
+  C:00C3H         LINE#         193
+  C:00C6H         LINE#         194
+  C:00C9H         LINE#         196
+  C:00CBH         LINE#         197
+  C:00CDH         LINE#         198
+  C:00CFH         LINE#         201
+  -------         ENDMOD        MAIN
+
+******************************************************************************
+* RESTRICTED VERSION WITH 0800H BYTE CODE SIZE LIMIT; USED: 00E9H BYTE (11%) *
+******************************************************************************
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  11/20/2025  13:54:12  PAGE 4
+
+
+
+Program Size: data=8.0 xdata=0 code=246
+LINK/LOCATE RUN COMPLETE.  0 WARNING(S),  0 ERROR(S)

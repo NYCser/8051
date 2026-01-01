@@ -1,0 +1,216 @@
+BL51 BANKED LINKER/LOCATER V6.22.2.0                                                    12/17/2025  18:29:42  PAGE 1
+
+
+BL51 BANKED LINKER/LOCATER V6.22.2.0, INVOKED BY:
+C:\KEIL_V5\C51\BIN\BL51.EXE .\Objects\test04.obj TO .\Objects\tes04 PRINT (.\Listings\tes04.m51)
+
+
+MEMORY MODEL: SMALL
+
+
+INPUT MODULES INCLUDED:
+  .\Objects\test04.obj (TEST04)
+  C:\KEIL_V5\C51\LIB\C51S.LIB (?C_STARTUP)
+  C:\KEIL_V5\C51\LIB\C51S.LIB (?C?CLDPTR)
+  C:\KEIL_V5\C51\LIB\C51S.LIB (?C_INIT)
+
+
+LINK MAP OF MODULE:  .\Objects\tes04 (TEST04)
+
+
+            TYPE    BASE      LENGTH    RELOCATION   SEGMENT NAME
+            -----------------------------------------------------
+
+            * * * * * * *   D A T A   M E M O R Y   * * * * * * *
+            REG     0000H     0008H     ABSOLUTE     "REG BANK 0"
+            DATA    0008H     000CH     UNIT         ?DT?TEST04
+            DATA    0014H     0007H     UNIT         _DATA_GROUP_
+                    001BH     0005H                  *** GAP ***
+            BIT     0020H.0   0000H.2   UNIT         ?BI?TEST04
+                    0020H.2   0000H.6                *** GAP ***
+            IDATA   0021H     0001H     UNIT         ?STACK
+
+            * * * * * * *   C O D E   M E M O R Y   * * * * * * *
+            CODE    0000H     0003H     ABSOLUTE     
+            CODE    0003H     0003H     ABSOLUTE     
+                    0006H     0005H                  *** GAP ***
+            CODE    000BH     0003H     ABSOLUTE     
+                    000EH     07F2H                  *** GAP ***
+            CODE    0800H     008CH     UNIT         ?C_C51STARTUP
+            CODE    088CH     0063H     UNIT         ?PR?TIMER0_ISR?TEST04
+            CODE    08EFH     003BH     UNIT         ?PR?EXTERNAL0_ISR?TEST04
+            CODE    092AH     002FH     UNIT         ?PR?MAIN?TEST04
+            CODE    0959H     002CH     UNIT         ?PR?_SEND_MSG?TEST04
+            CODE    0985H     001CH     UNIT         ?CO?TEST04
+            CODE    09A1H     0019H     UNIT         ?C_INITSEG
+            CODE    09BAH     0019H     UNIT         ?C?LIB_CODE
+            CODE    09D3H     0011H     UNIT         ?PR?UART_INIT?TEST04
+            CODE    09E4H     0010H     UNIT         ?PR?INIT_ALL?TEST04
+            CODE    09F4H     000EH     UNIT         ?PR?_SELECT_LED?TEST04
+
+
+
+OVERLAY MAP OF MODULE:   .\Objects\tes04 (TEST04)
+
+
+SEGMENT                            DATA_GROUP 
+  +--> CALLED SEGMENT            START    LENGTH
+------------------------------------------------
+?PR?EXTERNAL0_ISR?TEST04         -----    -----
+  +--> ?CO?TEST04
+  +--> ?PR?_SEND_MSG?TEST04
+BL51 BANKED LINKER/LOCATER V6.22.2.0                                                  12/17/2025  18:29:42  PAGE 2
+
+
+
+?PR?_SEND_MSG?TEST04             0018H    0003H
+
+*** NEW ROOT ***************************************************
+
+?PR?TIMER0_ISR?TEST04            -----    -----
+  +--> ?PR?_SELECT_LED?TEST04
+
+*** NEW ROOT ***************************************************
+
+?C_C51STARTUP                    -----    -----
+  +--> ?PR?MAIN?TEST04
+  +--> ?C_INITSEG
+
+?PR?MAIN?TEST04                  0017H    0001H
+  +--> ?PR?INIT_ALL?TEST04
+  +--> ?CO?TEST04
+  +--> ?PR?_SEND_MSG?TEST04
+
+?PR?INIT_ALL?TEST04              -----    -----
+  +--> ?PR?UART_INIT?TEST04
+
+
+
+SYMBOL TABLE OF MODULE:  .\Objects\tes04 (TEST04)
+
+  VALUE           TYPE          NAME
+  ----------------------------------
+
+  -------         MODULE        TEST04
+  C:0000H         SYMBOL        _ICE_DUMMY_
+  D:0080H         PUBLIC        P0
+  D:0090H         PUBLIC        P1
+  D:00A0H         PUBLIC        P2
+  B:00A8H.7       PUBLIC        EA
+  B:0020H.0       PUBLIC        alarm_flag
+  D:0008H         PUBLIC        timer_blink
+  C:09F4H         PUBLIC        _select_led
+  B:0098H.0       PUBLIC        RI
+  B:0098H.1       PUBLIC        TI
+  C:088CH         PUBLIC        timer0_ISR
+  C:092AH         PUBLIC        main
+  D:000AH         PUBLIC        mode
+  D:0099H         PUBLIC        SBUF
+  B:0020H.1       PUBLIC        blink_bit
+  D:0098H         PUBLIC        SCON
+  D:0089H         PUBLIC        TMOD
+  D:000BH         PUBLIC        seg_code
+  B:00A8H.1       PUBLIC        ET0
+  D:008CH         PUBLIC        TH0
+  B:00A8H.0       PUBLIC        EX0
+  B:0088H.0       PUBLIC        IT0
+  D:008DH         PUBLIC        TH1
+  D:008AH         PUBLIC        TL0
+  C:09E4H         PUBLIC        init_all
+  C:0959H         PUBLIC        _send_msg
+  C:09D3H         PUBLIC        uart_init
+BL51 BANKED LINKER/LOCATER V6.22.2.0                                                  12/17/2025  18:29:42  PAGE 3
+
+
+  B:0088H.4       PUBLIC        TR0
+  B:0088H.6       PUBLIC        TR1
+  C:08EFH         PUBLIC        external0_ISR
+  D:0010H         PUBLIC        led_lv
+  -------         PROC          _SELECT_LED
+  D:0007H         SYMBOL        pos_index
+  C:09F4H         LINE#         14
+  C:09F4H         LINE#         16
+  C:0A01H         LINE#         17
+  -------         ENDPROC       _SELECT_LED
+  -------         PROC          UART_INIT
+  C:09D3H         LINE#         20
+  C:09D3H         LINE#         21
+  C:09DCH         LINE#         22
+  C:09E3H         LINE#         23
+  -------         ENDPROC       UART_INIT
+  -------         PROC          _SEND_MSG
+  D:0018H         SYMBOL        s
+  C:0959H         LINE#         25
+  C:095FH         LINE#         26
+  C:0984H         LINE#         27
+  -------         ENDPROC       _SEND_MSG
+  -------         PROC          EXTERNAL0_ISR
+  C:08EFH         LINE#         30
+  C:0900H         LINE#         32
+  C:090FH         LINE#         33
+  C:0912H         LINE#         36
+  C:091BH         LINE#         37
+  -------         ENDPROC       EXTERNAL0_ISR
+  -------         PROC          TIMER0_ISR
+  C:088CH         LINE#         40
+  C:0897H         LINE#         41
+  C:089DH         LINE#         42
+  C:08A5H         LINE#         44
+  C:08AEH         LINE#         45
+  C:08B0H         LINE#         46
+  C:08B6H         LINE#         47
+  C:08B6H         LINE#         49
+  C:08B9H         LINE#         50
+  C:08BCH         LINE#         51
+  C:08CCH         LINE#         52
+  C:08CFH         LINE#         53
+  C:08D1H         LINE#         54
+  C:08D6H         LINE#         55
+  C:08DEH         LINE#         56
+  C:08E6H         LINE#         57
+  C:08E6H         LINE#         58
+  -------         ENDPROC       TIMER0_ISR
+  -------         PROC          INIT_ALL
+  C:09E4H         LINE#         60
+  C:09E4H         LINE#         61
+  C:09E9H         LINE#         62
+  C:09EDH         LINE#         63
+  C:09F1H         LINE#         64
+  -------         ENDPROC       INIT_ALL
+  -------         PROC          MAIN
+  -------         DO            
+BL51 BANKED LINKER/LOCATER V6.22.2.0                                                  12/17/2025  18:29:42  PAGE 4
+
+
+  D:0017H         SYMBOL        cmd
+  -------         ENDDO         
+  C:092AH         LINE#         67
+  C:092AH         LINE#         68
+  C:092DH         LINE#         69
+  C:092DH         LINE#         70
+  C:0930H         LINE#         71
+  C:0935H         LINE#         72
+  C:0940H         LINE#         73
+  C:0949H         LINE#         74
+  C:0949H         LINE#         75
+  C:0950H         LINE#         76
+  C:0957H         LINE#         77
+  C:0957H         LINE#         78
+  -------         ENDPROC       MAIN
+  -------         ENDMOD        TEST04
+
+  -------         MODULE        ?C?CLDPTR
+  C:09BAH         PUBLIC        ?C?CLDPTR
+  -------         ENDMOD        ?C?CLDPTR
+
+*** WARNING L15: MULTIPLE CALL TO SEGMENT
+    SEGMENT: ?PR?_SEND_MSG?TEST04
+    CALLER1: ?PR?EXTERNAL0_ISR?TEST04
+    CALLER2: ?C_C51STARTUP
+
+******************************************************************************
+* RESTRICTED VERSION WITH 0800H BYTE CODE SIZE LIMIT; USED: 0162H BYTE (17%) *
+******************************************************************************
+
+Program Size: data=28.2 xdata=0 code=523
+LINK/LOCATE RUN COMPLETE.  1 WARNING(S),  0 ERROR(S)

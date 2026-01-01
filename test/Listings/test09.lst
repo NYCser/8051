@@ -1,0 +1,145 @@
+C51 COMPILER V9.60.0.0   TEST09                                                            12/17/2025 23:17:42 PAGE 1   
+
+
+C51 COMPILER V9.60.0.0, COMPILATION OF MODULE TEST09
+OBJECT MODULE PLACED IN .\Objects\test09.obj
+COMPILER INVOKED BY: C:\Keil_v5\C51\BIN\C51.EXE test09.c OPTIMIZE(8,SPEED) BROWSE DEBUG OBJECTEXTEND PRINT(.\Listings\te
+                    -st09.lst) TABS(2) OBJECT(.\Objects\test09.obj)
+
+line level    source
+
+   1          #include <REGX52.h>
+   2          #include<stdio.h>
+   3          unsigned char rev = 0;
+   4          
+   5          unsigned char c;
+   6          void UART_init(void) {
+   7   1        TMOD = 0x20;
+   8   1        TH1 = 0xFD; //9600
+   9   1        TL1 = 0xFD;
+  10   1        TR1 = 1;
+  11   1        SCON = 0x50; //8bit data, Timer1, enable Receive
+  12   1        EA = 1;
+  13   1        ES = 1;
+  14   1      }
+  15          
+  16          void UART_sendchar (unsigned char c) {
+  17   1        SBUF = c;
+  18   1        while (TI == 0);
+  19   1        TI = 0; 
+  20   1      }
+  21          char UART_getchar() {
+  22   1        while (RI == 0);
+  23   1        RI = 0;
+  24   1        return SBUF;
+  25   1      }
+  26          
+  27          void UART_sendingString(char *str) {
+  28   1        while (*str) {
+  29   2          UART_sendchar(*str);
+  30   2          str++;
+  31   2        }
+  32   1      }
+  33          
+  34          
+  35          void UART_sendInt(int num) {
+  36   1        char buffer[7];
+  37   1        sprintf(buffer, "%d", num);
+  38   1        UART_sendingString(buffer);
+  39   1      }
+  40          
+  41          void UART_sendFloat(float num) {
+  42   1        char buffer[15];
+  43   1        sprintf(buffer, "%f", num);
+  44   1        UART_sendingString(buffer);
+  45   1      }
+  46          
+  47          void UART_getString(char *buffer, unsigned int max_length) {
+  48   1          unsigned int i = 0;
+  49   1          char c;
+  50   1      
+  51   1          do {
+  52   2              c = UART_getchar();     
+  53   2      
+  54   2              if (c == '\r') {        
+C51 COMPILER V9.60.0.0   TEST09                                                            12/17/2025 23:17:42 PAGE 2   
+
+  55   3                  buffer[i] = '\0';   
+  56   3                  break;
+  57   3              } else {
+  58   3                  buffer[i++] = c;    
+  59   3              }
+  60   2      
+  61   2          } while (i < max_length - 1);
+  62   1      
+  63   1          if (i == max_length - 1) {
+  64   2              buffer[i] = '\0';       
+  65   2          }
+  66   1      }
+  67          
+  68          void UART_getStringUntil(char *buffer, unsigned int max_length, char end_char) {
+  69   1        unsigned int i = 0;
+  70   1        char c;
+  71   1        
+  72   1        do {
+  73   2          c = UART_getchar();
+  74   2          if (c == end_char) {
+  75   3            buffer[i] = '\0';
+  76   3            break;
+  77   3          } else {
+  78   3            buffer[i++] = c;
+  79   3          }
+  80   2        } while (i < max_length - 1);
+  81   1        
+  82   1        if (i == max_length - 1) {
+  83   2          buffer[i] = '\0';
+  84   2        }
+  85   1      }
+  86          
+  87          void isr_serial (void) interrupt 4 {
+  88   1        if (RI == 1) {
+  89   2          c  = SBUF;
+  90   2          // X? lý rev ? dây
+  91   2          UART_sendchar(c);
+  92   2          RI = 0;
+  93   2        }
+  94   1        // X? lý khi g?i xong d? li?u
+  95   1      if (TI == 1) {
+  96   2          // X? lý gì dó n?u mu?n khi g?i xong d? li?u
+  97   2          TI = 0;
+  98   2        }
+  99   1      }
+ 100          
+ 101          
+ 102          
+ 103          void main(void) {
+ 104   1        char received_char;
+ 105   1      
+ 106   1        UART_init();
+ 107   1        // UART_sendingString("8051 UART Echo Demo\r\n");
+ 108   1        // UART_sendingString("Type 1 character and Enter:\r\n");
+ 109   1        
+ 110   1        while (1) {
+ 111   2          //received_char = UART_sendFloat(3.1456);
+ 112   2          //UART_sendingString("\rReceived Character: ");
+ 113   2          //UART_sendchar(received_char);
+ 114   2          //UART_sendchar('\r');
+ 115   2        }
+ 116   1      }
+C51 COMPILER V9.60.0.0   TEST09                                                            12/17/2025 23:17:42 PAGE 3   
+
+*** WARNING C280 IN LINE 104 OF test09.c: 'received_char': unreferenced local variable
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =    387    ----
+   CONSTANT SIZE    =      6    ----
+   XDATA SIZE       =   ----    ----
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =      2      36
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =   ----    ----
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  1 WARNING(S),  0 ERROR(S)

@@ -1,0 +1,111 @@
+BL51 BANKED LINKER/LOCATER V6.22.2.0                                                    12/31/2025  06:05:11  PAGE 1
+
+
+BL51 BANKED LINKER/LOCATER V6.22.2.0, INVOKED BY:
+C:\KEIL_V5\C51\BIN\BL51.EXE .\Objects\dongho.obj TO .\Objects\cau2 PRINT (.\Listings\cau2.m51)
+
+
+INPUT MODULES INCLUDED:
+  .\Objects\dongho.obj (DONGHO)
+
+
+LINK MAP OF MODULE:  .\Objects\cau2 (DONGHO)
+
+
+            TYPE    BASE      LENGTH    RELOCATION   SEGMENT NAME
+            -----------------------------------------------------
+
+            * * * * * * *   D A T A   M E M O R Y   * * * * * * *
+            REG     0000H     0008H     ABSOLUTE     "REG BANK 0"
+
+            * * * * * * *   C O D E   M E M O R Y   * * * * * * *
+            CODE    0000H     00B4H     ABSOLUTE     
+
+
+
+SYMBOL TABLE OF MODULE:  .\Objects\cau2 (DONGHO)
+
+  VALUE           TYPE          NAME
+  ----------------------------------
+
+  -------         MODULE        DONGHO
+  C:003FH         SYMBOL        CLOCK_LOOP
+  C:00A3H         SYMBOL        D2
+  C:00A1H         SYMBOL        DELAY_2MS
+  C:00AAH         SYMBOL        DIGIT_PATTERNS
+  C:0030H         SYMBOL        MAIN
+  D:0033H         SYMBOL        MIN_TEN
+  D:0032H         SYMBOL        MIN_UNIT
+  D:0080H         SYMBOL        P0
+  D:00A0H         SYMBOL        P2
+  D:0031H         SYMBOL        SEC_TEN
+  D:0030H         SYMBOL        SEC_UNIT
+  D:0080H         SYMBOL        SEGMENT_PORT
+  D:00A0H         SYMBOL        SELECT_PINS
+  C:0095H         SYMBOL        SHOW_AND_WAIT
+  D:0034H         SYMBOL        TICKS
+  C:0000H         LINE#         18
+  C:0030H         LINE#         22
+  C:0033H         LINE#         23
+  C:0036H         LINE#         24
+  C:0039H         LINE#         25
+  C:003CH         LINE#         26
+  C:003FH         LINE#         32
+  C:0042H         LINE#         33
+  C:0044H         LINE#         34
+  C:0046H         LINE#         37
+  C:0049H         LINE#         38
+  C:004BH         LINE#         39
+  C:004DH         LINE#         42
+  C:004FH         LINE#         43
+  C:0051H         LINE#         44
+BL51 BANKED LINKER/LOCATER V6.22.2.0                                                  12/31/2025  06:05:11  PAGE 2
+
+
+  C:0053H         LINE#         45
+  C:0055H         LINE#         46
+  C:0057H         LINE#         47
+  C:0059H         LINE#         50
+  C:005BH         LINE#         51
+  C:005DH         LINE#         52
+  C:005FH         LINE#         53
+  C:0061H         LINE#         54
+  C:0063H         LINE#         55
+  C:0065H         LINE#         58
+  C:0068H         LINE#         59
+  C:006BH         LINE#         62
+  C:006DH         LINE#         63
+  C:006FH         LINE#         64
+  C:0072H         LINE#         65
+  C:0075H         LINE#         67
+  C:0077H         LINE#         68
+  C:0079H         LINE#         69
+  C:007CH         LINE#         70
+  C:007FH         LINE#         72
+  C:0081H         LINE#         73
+  C:0083H         LINE#         74
+  C:0086H         LINE#         75
+  C:0089H         LINE#         77
+  C:008BH         LINE#         78
+  C:008DH         LINE#         79
+  C:0090H         LINE#         80
+  C:0093H         LINE#         82
+  C:0095H         LINE#         86
+  C:0098H         LINE#         87
+  C:0099H         LINE#         88
+  C:009BH         LINE#         89
+  C:009DH         LINE#         90
+  C:00A0H         LINE#         91
+  C:00A1H         LINE#         95
+  C:00A3H         LINE#         96
+  C:00A5H         LINE#         97
+  C:00A7H         LINE#         98
+  C:00A9H         LINE#         99
+  -------         ENDMOD        DONGHO
+
+******************************************************************************
+* RESTRICTED VERSION WITH 0800H BYTE CODE SIZE LIMIT; USED: 0086H BYTE ( 6%) *
+******************************************************************************
+
+Program Size: data=8.0 xdata=0 code=180
+LINK/LOCATE RUN COMPLETE.  0 WARNING(S),  0 ERROR(S)

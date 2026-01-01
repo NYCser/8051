@@ -1,0 +1,275 @@
+C51 COMPILER V9.60.0.0   ONTAP1                                                            12/25/2025 10:50:10 PAGE 1   
+
+
+C51 COMPILER V9.60.0.0, COMPILATION OF MODULE ONTAP1
+OBJECT MODULE PLACED IN .\Objects\ontap1.obj
+COMPILER INVOKED BY: C:\Keil_v5\C51\BIN\C51.EXE ontap1.c OPTIMIZE(8,SPEED) BROWSE DEBUG OBJECTEXTEND PRINT(.\Listings\on
+                    -tap1.lst) TABS(2) OBJECT(.\Objects\ontap1.obj)
+
+line level    source
+
+   1          #include <REGX51.H>
+   2          #include <string.h> 
+   3          #include <stdio.h> 
+   4          #include <stdlib.h> 
+   5          
+   6          // Dinh nghia cac che do
+   7          #define MODE_IDLE 0
+   8          #define MODE_1    1
+   9          #define MODE_2    2
+  10          #define MODE_3    3
+  11          #define MODE_4    4
+  12          #define MODE_5    5
+  13          
+  14          // Khai bao bien toan cuc
+  15          unsigned char seg_code[] = {0x3F, 0x06, 0x5B, 0x4F, 0x66,};
+  16          unsigned int ms_tick = 0;     
+  17          unsigned int speed_val = 2000;   
+  18          char rx_buf[12];
+  19          unsigned char buf_idx = 0;
+  20          unsigned char current_mode = MODE_IDLE;
+  21          
+  22          
+  23          unsigned char led_buf[4] = {0,0,0,1};
+  24          bit is_stopped = 0;   
+  25          // Dinh nghia cac chan ket noi
+  26          sbit led1 = P1^0;
+  27          sbit led2 = P1^1;
+  28          sbit led3 = P1^2;
+  29          sbit led4 = P1^3;
+  30          sbit led5 = P1^4;
+  31          sbit leddon = P1^7;
+  32          
+  33          sbit BTN1 = P3^1;
+  34          sbit BTN2 = P3^4;
+  35          sbit BTN3 = P3^5;
+  36          sbit BTN4 = P3^6;
+  37          sbit BTN5 = P3^7;
+  38          
+  39          // Ham tre ms
+  40          void delay_ms(unsigned int ms) {
+  41   1          unsigned int i, j;
+  42   1          for (i = 0; i < ms; i++)
+  43   1              for (j = 0; j < 123; j++);
+  44   1      }
+  45          void select_digit(unsigned char d)
+  46                  {
+  47   1              // x?a 3 bit P2.2, P2.3, P2.4
+  48   1              P2 &= ~(0x1C);      // 0001 1100
+  49   1      
+  50   1              // ghi gi? tr? m?i v?o 3 bit d?
+  51   1              P2 |= (d << 2);    // d dua v?o v? tr? A,B,C
+  52   1              }
+  53          void update_display(unsigned int speed_val){
+  54   1          unsigned int tmp = speed_val;
+C51 COMPILER V9.60.0.0   ONTAP1                                                            12/25/2025 10:50:10 PAGE 2   
+
+  55   1      
+  56   1          led_buf[3] = tmp / 1000;      // h?ng ng?n
+  57   1          tmp %= 1000;
+  58   1          led_buf[2] = tmp / 100;       // h?ng tram
+  59   1          tmp %= 100;
+  60   1          led_buf[1] = tmp / 10;        // h?ng ch?c
+  61   1          led_buf[0] = tmp % 10;        // h?ng don v?
+  62   1      }
+  63                  
+  64          // Khoi tao UART: 9600 baud (voi thach anh 11.0592MHz)
+  65          void uart_init() {
+  66   1          SCON = 0x50; // Che do 1, cho phep nhan
+  67   1          TMOD &= 0x0F; 
+  68   1          TMOD |= 0x20; // Timer 1 che do 2 (8-bit auto)
+  69   1          TH1 = 0xFD;   // Baudrate 9600
+  70   1          TR1 = 1;      // Chay Timer 1
+  71   1          TI = 1;       // San sang gui
+  72   1      }
+  73          
+  74          // Gui chuoi qua UART
+  75          void send_str(char *s) {
+  76   1          while(*s) { 
+  77   2              while(!TI); 
+  78   2              TI = 0; 
+  79   2              SBUF = *s++; 
+  80   2          }
+  81   1      }
+  82          
+  83          void update_status() {
+  84   1          send_str("\r\n--- TRANG THAI THIET BI ---\r\n");
+  85   1          
+  86   1          send_str("LED 1: "); send_str(led1 ? "OFF" : "ON "); send_str(" | ");
+  87   1          send_str("LED 2: "); send_str(led2 ? "OFF" : "ON "); send_str("\r\n");
+  88   1          
+  89   1          send_str("LED 3: "); send_str(led3 ? "OFF" : "ON "); send_str(" | ");
+  90   1          send_str("LED 4: "); send_str(led4 ? "OFF" : "ON "); send_str("\r\n");
+  91   1          
+  92   1          send_str("\r\n---------------------------\r\n");
+  93   1      }
+  94          
+  95          
+  96          // Ngat ngoai 0: Tang chu ky (cham lai)
+  97          void ext0_ISR(void) interrupt 0 {
+  98   1          speed_val += 500;
+  99   1          update_display(speed_val);
+ 100   1          
+ 101   1      }
+ 102          
+ 103          // Ngat ngoai 1: Giam chu ky (nhanh len)
+ 104          void ext1_ISR(void) interrupt 2 {
+ 105   1          if(speed_val > 500) speed_val -= 500;
+ 106   1          update_display(speed_val);
+ 107   1      }
+ 108          
+ 109          // Kiem tra lenh tu UART
+ 110          void check_uart_cmd() {
+ 111   1          // Dung strstr de tim cum tu (on dinh hon strcmp)
+ 112   1          if (strstr(rx_buf, "1on2off3off") != NULL) {
+ 113   2              current_mode = MODE_1;
+ 114   2              led1 = 0;led2 = 1;led3 = 1;
+ 115   2              
+ 116   2          } 
+C51 COMPILER V9.60.0.0   ONTAP1                                                            12/25/2025 10:50:10 PAGE 3   
+
+ 117   1          else if (strstr(rx_buf, "1on2on3on") != NULL) {
+ 118   2              current_mode = MODE_2;
+ 119   2              led1 = 0; 
+ 120   2              led2 = 0;
+ 121   2              led3 = 0;
+ 122   2              
+ 123   2          } 
+ 124   1          else if (strstr(rx_buf, "1off2on3off") != NULL) {
+ 125   2              current_mode = MODE_3;
+ 126   2              led1 = 1; // Tat LED
+ 127   2              led2 = 0;
+ 128   2              led3 = 1;
+ 129   2              
+ 130   2          }
+ 131   1          else if (strstr(rx_buf, "1off2off3off") != NULL) {
+ 132   2              current_mode = MODE_4;
+ 133   2              led1 = 1; // Tat LED
+ 134   2              led2 = 1;
+ 135   2              led3 = 1;
+ 136   2              
+ 137   2          } 
+ 138   1          
+ 139   1          else if (strstr(rx_buf, "M0") != NULL) {
+ 140   2              current_mode = MODE_4;
+ 141   2              led1 = 1; // Tat LED
+ 142   2              led2 = 1;
+ 143   2              led3 = 1;
+ 144   2              is_stopped != is_stopped ;
+*** WARNING C275 IN LINE 144 OF ontap1.c: expression with possibly no effect
+ 145   2      
+ 146   2              
+ 147   2          } 
+ 148   1          
+ 149   1          update_status();
+ 150   1          // Reset buffer de nhan lenh moi
+ 151   1          memset(rx_buf, 0, sizeof(rx_buf));
+ 152   1          buf_idx = 0;
+ 153   1      }
+ 154          
+ 155          // Ngat Timer 0: Dao trang thai LED don theo speed_val
+ 156          void timer0_ISR(void) interrupt 1 {
+ 157   1          static unsigned char d = 0 ;
+ 158   1          TH0 = 0xFC; 
+ 159   1          TL0 = 0x18; // Nap gia tri cho 1ms
+ 160   1           // led 7 doan duoc chon de sang
+ 161   1          ms_tick++;
+ 162   1          
+ 163   1          if(ms_tick >= speed_val){
+ 164   2              ms_tick = 0;
+ 165   2              leddon = !leddon; // Dao trang thai LED don P1.7
+ 166   2          }
+ 167   1          if (is_stopped) P1 = 0xFF; // T?t h?t
+ 168   1          
+ 169   1        
+ 170   1          select_digit(d);
+ 171   1              // xuat gia tri 7 doan ra P0 
+ 172   1              P0^0 == led1;
+*** WARNING C275 IN LINE 172 OF ontap1.c: expression with possibly no effect
+ 173   1              P0^1 == led2;
+*** WARNING C275 IN LINE 173 OF ontap1.c: expression with possibly no effect
+ 174   1              P0^2 == led3;       
+*** WARNING C275 IN LINE 174 OF ontap1.c: expression with possibly no effect
+C51 COMPILER V9.60.0.0   ONTAP1                                                            12/25/2025 10:50:10 PAGE 4   
+
+ 175   1              d++ ; 
+ 176   1              if (d >= 4 )  d = 0 ;
+ 177   1      }
+ 178          
+ 179          
+ 180          
+ 181          void main(void) {
+ 182   1          // Thiet lap Timer 0 che do 1 (16-bit)
+ 183   1          TMOD &= 0xF0; 
+ 184   1          TMOD |= 0x01; 
+ 185   1          ET0 = 1;      // Cho phep ngat Timer 0
+ 186   1          
+ 187   1          // Thiet lap Ngat ngoai
+ 188   1          EX0 = 1; IT0 = 1; 
+ 189   1          EX1 = 1; IT1 = 1;
+ 190   1          
+ 191   1          uart_init();
+ 192   1          EA = 1;       // Cho phep ngat toan cuc
+ 193   1          TR0 = 1;      // Chay Timer 0
+ 194   1          send_str("He thong san sang...\r\n");
+ 195   1          send_str("lenh dieu khien\r\n");
+ 196   1          send_str("batledx\r\n");
+ 197   1          send_str("tatledx\r\n");
+ 198   1          update_status();
+ 199   1          while(1) {
+ 200   2              // Nhan du lieu tu UART
+ 201   2              if (RI) {
+ 202   3                  char c = SBUF; 
+ 203   3                  RI = 0;
+ 204   3                  // Neu nhan ky tu xuong dong hoac day buffer
+ 205   3                  if (c == '\r' || c == '\n' || buf_idx >= 12) {
+ 206   4                      if(buf_idx > 0) {
+ 207   5                          rx_buf[buf_idx] = '\0';
+ 208   5                          check_uart_cmd();
+ 209   5                      }
+ 210   4                  } else {
+ 211   4                      rx_buf[buf_idx++] = c;
+ 212   4                  }
+ 213   3              }
+ 214   2              
+ 215   2              // Quet nut bam (Manual Control)
+ 216   2              if(BTN1 == 0){
+ 217   3                  delay_ms(20); // Chong rung
+ 218   3                  if(BTN1 == 0){
+ 219   4                      led1 = !led1;
+ 220   4                      while(BTN1 == 0); // Cho nha nut
+ 221   4                  }
+ 222   3              }         
+ 223   2              
+ 224   2              if(BTN2 == 0){
+ 225   3                  delay_ms(20);
+ 226   3                  if(BTN2 == 0){
+ 227   4                      led2 = !led2;
+ 228   4                      while(BTN2 == 0);
+ 229   4                  }
+ 230   3              }       
+ 231   2              
+ 232   2              if( led1 == 0&& led2 == 0){
+ 233   3                led3 = 0;
+ 234   3              }
+ 235   2              else{
+ 236   3                led3 = 1;
+C51 COMPILER V9.60.0.0   ONTAP1                                                            12/25/2025 10:50:10 PAGE 5   
+
+ 237   3              }
+ 238   2          }
+ 239   1      }
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =    911    ----
+   CONSTANT SIZE    =    222    ----
+   XDATA SIZE       =   ----    ----
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =     28       4
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =      1    ----
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  4 WARNING(S),  0 ERROR(S)

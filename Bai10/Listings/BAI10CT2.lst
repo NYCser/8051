@@ -1,0 +1,83 @@
+A51 MACRO ASSEMBLER  BAI10CT2                                                             11/20/2025 14:47:27 PAGE     1
+
+
+MACRO ASSEMBLER A51 V8.2.7.0
+OBJECT MODULE PLACED IN .\Objects\BAI10CT2.obj
+ASSEMBLER INVOKED BY: C:\Keil_v5\C51\BIN\A51.EXE BAI10CT2.asm SET(SMALL) DEBUG PRINT(.\Listings\BAI10CT2.lst) OBJECT(.\O
+                      bjects\BAI10CT2.obj) EP
+
+LOC  OBJ            LINE     SOURCE
+
+0000                   1     ORG 0000H
+0000 802E              2             JMP MAIN
+                       3             
+000B                   4     ORG 000BH
+000B 8038              5             JMP TIMER0_ISR
+0030                   6     ORG 0030H
+0030                   7             MAIN:
+                       8             ; CAU HINH TIMER O CHE DO 1( 16-BIT)
+0030 758901            9             MOV TMOD, #01H
+                      10             ; NAP GIA TRI KHOI DAU DE TAO TRE 50MS(12MHZ)
+                      11             ; VOI TAN SO LA 12MHZ: 65536 - 50000 = 15536 = 3CBOH
+                      12             ; XEM LAI CAH TINH GIA TRI NAP O BAI TRUOC
+                      13             
+0033 758C3C           14             MOV TH0, #3CH
+0036 758AB0           15             MOV TL0, #0B0H
+                      16             
+                      17             ; KHOI TAO BO DEM NGAT ( DEM 10 LAN X 50MS = 1 GIAY)
+                      18             
+0039 7F0A             19             MOV R7, #10
+                      20             
+                      21             ; CHO PHEP NGAT  TIMER 0 VA NGAT TOAN CUC
+003B D2A9             22             SETB ET0
+003D D2AF             23             SETB EA
+                      24             
+                      25             ; KHOI TAO P2.1 LAM CHAN DIEU KHIEN LED
+003F D2A1             26             SETB P2.1
+                      27             
+                      28             ; BAT DAU TIMER 0
+0041 D28C             29             SETB TR0
+                      30             
+0043                  31     LOOP:
+                      32             ; CHUONG TRINH CHINH CO THE LAM VIEC KHAC
+0043 80FE             33             JMP LOOP
+                      34             
+0045                  35     TIMER0_ISR:
+                      36             ; NAP LAI GIA TRI CHO TIMER DE TAO TR 50MS
+0045 758C3C           37             MOV TH0, #3CH
+0048 758AB0           38             MOV TL0, #0B0H
+                      39             
+                      40             ; GIAM R7 DI 1 VA KIEM TRA XEM R7 DA VE
+004B DF04             41             DJNZ R7, EXIT_ISR
+004D 7F0A             42             MOV R7, #10
+004F B2A1             43             CPL P2.1
+0051                  44     EXIT_ISR:
+0051 32               45                     RETI
+                      46                     
+                      47                     END
+                                     
+A51 MACRO ASSEMBLER  BAI10CT2                                                             11/20/2025 14:47:27 PAGE     2
+
+SYMBOL TABLE LISTING
+------ ----- -------
+
+
+N A M E             T Y P E  V A L U E   ATTRIBUTES
+
+EA . . . . . . . .  B ADDR   00A8H.7 A   
+ET0. . . . . . . .  B ADDR   00A8H.1 A   
+EXIT_ISR . . . . .  C ADDR   0051H   A   
+LOOP . . . . . . .  C ADDR   0043H   A   
+MAIN . . . . . . .  C ADDR   0030H   A   
+P2 . . . . . . . .  D ADDR   00A0H   A   
+TH0. . . . . . . .  D ADDR   008CH   A   
+TIMER0_ISR . . . .  C ADDR   0045H   A   
+TL0. . . . . . . .  D ADDR   008AH   A   
+TMOD . . . . . . .  D ADDR   0089H   A   
+TR0. . . . . . . .  B ADDR   0088H.4 A   
+
+
+REGISTER BANK(S) USED: 0 
+
+
+ASSEMBLY COMPLETE.  0 WARNING(S), 0 ERROR(S)

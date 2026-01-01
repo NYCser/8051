@@ -1,0 +1,3 @@
+".\Objects\main.obj" 
+TO ".\Objects\backupKT_W6" 
+PRINT(".\Listings\backupKT_W6.m51") RAMSIZE(256) 

@@ -1,0 +1,3 @@
+".\Objects\main.obj" 
+TO ".\Objects\Led_7_Doan" 
+PRINT(".\Listings\Led_7_Doan.m51") RAMSIZE(256) 

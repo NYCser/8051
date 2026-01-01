@@ -1,0 +1,124 @@
+C51 COMPILER V9.60.7.0   MAIN                                                              12/24/2025 22:53:26 PAGE 1   
+
+
+C51 COMPILER V9.60.7.0, COMPILATION OF MODULE MAIN
+OBJECT MODULE PLACED IN .\Objects\main.obj
+COMPILER INVOKED BY: C:\Users\minhn\AppData\Local\Keil_v5\C51\BIN\C51.EXE main.c OPTIMIZE(8,SPEED) BROWSE DEBUG OBJECTEX
+                    -TEND PRINT(.\Listings\main.lst) TABS(2) OBJECT(.\Objects\main.obj)
+
+line level    source
+
+   1          #include <REGX51.H>
+   2          
+   3          /* --------- LED 7 SEG BEGIN -------- */
+   4          #define SEGMENT_PORT P0
+   5          #define SELECT_PORT P2
+   6          
+   7          #define SO_LED_7_HIEN_THI 8
+   8          
+   9          unsigned char digit_patterns[] = {
+  10              0x3F, 0x06, 0x5B, 0x4F, 0x66, 
+  11              0x6D, 0x7D, 0x07, 0x7F, 0x6F, 0x00
+  12          };
+  13          
+  14          unsigned char gia_tri_hien_thi[SO_LED_7_HIEN_THI] = {
+  15            10, 10, 10, 10,
+  16            10, 10, 10 ,10
+  17          };
+  18          
+  19          unsigned int digit0, digit1, digit2, digit3;
+  20          
+  21          unsigned char vi_tri_hien_thi = 0;
+  22          
+  23          void hien_thi_7_doan(unsigned char vi_tri, unsigned char so);
+  24          
+  25          void cap_nhat_gia_tri(void);
+  26          
+  27          /* ---------- LED 7 SEG END --------- */
+  28          
+  29          void isr_init(void);
+  30          
+  31          void main(void)
+  32          {
+  33   1        isr_init();
+  34   1        
+  35   1        while(1)
+  36   1        {
+  37   2      
+  38   2        }
+  39   1      }
+  40          
+  41          void isr_init(void)
+  42          {
+  43   1        // Init timer0_isr
+  44   1        TMOD = 0x01;
+  45   1        
+  46   1        // 2ms
+  47   1        TH0 = 0xF8;
+  48   1        TL0 = 0x30;
+  49   1        ET0 = 1;
+  50   1      
+  51   1        // Enable All 
+  52   1        EA = 1;
+  53   1        
+  54   1        // Start timer
+C51 COMPILER V9.60.7.0   MAIN                                                              12/24/2025 22:53:26 PAGE 2   
+
+  55   1        TR0 = 1;
+  56   1      }
+  57          
+  58          void hien_thi_7_doan(unsigned char vi_tri, unsigned char so)
+  59          {
+  60   1          SELECT_PORT = (SELECT_PORT & 0xE3) | (vi_tri << 2);
+  61   1          
+  62   1          SEGMENT_PORT = digit_patterns[so];
+  63   1      }
+  64          
+  65          void cap_nhat_gia_tri(void)
+  66          {
+  67   1        digit0 = 0; 
+  68   1        digit1 = 1;
+  69   1        digit2 = 2;
+  70   1        digit3 = 3;
+  71   1        
+  72   1        gia_tri_hien_thi[3] = digit0;
+  73   1        gia_tri_hien_thi[2] = digit1;
+  74   1        gia_tri_hien_thi[1] = digit2;
+  75   1        gia_tri_hien_thi[0] = digit3;
+  76   1      }
+  77          
+  78          void cap_nhat_7_doan(void)
+  79          {
+  80   1        hien_thi_7_doan(vi_tri_hien_thi, gia_tri_hien_thi[vi_tri_hien_thi]);
+  81   1        
+  82   1        vi_tri_hien_thi++;
+  83   1        
+  84   1        if (vi_tri_hien_thi >= SO_LED_7_HIEN_THI)
+  85   1        {
+  86   2          vi_tri_hien_thi = 0;
+  87   2        }
+  88   1      }
+  89          
+  90          void timer0_isr(void) interrupt 1
+  91          {
+  92   1        TH0 = 0xF8;
+  93   1        TL0 = 0x30;
+  94   1        
+  95   1        cap_nhat_gia_tri();
+  96   1        
+  97   1        cap_nhat_7_doan();
+  98   1      }
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =    136    ----
+   CONSTANT SIZE    =   ----    ----
+   XDATA SIZE       =   ----    ----
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =     28    ----
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =   ----    ----
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)

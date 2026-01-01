@@ -1,0 +1,198 @@
+A51 MACRO ASSEMBLER  KT                                                                   11/27/2025 10:35:46 PAGE     1
+
+
+MACRO ASSEMBLER A51 V8.2.7.0
+OBJECT MODULE PLACED IN .\Objects\kt.obj
+ASSEMBLER INVOKED BY: C:\Keil_v5\C51\BIN\A51.EXE kt.asm SET(SMALL) DEBUG PRINT(.\Listings\kt.lst) OBJECT(.\Objects\kt.ob
+                      j) EP
+
+LOC  OBJ            LINE     SOURCE
+
+                       1     ;======================================================
+                       2     ;===  CHUONG TRÌNH LED CH?Y + ÐI?U KHI?N TH?I GIAN  ===
+                       3     ;======================================================
+                       4     
+0000                   5     ORG 0000H
+0000 02003A            6         LJMP MAIN
+                       7     
+0003                   8     ORG 0003H        ; INT0: Nút A (Tang T)
+0003 020093            9         LJMP INC_T
+                      10     
+0013                  11     ORG 0013H        ; INT1: Nút B (Gi?m T)
+0013 02009C           12         LJMP DEC_T
+                      13     
+                      14     ;------------------------------------------------------
+                      15     ; DATA
+                      16     ;------------------------------------------------------
+0030                  17     ORG 0030H
+  0030                18     TIMER EQU 30H     ; Luu th?i gian T (d?m s? l?n delay 500ms)
+  0031                19     STATE EQU 31H     ; 1 = ch?y, 0 = d?ng
+  0032                20     LEDREG EQU 32H    ; Thanh ghi LED dang ch?y
+                      21     
+                      22     ;------------------------------------------------------
+                      23     ; B?ng mã 7 do?n (0-9)
+0030                  24     SEG_TAB:
+0030 C0F9A4B0         25         DB 0C0H,0F9H,0A4H,0B0H,99H,92H,82H,0F8H,80H,90H
+0034 999282F8                
+0038 8090                    
+                      26     
+                      27     ;======================================================
+                      28     ;===   MAIN PROGRAM   =================================
+                      29     ;======================================================
+003A                  30     MAIN:
+003A 758901           31         MOV TMOD,#01H          ; Timer0 mode 1 (cho delay 500ms)
+003D 75A885           32         MOV IE,#10000101B      ; Cho phép EA, EX0, EX1 (INT0, INT1 c?nh xu?ng)
+0040 758811           33         MOV TCON,#00010001B    ; IT0=1, IT1=1
+                      34     
+0043 753002           35         MOV TIMER,#02          ; T = 2*500ms = 1000ms m?c d?nh
+0046 753101           36         MOV STATE,#01          ; B?t d?u ? ch? d? ch?y
+0049 75320F           37         MOV LEDREG,#0FH        ; 4 LED ban d?u sáng h?t (1111)
+                      38     
+004C 75A0FF           39         MOV P2,#0FFH           ; LED t?t (active low)
+004F 7580FF           40         MOV P0,#0FFH           ; LED 7 do?n t?t
+                      41     
+0052                  42     MAIN_LOOP:
+0052 E531             43         MOV A,STATE
+0054 6017             44         JZ STOP_MODE           ; N?u STATE=0 ? ch? d? d?ng
+                      45     
+                      46         ;----- Ch? d? ch?y t?ng bu?c -----
+0056 E532             47         MOV A,LEDREG
+0058 F4               48         CPL A                  ; Active low
+0059 F5A0             49         MOV P2,A
+005B 1177             50         ACALL SHOW_INFO        ; Hi?n th? thông tin lên LED 7 do?n
+005D 118C             51         ACALL WAIT_T           ; Delay theo TIMER
+                      52     
+005F E532             53         MOV A,LEDREG
+0061 23               54         RL A                   ; D?ch trái
+0062 540F             55         ANL A,#0FH             ; Gi? 4 bit
+A51 MACRO ASSEMBLER  KT                                                                   11/27/2025 10:35:46 PAGE     2
+
+0064 F532             56         MOV LEDREG,A
+0066 70EA             57         JNZ MAIN_LOOP          ; N?u còn LED sáng thì ti?p t?c
+                      58     
+                      59         ;----- N?u t?t h?t thì sáng h?t r?i l?p l?i -----
+0068                  60     RESET_FULL:
+0068 75320F           61         MOV LEDREG,#0FH
+006B 80E5             62         JMP MAIN_LOOP
+                      63     
+                      64     ;======================================================
+                      65     ;===  CH? Ð? STOP (LED sáng h?t d?ng im)   ============
+                      66     ;======================================================
+006D                  67     STOP_MODE:
+006D 75A000           68         MOV P2,#00H            ; Sáng h?t
+0070 1177             69         ACALL SHOW_INFO
+0072 20B5DD           70         JB P3.5, MAIN_LOOP     ; Nút D ? P3.5 ? ch?y l?i
+0075 80F6             71         SJMP STOP_MODE
+                      72     
+                      73     ;======================================================
+                      74     ;===  HI?N TH? THÔNG TIN TRÊN LED 7 ÐO?N  =============
+                      75     ;======================================================
+0077                  76     SHOW_INFO:
+                      77         ; Hi?n th? s? LED dang sáng
+0077 E532             78         MOV A,LEDREG
+0079 7F00             79         MOV R7,#0
+007B                  80     COUNT:
+007B 30E001           81         JNB ACC.0, SKIP
+007E 0F               82         INC R7
+007F                  83     SKIP:
+007F 03               84         RR A
+0080 5002             85         JNC COUNT_END
+0082 80F7             86         SJMP COUNT
+0084                  87     COUNT_END:
+0084 EF               88         MOV A,R7               ; A = s? LED
+0085 900030           89         MOV DPTR,#SEG_TAB
+0088 93               90         MOVC A,@A+DPTR
+0089 F580             91         MOV P0,A
+008B 22               92         RET
+                      93     
+                      94     ;======================================================
+                      95     ;===  DELAY THEO TIMER (T * 500ms)  ===================
+                      96     ;======================================================
+008C                  97     WAIT_T:
+008C AE30             98         MOV R6,TIMER
+008E                  99     WT_LOOP:
+008E 11A5            100         ACALL DELAY_500MS
+0090 DEFC            101         DJNZ R6,WT_LOOP
+0092 22              102         RET
+                     103     
+                     104     ;======================================================
+                     105     ;===  NG?T TANG GI?M TH?I GIAN   ======================
+                     106     ;======================================================
+0093                 107     INC_T:                     ; Nút A
+0093 E530            108         MOV A,TIMER
+0095 B40601          109         CJNE A,#06, OK_INC     ; Max = 6*500ms = 3s
+0098 32              110         RETI
+0099                 111     OK_INC:
+0099 0530            112         INC TIMER
+009B 32              113         RETI
+                     114     
+009C                 115     DEC_T:                     ; Nút B
+009C E530            116         MOV A,TIMER
+009E B40101          117         CJNE A,#01, OK_DEC     ; Min = 1*500ms = 0.5s
+00A1 32              118         RETI
+00A2                 119     OK_DEC:
+00A2 1530            120         DEC TIMER
+00A4 32              121         RETI
+A51 MACRO ASSEMBLER  KT                                                                   11/27/2025 10:35:46 PAGE     3
+
+                     122     
+                     123     ;======================================================
+                     124     ;===  DELAY 500ms (TIMER0)  ===========================
+                     125     ;======================================================
+00A5                 126     DELAY_500MS:
+00A5 758CD8          127         MOV TH0,#0D8H
+00A8 758AF0          128         MOV TL0,#0F0H
+00AB D28C            129         SETB TR0
+00AD                 130     WAIT_T0:
+00AD 308DFD          131         JNB TF0, WAIT_T0
+00B0 C28C            132         CLR TR0
+00B2 C28D            133         CLR TF0
+00B4 22              134         RET
+                     135     
+                     136     ;======================================================
+                     137     END
+A51 MACRO ASSEMBLER  KT                                                                   11/27/2025 10:35:46 PAGE     4
+
+SYMBOL TABLE LISTING
+------ ----- -------
+
+
+N A M E             T Y P E  V A L U E   ATTRIBUTES
+
+ACC. . . . . . . .  D ADDR   00E0H   A   
+COUNT. . . . . . .  C ADDR   007BH   A   
+COUNT_END. . . . .  C ADDR   0084H   A   
+DEC_T. . . . . . .  C ADDR   009CH   A   
+DELAY_500MS. . . .  C ADDR   00A5H   A   
+IE . . . . . . . .  D ADDR   00A8H   A   
+INC_T. . . . . . .  C ADDR   0093H   A   
+LEDREG . . . . . .  N NUMB   0032H   A   
+MAIN . . . . . . .  C ADDR   003AH   A   
+MAIN_LOOP. . . . .  C ADDR   0052H   A   
+OK_DEC . . . . . .  C ADDR   00A2H   A   
+OK_INC . . . . . .  C ADDR   0099H   A   
+P0 . . . . . . . .  D ADDR   0080H   A   
+P2 . . . . . . . .  D ADDR   00A0H   A   
+P3 . . . . . . . .  D ADDR   00B0H   A   
+RESET_FULL . . . .  C ADDR   0068H   A   
+SEG_TAB. . . . . .  C ADDR   0030H   A   
+SHOW_INFO. . . . .  C ADDR   0077H   A   
+SKIP . . . . . . .  C ADDR   007FH   A   
+STATE. . . . . . .  N NUMB   0031H   A   
+STOP_MODE. . . . .  C ADDR   006DH   A   
+TCON . . . . . . .  D ADDR   0088H   A   
+TF0. . . . . . . .  B ADDR   0088H.5 A   
+TH0. . . . . . . .  D ADDR   008CH   A   
+TIMER. . . . . . .  N NUMB   0030H   A   
+TL0. . . . . . . .  D ADDR   008AH   A   
+TMOD . . . . . . .  D ADDR   0089H   A   
+TR0. . . . . . . .  B ADDR   0088H.4 A   
+WAIT_T . . . . . .  C ADDR   008CH   A   
+WAIT_T0. . . . . .  C ADDR   00ADH   A   
+WT_LOOP. . . . . .  C ADDR   008EH   A   
+
+
+REGISTER BANK(S) USED: 0 
+
+
+ASSEMBLY COMPLETE.  0 WARNING(S), 0 ERROR(S)

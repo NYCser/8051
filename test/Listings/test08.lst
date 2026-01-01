@@ -1,0 +1,162 @@
+C51 COMPILER V9.60.0.0   TEST08                                                            12/18/2025 07:55:53 PAGE 1   
+
+
+C51 COMPILER V9.60.0.0, COMPILATION OF MODULE TEST08
+OBJECT MODULE PLACED IN .\Objects\test08.obj
+COMPILER INVOKED BY: C:\Keil_v5\C51\BIN\C51.EXE test08.c OPTIMIZE(8,SPEED) BROWSE DEBUG OBJECTEXTEND PRINT(.\Listings\te
+                    -st08.lst) TABS(2) OBJECT(.\Objects\test08.obj)
+
+line level    source
+
+   1          #include <REGX51.H>
+   2          #include <string.h>
+   3          
+   4          // Mã LED 7 do?n (0-9)
+   5          unsigned char seg_code[] = {0x3F, 0x06, 0x5B, 0x4F, 0x66, 0x6D, 0x7D, 0x07, 0x7F, 0x6F};
+   6          
+   7          // Các tr?ng thái h? th?ng
+   8          #define MODE_IDLE  0
+   9          #define MODE_LEFT  1
+  10          #define MODE_RIGHT 2
+  11          #define MODE_BLINK 3
+  12          
+  13          unsigned char current_mode = MODE_IDLE;
+  14          unsigned char index = 0;        // V? trí LED hi?n t?i (0-7)
+  15          unsigned int ms_counter = 0;    // Bi?n d?m th?i gian
+  16          bit blink_state = 0;
+  17          
+  18          // UART Buffer
+  19          char rx_buf[10];
+  20          unsigned char buf_idx = 0;
+  21          
+  22          // Nút nh?n P3.4 (Nút nh?p nháy)
+  23          sbit BTN_BLINK = P3^4;
+  24          
+  25          // --- Hàm ch?n v? trí LED (IC 74138) ---
+  26          void select_led(unsigned char pos) {
+  27   1          P2 = (P2 & 0xF0) | (pos << 1) | 0x01;
+  28   1      }
+  29          
+  30          // --- UART Functions ---
+  31          void uart_init() {
+  32   1          SCON = 0x50; TMOD &= 0x0F; TMOD |= 0x20; 
+  33   1          TH1 = 0xFD; TR1 = 1; TI = 1;
+  34   1      }
+  35          
+  36          void send_str(char *s) {
+  37   1          while(*s) { while(!TI); TI = 0; SBUF = *s++; }
+  38   1      }
+  39          
+  40          // --- X? lý Ng?t Ngoài cho Nút b?m ---
+  41          void ext0_ISR(void) interrupt 0 { // P3.2 - D?ch trái sang ph?i
+  42   1          current_mode = MODE_LEFT;
+  43   1          index = 0;
+  44   1          ms_counter = 0;
+  45   1      }
+  46          
+  47          void ext1_ISR(void) interrupt 2 { // P3.3 - D?ch ph?i sang trái
+  48   1          current_mode = MODE_RIGHT;
+  49   1          index = 7;
+  50   1          ms_counter = 0;
+  51   1      }
+  52          
+  53          // --- Ng?t Timer 0 (Qu?n lý th?i gian 1s và Quét LED) ---
+  54          void timer0_ISR(void) interrupt 1 {
+C51 COMPILER V9.60.0.0   TEST08                                                            12/18/2025 07:55:53 PAGE 2   
+
+  55   1          TH0 = 0xFC; TL0 = 0x18; // 1ms
+  56   1          ms_counter++;
+  57   1      
+  58   1          // X? lý logic thay d?i sau m?i 1000ms (1 giây)
+  59   1          if (ms_counter >= 1000) {
+  60   2              ms_counter = 0;
+  61   2              
+  62   2              if (current_mode == MODE_LEFT) {
+  63   3                  if (++index > 7) index = 0;
+  64   3              } 
+  65   2              else if (current_mode == MODE_RIGHT) {
+  66   3                  if (index == 0) index = 7;
+  67   3                  else index--;
+  68   3              }
+  69   2              else if (current_mode == MODE_BLINK) {
+  70   3                  blink_state = !blink_state;
+  71   3              }
+  72   2          }
+  73   1      
+  74   1          // Hi?n th? LED
+  75   1          P0 = 0x00; // Ch?ng lem
+  76   1          if (current_mode == MODE_BLINK) {
+  77   2              if (blink_state) {
+  78   3                  select_led(0); // Sáng t?i v? trí 0 khi nháy
+  79   3                  P0 = 0xFF;     // Sáng t?t c? thanh
+  80   3                  P1 = 0x00;     // Sáng t?t c? LED don
+  81   3              } else {
+  82   3                  P1 = 0xFF;     // T?t t?t c?
+  83   3              }
+  84   2          } else if (current_mode != MODE_IDLE) {
+  85   2              select_led(index);
+  86   2              P0 = seg_code[index];
+  87   2              P1 = ~(1 << index); // LED don sáng d?ch theo index
+  88   2          }
+  89   1      }
+  90          
+  91          // --- Hàm so sánh l?nh UART ---
+  92          void check_uart_cmd() {
+  93   1          if (strcmp(rx_buf, "left") == 0) {
+  94   2              current_mode = MODE_LEFT; index = 0;
+  95   2          } else if (strcmp(rx_buf, "right") == 0) {
+  96   2              current_mode = MODE_RIGHT; index = 7;
+  97   2          } else if (strcmp(rx_buf, "nhap") == 0) {
+  98   2              current_mode = MODE_BLINK;
+  99   2          }
+ 100   1          // Xóa buffer sau khi x? lý
+ 101   1          memset(rx_buf, 0, sizeof(rx_buf));
+ 102   1          buf_idx = 0;
+ 103   1      }
+ 104          
+ 105          void main(void) {
+ 106   1          TMOD |= 0x01; ET0 = 1;
+ 107   1          EX0 = 1; IT0 = 1; // Ng?t P3.2
+ 108   1          EX1 = 1; IT1 = 1; // Ng?t P3.3
+ 109   1          uart_init();
+ 110   1          EA = 1; TR0 = 1;
+ 111   1      
+ 112   1          while(1) {
+ 113   2              // 1. Nh?n chu?i t? UART
+ 114   2              if (RI) {
+ 115   3                  char c = SBUF; RI = 0;
+ 116   3                  if (c == '\r' || c == '\n' || buf_idx > 8) {
+C51 COMPILER V9.60.0.0   TEST08                                                            12/18/2025 07:55:53 PAGE 3   
+
+ 117   4                      rx_buf[buf_idx] = '\0';
+ 118   4                      check_uart_cmd();
+ 119   4                  } else {
+ 120   4                      rx_buf[buf_idx++] = c;
+ 121   4                  }
+ 122   3              }
+ 123   2      
+ 124   2              // 2. Ki?m tra nút P3.4 (Nh?p nháy)
+ 125   2              if (BTN_BLINK == 0) {
+ 126   3                  unsigned int i;
+ 127   3                  for(i=0; i<1000; i++); // Debounce
+ 128   3                  if (BTN_BLINK == 0) {
+ 129   4                      current_mode = MODE_BLINK;
+ 130   4                      while(BTN_BLINK == 0);
+ 131   4                  }
+ 132   3              }
+ 133   2          }
+ 134   1      }
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =    492    ----
+   CONSTANT SIZE    =     16    ----
+   XDATA SIZE       =   ----    ----
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =     25       5
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =      1    ----
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)

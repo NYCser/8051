@@ -1,0 +1,215 @@
+A51 MACRO ASSEMBLER  BTCK                                                                 11/27/2025 08:06:02 PAGE     1
+
+
+MACRO ASSEMBLER A51 V8.2.7.0
+OBJECT MODULE PLACED IN .\Objects\BTck.obj
+ASSEMBLER INVOKED BY: C:\Keil_v5\C51\BIN\A51.EXE BTck.asm SET(SMALL) DEBUG PRINT(.\Listings\BTck.lst) OBJECT(.\Objects\B
+                      Tck.obj) EP
+
+LOC  OBJ            LINE     SOURCE
+
+                       1     ;====================================================
+                       2     ; 8051 ASM - 2 LED + 2 digit 7SEG + 4 nút nh?n + countdown 3s
+                       3     ;====================================================
+                       4     
+  0030                 5     LED1_time   EQU 30H
+  0031                 6     LED2_time   EQU 31H
+  0032                 7     TMR_cnt     EQU 32H        ; 50ms tick counter
+  0033                 8     MUX_flag    EQU 33H        ; multiplex digit flag
+                       9     
+                      10     ;---------------- INTERRUPT VECTOR ----------------
+0000                  11             ORG 0000H
+0000 020200           12             LJMP MAIN
+                      13     
+0003                  14             ORG 0003H   ; INT0: start LED1
+0003 02022B           15             LJMP INT0_ISR
+0013                  16             ORG 0013H   ; INT1: stop LED1
+0013 020231           17             LJMP INT1_ISR
+0023                  18             ORG 0023H   ; INT2: start LED2
+0023 020237           19             LJMP INT2_ISR
+0033                  20             ORG 0033H   ; INT3: stop LED2
+0033 02023D           21             LJMP INT3_ISR
+001B                  22             ORG 001BH   ; Timer1
+001B 020243           23             LJMP TIMER1_ISR
+                      24     
+                      25     ;---------------- MAIN ---------------------------
+0200                  26             ORG 0200H
+0200                  27     MAIN:
+0200 C2A0             28             CLR P2.0        ; LED1 off
+0202 C2A1             29             CLR P2.1        ; LED2 off
+0204 758000           30             MOV P0,#00H     ; 7SEG off
+0207 C2A2             31             CLR P2.2        ; digit1 select
+0209 C2A3             32             CLR P2.3        ; digit2 select
+                      33     
+020B 753000           34             MOV LED1_time,#0
+020E 753100           35             MOV LED2_time,#0
+0211 753200           36             MOV TMR_cnt,#0
+0214 753300           37             MOV MUX_flag,#0
+                      38     
+                      39             ; Timer1 mode 1
+0217 758910           40             MOV TMOD,#00010000B
+021A 758D3C           41             MOV TH1,#3CH
+021D 758BB0           42             MOV TL1,#0B0H
+                      43     
+                      44             ; Enable interrupts: EA=1, EX0=1, EX1=1, ET1=1
+0220 75A88F           45             MOV IE,#10001111B
+0223 D288             46             SETB IT0
+0225 D28A             47             SETB IT1
+0227 D28E             48             SETB TR1
+                      49     
+0229                  50     MAIN_LOOP:
+0229 80FE             51             SJMP MAIN_LOOP
+                      52     
+                      53     ;---------------- BUTTON ISR ----------------------
+022B                  54     INT0_ISR:               ; start LED1 countdown
+022B 753003           55             MOV LED1_time,#3
+022E D2A0             56             SETB P2.0
+0230 32               57             RETI
+A51 MACRO ASSEMBLER  BTCK                                                                 11/27/2025 08:06:02 PAGE     2
+
+                      58     
+0231                  59     INT1_ISR:               ; stop LED1
+0231 753000           60             MOV LED1_time,#0
+0234 C2A0             61             CLR P2.0
+0236 32               62             RETI
+                      63     
+0237                  64     INT2_ISR:               ; start LED2 countdown
+0237 753103           65             MOV LED2_time,#3
+023A D2A1             66             SETB P2.1
+023C 32               67             RETI
+                      68     
+023D                  69     INT3_ISR:               ; stop LED2
+023D 753100           70             MOV LED2_time,#0
+0240 C2A1             71             CLR P2.1
+0242 32               72             RETI
+                      73     
+                      74     ;---------------- TIMER1 ISR ----------------------
+0243                  75     TIMER1_ISR:
+0243 758D3C           76             MOV TH1,#3CH
+0246 758BB0           77             MOV TL1,#0B0H
+                      78     
+0249 0532             79             INC TMR_cnt
+                      80     
+                      81             ;--- m?i 1 giây ---
+024B E532             82             MOV A,TMR_cnt
+024D B4141F           83             CJNE A,#20,SKIP_SEC
+0250 753200           84             MOV TMR_cnt,#0
+                      85     
+                      86             ; LED1 countdown
+0253 E530             87             MOV A,LED1_time
+0255 6008             88             JZ L1_OFF
+0257 1530             89             DEC LED1_time
+0259 6004             90             JZ L1_OFF
+025B D2A0             91             SETB P2.0
+025D 8002             92             SJMP L1_DONE
+025F                  93     L1_OFF:
+025F C2A0             94             CLR P2.0
+0261                  95     L1_DONE:
+                      96     
+                      97             ; LED2 countdown
+0261 E531             98             MOV A,LED2_time
+0263 6008             99             JZ L2_OFF
+0265 1531            100             DEC LED2_time
+0267 6004            101             JZ L2_OFF
+0269 D2A1            102             SETB P2.1
+026B 8002            103             SJMP L2_DONE
+026D                 104     L2_OFF:
+026D C2A1            105             CLR P2.1
+026F                 106     L2_DONE:
+                     107     
+026F                 108     SKIP_SEC:
+                     109             ; Multiplex 7-seg
+026F 5172            110             ACALL MUX_7SEG
+0271 32              111             RETI
+                     112     
+                     113     ;---------------- MUX 7SEG -----------------------
+0272                 114     MUX_7SEG:
+                     115             ; Ch?n digit hi?n th?
+0272 E533            116             MOV A,MUX_flag
+0274 6004            117             JZ SHOW_LED1
+                     118     
+                     119             ; digit2: LED2
+0276 E531            120             MOV A,LED2_time
+0278 8002            121             SJMP DISPLAY
+                     122     
+027A                 123     SHOW_LED1:
+A51 MACRO ASSEMBLER  BTCK                                                                 11/27/2025 08:06:02 PAGE     3
+
+027A E530            124             MOV A,LED1_time
+                     125     
+027C                 126     DISPLAY:
+                     127             ; Gi?i h?n 0..3
+027C B40302          128             CJNE A,#3,SKIP_LIMIT
+027F 7403            129             MOV A,#3
+0281                 130     SKIP_LIMIT:
+                     131     
+0281 900297          132             MOV DPTR,#SEG_TABLE
+0284 93              133             MOVC A,@A+DPTR
+0285 F580            134             MOV P0,A
+                     135     
+                     136             ; Ch?n digit
+0287 B233            137             CPL MUX_flag
+0289 E533            138             MOV A,MUX_flag
+028B 6005            139             JZ DIG1
+                     140             ; digit2 select
+028D D2A3            141             SETB P2.3
+028F C2A2            142             CLR P2.2
+0291 22              143             RET
+0292                 144     DIG1:
+                     145             ; digit1 select
+0292 D2A2            146             SETB P2.2
+0294 C2A3            147             CLR P2.3
+0296 22              148             RET
+                     149     
+                     150     ;---------------- 7SEG FONT ----------------------
+0297                 151     SEG_TABLE:
+0297 3F065B4F        152             DB 3FH,06H,5BH,4FH,66H,6DH,7DH,07H,7FH,6FH
+029B 666D7D07                
+029F 7F6F                    
+                     153     
+                     154             END
+A51 MACRO ASSEMBLER  BTCK                                                                 11/27/2025 08:06:02 PAGE     4
+
+SYMBOL TABLE LISTING
+------ ----- -------
+
+
+N A M E             T Y P E  V A L U E   ATTRIBUTES
+
+DIG1 . . . . . . .  C ADDR   0292H   A   
+DISPLAY. . . . . .  C ADDR   027CH   A   
+IE . . . . . . . .  D ADDR   00A8H   A   
+INT0_ISR . . . . .  C ADDR   022BH   A   
+INT1_ISR . . . . .  C ADDR   0231H   A   
+INT2_ISR . . . . .  C ADDR   0237H   A   
+INT3_ISR . . . . .  C ADDR   023DH   A   
+IT0. . . . . . . .  B ADDR   0088H.0 A   
+IT1. . . . . . . .  B ADDR   0088H.2 A   
+L1_DONE. . . . . .  C ADDR   0261H   A   
+L1_OFF . . . . . .  C ADDR   025FH   A   
+L2_DONE. . . . . .  C ADDR   026FH   A   
+L2_OFF . . . . . .  C ADDR   026DH   A   
+LED1_TIME. . . . .  N NUMB   0030H   A   
+LED2_TIME. . . . .  N NUMB   0031H   A   
+MAIN . . . . . . .  C ADDR   0200H   A   
+MAIN_LOOP. . . . .  C ADDR   0229H   A   
+MUX_7SEG . . . . .  C ADDR   0272H   A   
+MUX_FLAG . . . . .  N NUMB   0033H   A   
+P0 . . . . . . . .  D ADDR   0080H   A   
+P2 . . . . . . . .  D ADDR   00A0H   A   
+SEG_TABLE. . . . .  C ADDR   0297H   A   
+SHOW_LED1. . . . .  C ADDR   027AH   A   
+SKIP_LIMIT . . . .  C ADDR   0281H   A   
+SKIP_SEC . . . . .  C ADDR   026FH   A   
+TH1. . . . . . . .  D ADDR   008DH   A   
+TIMER1_ISR . . . .  C ADDR   0243H   A   
+TL1. . . . . . . .  D ADDR   008BH   A   
+TMOD . . . . . . .  D ADDR   0089H   A   
+TMR_CNT. . . . . .  N NUMB   0032H   A   
+TR1. . . . . . . .  B ADDR   0088H.6 A   
+
+
+REGISTER BANK(S) USED: 0 
+
+
+ASSEMBLY COMPLETE.  0 WARNING(S), 0 ERROR(S)

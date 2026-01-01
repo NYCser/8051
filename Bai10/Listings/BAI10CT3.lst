@@ -1,0 +1,112 @@
+A51 MACRO ASSEMBLER  BAI10CT3                                                             11/20/2025 15:46:06 PAGE     1
+
+
+MACRO ASSEMBLER A51 V8.2.7.0
+OBJECT MODULE PLACED IN .\Objects\BAI10CT3.obj
+ASSEMBLER INVOKED BY: C:\Keil_v5\C51\BIN\A51.EXE BAI10CT3.asm SET(SMALL) DEBUG PRINT(.\Listings\BAI10CT3.lst) OBJECT(.\O
+                      bjects\BAI10CT3.obj) EP
+
+LOC  OBJ            LINE     SOURCE
+
+0000                   1     ORG 0000H
+0000 802E              2             JMP MAIN
+                       3             
+001B                   4     ORG 001BH
+001B 8028              5             JMP TIMER1_ISR
+                       6             
+0030                   7     ORG 0030H
+0030                   8     MAIN:
+                       9             ;CAU HINH TIMER 1 O CHE DO 2( 8-BIT AUTO RELOAD)
+                      10             
+0030 758920           11             MOV TMOD, #20H
+                      12             
+                      13             ;CHU KY PWM LA 100 CHU KY TIMER
+                      14             
+0033 758B9C           15             MOV TL1, #156
+0036 758D9C           16             MOV TH1, #156    ; AUTO-RELOAD VALUE
+                      17             
+                      18             ; KHOI TAO DUTY CYCLE( NAM TRONG R2)
+                      19             
+0039 7A32             20             MOV R2, #50    ; 50% DUTY CYCLE BAN DAU
+                      21             
+                      22             ;CHO PHEP NGAT TIMER 1 VA NGAT TOAN CUC
+003B D2AB             23             SETB ET1
+003D D2AF             24             SETB EA
+                      25             
+                      26             ;KHOI TAO CHAN PWM(P1.0)
+                      27             
+003F D2A0             28             SETB P2.0
+                      29             
+                      30             ;KHOI DONG TIMER 1
+                      31             
+0041 D28E             32             SETB TR1
+0043                  33     LOOP:
+                      34     
+                      35     ;TRONG VONG LAP CHINH, CO THE THAY DOI DUTY CYCLE
+                      36     ;TRONG R2
+                      37     ; ( VI DU: DUA TREN TIN HIEU ADC HOAC DAU VAO KHAC)
+                      38     
+0043 80FE             39             JMP LOOP
+                      40     
+0045                  41     TIMER1_ISR:
+                      42     ; TANG DO DEM CHU KY PWM
+0045 09               43             INC R1 
+                      44     ; SO SANH VOI DU TY CYCLE
+0046 C3               45             CLR C
+0047 E9               46             MOV A, R1
+0048 9A               47             SUBB A, R2
+0049 4004             48             JC PWM_HIGH
+                      49             
+                      50             ; NEU R1 >= R2, DAT PWM THAP
+004B C2A0             51             CLR P2.0
+004D 8002             52             JMP CHECK_CYCLE_END
+                      53     
+004F                  54     PWM_HIGH:       
+                      55             ; NEU R1<R2, DAT PWM CAO
+004F D2A0             56             SETB P2.0
+                      57             
+A51 MACRO ASSEMBLER  BAI10CT3                                                             11/20/2025 15:46:06 PAGE     2
+
+0051                  58     CHECK_CYCLE_END:
+                      59     
+                      60             ; KIEM TRA XEM KET QUA DA HET CHU KY PWM CHUA
+                      61             
+0051 B96404           62             CJNE R1, #100, EXIT_ISR
+0054 7900             63             MOV R1, #0
+0056 D2A0             64             SETB P2.0
+                      65             
+0058                  66     EXIT_ISR:
+                      67     
+0058 32               68             RETI
+                      69             
+                      70             END
+                                     
+                                      
+                                     
+A51 MACRO ASSEMBLER  BAI10CT3                                                             11/20/2025 15:46:06 PAGE     3
+
+SYMBOL TABLE LISTING
+------ ----- -------
+
+
+N A M E             T Y P E  V A L U E   ATTRIBUTES
+
+CHECK_CYCLE_END. .  C ADDR   0051H   A   
+EA . . . . . . . .  B ADDR   00A8H.7 A   
+ET1. . . . . . . .  B ADDR   00A8H.3 A   
+EXIT_ISR . . . . .  C ADDR   0058H   A   
+LOOP . . . . . . .  C ADDR   0043H   A   
+MAIN . . . . . . .  C ADDR   0030H   A   
+P2 . . . . . . . .  D ADDR   00A0H   A   
+PWM_HIGH . . . . .  C ADDR   004FH   A   
+TH1. . . . . . . .  D ADDR   008DH   A   
+TIMER1_ISR . . . .  C ADDR   0045H   A   
+TL1. . . . . . . .  D ADDR   008BH   A   
+TMOD . . . . . . .  D ADDR   0089H   A   
+TR1. . . . . . . .  B ADDR   0088H.6 A   
+
+
+REGISTER BANK(S) USED: 0 
+
+
+ASSEMBLY COMPLETE.  0 WARNING(S), 0 ERROR(S)

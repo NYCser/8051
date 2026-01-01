@@ -1,0 +1,58 @@
+A51 MACRO ASSEMBLER  OFFLEFT_RIGHT                                                        12/31/2025 02:12:15 PAGE     1
+
+
+MACRO ASSEMBLER A51 V8.2.7.0
+OBJECT MODULE PLACED IN .\Objects\offleft_right.obj
+ASSEMBLER INVOKED BY: C:\Keil_v5\C51\BIN\A51.EXE offleft_right.asm SET(SMALL) DEBUG PRINT(.\Listings\offleft_right.lst) 
+                      OBJECT(.\Objects\offleft_right.obj) EP
+
+LOC  OBJ            LINE     SOURCE
+
+0000                   1     ORG 00H
+0000                   2     BEGIN_ENTRY:
+0000 7400              3         MOV A, #00000000b  
+0002 790A              4         MOV R1, #10   
+0004                   5     MAIN_LOOP:
+0004 D905              6         DJNZ R1, OFFLED
+0006 7590FF            7         MOV P1, #11111111b
+0009 80F5              8         JMP BEGIN_ENTRY
+000B                   9     OFFLED:
+000B F590             10        MOV P1, A           
+000D 1114             11         CALL DELAY200MS
+000F 23               12         RL A               
+0010 4401             13         ORL A, #00000001b 
+0012 80F0             14         JMP MAIN_LOOP
+0014                  15     DELAY200MS:
+0014 7AC8             16         MOV R2, #200
+0016                  17     LAP2:
+0016 7BC8             18         MOV R3, #200
+0018                  19     LAP1:
+0018 00               20         NOP
+0019 00               21         NOP
+001A 00               22         NOP
+001B DBFB             23         DJNZ R3, LAP1
+001D DAF7             24         DJNZ R2, LAP2
+001F 22               25         RET
+                      26     
+                      27     END
+A51 MACRO ASSEMBLER  OFFLEFT_RIGHT                                                        12/31/2025 02:12:15 PAGE     2
+
+SYMBOL TABLE LISTING
+------ ----- -------
+
+
+N A M E             T Y P E  V A L U E   ATTRIBUTES
+
+BEGIN_ENTRY. . . .  C ADDR   0000H   A   
+DELAY200MS . . . .  C ADDR   0014H   A   
+LAP1 . . . . . . .  C ADDR   0018H   A   
+LAP2 . . . . . . .  C ADDR   0016H   A   
+MAIN_LOOP. . . . .  C ADDR   0004H   A   
+OFFLED . . . . . .  C ADDR   000BH   A   
+P1 . . . . . . . .  D ADDR   0090H   A   
+
+
+REGISTER BANK(S) USED: 0 
+
+
+ASSEMBLY COMPLETE.  0 WARNING(S), 0 ERROR(S)

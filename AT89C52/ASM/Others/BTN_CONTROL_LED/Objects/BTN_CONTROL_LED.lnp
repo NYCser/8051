@@ -1,0 +1,3 @@
+".\Objects\main.obj" 
+TO ".\Objects\BTN_CONTROL_LED" 
+PRINT(".\Listings\BTN_CONTROL_LED.m51") RAMSIZE(256) 

@@ -1,0 +1,61 @@
+BL51 BANKED LINKER/LOCATER V6.22.2.0                                                    12/31/2025  01:35:55  PAGE 1
+
+
+BL51 BANKED LINKER/LOCATER V6.22.2.0, INVOKED BY:
+C:\KEIL_V5\C51\BIN\BL51.EXE .\Objects\left_right.obj TO .\Objects\cau1 PRINT (.\Listings\cau1.m51)
+
+
+INPUT MODULES INCLUDED:
+  .\Objects\left_right.obj (LEFT_RIGHT)
+
+
+LINK MAP OF MODULE:  .\Objects\cau1 (LEFT_RIGHT)
+
+
+            TYPE    BASE      LENGTH    RELOCATION   SEGMENT NAME
+            -----------------------------------------------------
+
+            * * * * * * *   D A T A   M E M O R Y   * * * * * * *
+            REG     0000H     0008H     ABSOLUTE     "REG BANK 0"
+
+            * * * * * * *   C O D E   M E M O R Y   * * * * * * *
+            CODE    0000H     001CH     ABSOLUTE     
+
+
+
+SYMBOL TABLE OF MODULE:  .\Objects\cau1 (LEFT_RIGHT)
+
+  VALUE           TYPE          NAME
+  ----------------------------------
+
+  -------         MODULE        LEFT_RIGHT
+  C:0000H         SYMBOL        BEGIN_ENTRY
+  C:0009H         SYMBOL        DELAY200MS
+  C:0011H         SYMBOL        LAP1
+  C:000FH         SYMBOL        LAP2
+  C:0002H         SYMBOL        MAIN_LOOP
+  D:0090H         SYMBOL        P1
+  C:0000H         LINE#         5
+  C:0002H         LINE#         8
+  C:0004H         LINE#         9
+  C:0006H         LINE#         10
+  C:0007H         LINE#         11
+  C:0009H         LINE#         15
+  C:000BH         LINE#         16
+  C:000DH         LINE#         17
+  C:000FH         LINE#         19
+  C:0011H         LINE#         21
+  C:0012H         LINE#         22
+  C:0013H         LINE#         23
+  C:0015H         LINE#         24
+  C:0017H         LINE#         25
+  C:0019H         LINE#         26
+  C:001BH         LINE#         27
+  -------         ENDMOD        LEFT_RIGHT
+
+******************************************************************************
+* RESTRICTED VERSION WITH 0800H BYTE CODE SIZE LIMIT; USED: 001CH BYTE ( 1%) *
+******************************************************************************
+
+Program Size: data=8.0 xdata=0 code=28
+LINK/LOCATE RUN COMPLETE.  0 WARNING(S),  0 ERROR(S)

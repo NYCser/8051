@@ -1,0 +1,238 @@
+C51 COMPILER V9.60.0.0   TEST15                                                            12/18/2025 09:25:57 PAGE 1   
+
+
+C51 COMPILER V9.60.0.0, COMPILATION OF MODULE TEST15
+OBJECT MODULE PLACED IN .\Objects\test15.obj
+COMPILER INVOKED BY: C:\Keil_v5\C51\BIN\C51.EXE test15.c OPTIMIZE(8,SPEED) BROWSE DEBUG OBJECTEXTEND PRINT(.\Listings\te
+                    -st15.lst) TABS(2) OBJECT(.\Objects\test15.obj)
+
+line level    source
+
+   1          #include <REGX51.H>
+   2          #include <stdio.h>
+   3          #include <string.h>
+   4          
+   5          
+   6          #define SEGMENT_PORT P0 
+   7          #define SELECT_PORT P2
+   8          #define SEG_DIGITS 4  
+   9          
+  10          sbit LED0 = P1^0;
+  11          sbit LED1 = P1^1;
+  12          
+  13          unsigned char digit_patterns[] = {
+  14            0x3F, 0x06, 0x5B, 0x4F, 0x66,
+  15            0x6D, 0x7D, 0x07, 0x7F, 0x6F
+  16          };
+  17          
+  18          volatile unsigned char led7seg[SEG_DIGITS];
+  19          volatile unsigned char seg_index = 0;
+  20          volatile unsigned char led_count = 0;
+  21          volatile char uart_buf[3];
+  22          volatile unsigned char uart_idx = 0;
+  23          
+  24          volatile int timer0 = 20;
+  25          volatile int timer1 = 10;
+  26          volatile unsigned int flag0 = 0;
+  27          volatile unsigned int flag1 = 0;
+  28          volatile int data0 = 20;
+  29          volatile int data1 = 10;
+  30          volatile unsigned int ms_div = 0;
+  31          volatile unsigned char scan_div = 0;
+  32          
+  33          void UART_Init() {
+  34   1        SCON = 0x50;
+  35   1        TMOD &= 0x0F;
+  36   1        TMOD |= 0x20;
+  37   1        TH1 = 0xFD;
+  38   1        TL1 = 0xFD;
+  39   1        TR1 = 1;
+  40   1        TI = 1;
+  41   1        ES = 1;
+  42   1        EA = 1;
+  43   1      }
+  44          
+  45          void setupTimer0(void) {
+  46   1        TMOD &= 0xF0;
+  47   1        TMOD |= 0x01;   // Timer0 mode 1 (16-bit)
+  48   1        TH0 = 0xFC;
+  49   1        TL0 = 0x18;
+  50   1        ET0 = 1;
+  51   1        TR0 = 1;
+  52   1        EA  = 1;
+  53   1      }
+  54          
+C51 COMPILER V9.60.0.0   TEST15                                                            12/18/2025 09:25:57 PAGE 2   
+
+  55          // ================= API =================
+  56          void seg_set(unsigned char pos, unsigned char value) {
+  57   1          if (pos >= SEG_DIGITS) return;
+  58   1          if (value > 9) value = 0;
+  59   1          led7seg[pos] = value;
+  60   1      }
+  61          
+  62          
+  63          void setupLed() {
+  64   1        LED0 = 1;
+  65   1        LED1 = 1;
+  66   1      }
+  67          
+  68          void setupInterrupt() {
+  69   1        IT0 = 1;
+  70   1        IT1 = 1;
+  71   1        EX0 = 1;
+  72   1        EX1 = 1;
+  73   1        P3_2 = 1;
+  74   1        P3_3 = 1;
+  75   1      }
+  76          
+  77          
+  78          // ================= TIMER0 ISR =================
+  79          void timer0_isr(void) interrupt 1 {
+  80   1          TH0 = 0xFC;
+  81   1          TL0 = 0x18;
+  82   1      
+  83   1          scan_div++;
+  84   1          if (scan_div >= 2) {
+  85   2              scan_div = 0;
+  86   2      
+  87   2              SELECT_PORT = 0x00;
+  88   2              SELECT_PORT = (seg_index << 2);
+  89   2              SEGMENT_PORT = digit_patterns[led7seg[seg_index]];
+  90   2      
+  91   2              seg_index++;
+  92   2              if (seg_index >= SEG_DIGITS)
+  93   2                  seg_index = 0;
+  94   2          }
+  95   1      
+  96   1          ms_div++;
+  97   1          if (ms_div >= 100) {   // 100ms = 0.1s
+  98   2              ms_div = 0;
+  99   2      
+ 100   2              if (timer0 > 0) timer0--;
+ 101   2              if (timer1 > 0) timer1--;
+ 102   2      
+ 103   2              if (timer0 == 0) flag0 = 1;
+ 104   2              if (timer1 == 0) flag1 = 1;
+ 105   2          }
+ 106   1      }
+ 107          
+ 108          void external0_isr(void) interrupt 0 {
+ 109   1          if (data0 < 50) data0 += 5;
+ 110   1          if (data1 < 50) data1 += 5;
+ 111   1          LED0 = 0;
+ 112   1          LED1 = 0;
+ 113   1          timer0 = data0;
+ 114   1          timer1 = data1;
+ 115   1          flag0 = 0;
+ 116   1          flag1 = 0;
+C51 COMPILER V9.60.0.0   TEST15                                                            12/18/2025 09:25:57 PAGE 3   
+
+ 117   1      }
+ 118          
+ 119          void external1_isr(void) interrupt 2 {
+ 120   1          if (data0 > 10) data0 -= 5;
+ 121   1          if (data1 > 10) data1 -= 5;
+ 122   1          LED0 = 0;
+ 123   1          LED1 = 0;
+ 124   1          timer0 = data0;
+ 125   1          timer1 = data1;
+ 126   1          flag0 = 0;
+ 127   1          flag1 = 0;
+ 128   1      }
+ 129          
+ 130          void display_period_both(unsigned int d0, unsigned int d1) {
+ 131   1          seg_set(3, d0 / 10);   
+ 132   1          seg_set(2, d0 % 10);   
+ 133   1          seg_set(1, d1 / 10);   
+ 134   1          seg_set(0, d1 % 10);  
+ 135   1      }
+ 136          
+ 137          void seg_init(void) {
+ 138   1          unsigned char i;
+ 139   1          for (i = 0; i < SEG_DIGITS; i++)
+ 140   1              led7seg[i] = 0;
+ 141   1      }
+ 142          
+ 143          void uart_isr(void) interrupt 4 {
+ 144   1          char c;
+ 145   1      
+ 146   1          if (RI) {
+ 147   2              RI = 0;
+ 148   2              c = SBUF;
+ 149   2      
+ 150   2              if (c >= '0' && c <= '9') {
+ 151   3                  if (uart_idx < 3) {
+ 152   4                      uart_buf[uart_idx++] = c;
+ 153   4                  }
+ 154   3      
+ 155   3                  if (uart_idx == 3) {
+ 156   4                      unsigned int val;
+ 157   4      
+ 158   4                      val = (uart_buf[1] - '0') * 10 + (uart_buf[2] - '0');
+ 159   4      
+ 160   4                      if (uart_buf[0] == '0') {
+ 161   5                          data0 = val;
+ 162   5                          timer0 = data0;
+ 163   5                          LED0 = 0;
+ 164   5                          flag0 = 0;
+ 165   5                      }
+ 166   4                      else if (uart_buf[0] == '1') {
+ 167   5                          data1 = val;
+ 168   5                          timer1 = data1;
+ 169   5                          LED1 = 0;
+ 170   5                          flag1 = 0;
+ 171   5                      }
+ 172   4      
+ 173   4                      uart_idx = 0; 
+ 174   4                  }
+ 175   3              }
+ 176   2              else {
+ 177   3                  uart_idx = 0; 
+ 178   3              }
+C51 COMPILER V9.60.0.0   TEST15                                                            12/18/2025 09:25:57 PAGE 4   
+
+ 179   2              if (TI) {
+ 180   3                TI = 0;  
+ 181   3            } 
+ 182   2          }
+ 183   1      }
+ 184          
+ 185          
+ 186          void main() {
+ 187   1        setupInterrupt();
+ 188   1        setupTimer0();
+ 189   1        UART_Init();
+ 190   1        seg_init();
+ 191   1        setupLed();
+ 192   1        
+ 193   1        while (1) {
+ 194   2          display_period_both(data0, data1);
+ 195   2          if (flag0) {
+ 196   3            LED0 = !LED0;
+ 197   3            timer0 = data0;
+ 198   3            flag0 = 0;
+ 199   3      
+ 200   3          };
+ 201   2          if (flag1) {
+ 202   3            LED1 = !LED1;
+ 203   3            timer1 = data1;
+ 204   3            flag1 = 0;
+ 205   3      
+ 206   3          };
+ 207   2        }
+ 208   1      }
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =    809    ----
+   CONSTANT SIZE    =   ----    ----
+   XDATA SIZE       =   ----    ----
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =     35       4
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =   ----    ----
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)

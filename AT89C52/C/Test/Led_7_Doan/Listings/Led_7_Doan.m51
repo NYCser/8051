@@ -1,0 +1,170 @@
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                    12/24/2025  22:53:27  PAGE 1
+
+
+BL51 BANKED LINKER/LOCATER V6.22.4.0, INVOKED BY:
+C:\USERS\MINHN\APPDATA\LOCAL\KEIL_V5\C51\BIN\BL51.EXE .\Objects\main.obj TO .\Objects\Led_7_Doan PRINT (.\Listings\Led_7
+>> _Doan.m51) RAMSIZE (256)
+
+
+MEMORY MODEL: SMALL
+
+
+INPUT MODULES INCLUDED:
+  .\Objects\main.obj (MAIN)
+  C:\USERS\MINHN\APPDATA\LOCAL\KEIL_V5\C51\LIB\C51S.LIB (?C_STARTUP)
+  C:\USERS\MINHN\APPDATA\LOCAL\KEIL_V5\C51\LIB\C51S.LIB (?C_INIT)
+
+
+LINK MAP OF MODULE:  .\Objects\Led_7_Doan (MAIN)
+
+
+            TYPE    BASE      LENGTH    RELOCATION   SEGMENT NAME
+            -----------------------------------------------------
+
+            * * * * * * *   D A T A   M E M O R Y   * * * * * * *
+            REG     0000H     0008H     ABSOLUTE     "REG BANK 0"
+            DATA    0008H     001CH     UNIT         ?DT?MAIN
+            IDATA   0024H     0001H     UNIT         ?STACK
+
+            * * * * * * *   C O D E   M E M O R Y   * * * * * * *
+            CODE    0000H     0003H     ABSOLUTE     
+                    0003H     0008H                  *** GAP ***
+            CODE    000BH     0003H     ABSOLUTE     
+                    000EH     07F2H                  *** GAP ***
+            CODE    0800H     008CH     UNIT         ?C_C51STARTUP
+            CODE    088CH     0024H     UNIT         ?PR?TIMER0_ISR?MAIN
+            CODE    08B0H     0021H     UNIT         ?PR?CAP_NHAT_GIA_TRI?MAIN
+            CODE    08D1H     001BH     UNIT         ?C_INITSEG
+            CODE    08ECH     0019H     UNIT         ?PR?CAP_NHAT_7_DOAN?MAIN
+            CODE    0905H     0015H     UNIT         ?PR?_HIEN_THI_7_DOAN?MAIN
+            CODE    091AH     0010H     UNIT         ?PR?ISR_INIT?MAIN
+            CODE    092AH     0005H     UNIT         ?PR?MAIN?MAIN
+
+
+
+OVERLAY MAP OF MODULE:   .\Objects\Led_7_Doan (MAIN)
+
+
+SEGMENT
+  +--> CALLED SEGMENT
+---------------------
+?PR?TIMER0_ISR?MAIN
+  +--> ?PR?CAP_NHAT_GIA_TRI?MAIN
+  +--> ?PR?CAP_NHAT_7_DOAN?MAIN
+
+?PR?CAP_NHAT_7_DOAN?MAIN
+  +--> ?PR?_HIEN_THI_7_DOAN?MAIN
+
+*** NEW ROOT ***************************************************
+
+?C_C51STARTUP
+  +--> ?PR?MAIN?MAIN
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  12/24/2025  22:53:27  PAGE 2
+
+
+  +--> ?C_INITSEG
+
+?PR?MAIN?MAIN
+  +--> ?PR?ISR_INIT?MAIN
+
+
+
+SYMBOL TABLE OF MODULE:  .\Objects\Led_7_Doan (MAIN)
+
+  VALUE           TYPE          NAME
+  ----------------------------------
+
+  -------         MODULE        MAIN
+  C:0000H         SYMBOL        _ICE_DUMMY_
+  D:0080H         PUBLIC        P0
+  D:00A0H         PUBLIC        P2
+  C:088CH         PUBLIC        timer0_isr
+  B:00A8H.7       PUBLIC        EA
+  C:08B0H         PUBLIC        cap_nhat_gia_tri
+  D:0008H         PUBLIC        gia_tri_hien_thi
+  C:092AH         PUBLIC        main
+  D:0089H         PUBLIC        TMOD
+  D:0010H         PUBLIC        vi_tri_hien_thi
+  D:0011H         PUBLIC        digit0
+  D:0013H         PUBLIC        digit1
+  D:0015H         PUBLIC        digit2
+  D:0017H         PUBLIC        digit3
+  B:00A8H.1       PUBLIC        ET0
+  D:008CH         PUBLIC        TH0
+  D:008AH         PUBLIC        TL0
+  B:0088H.4       PUBLIC        TR0
+  C:08ECH         PUBLIC        cap_nhat_7_doan
+  C:091AH         PUBLIC        isr_init
+  C:0905H         PUBLIC        _hien_thi_7_doan
+  D:0019H         PUBLIC        digit_patterns
+  -------         PROC          MAIN
+  C:092AH         LINE#         31
+  C:092AH         LINE#         32
+  C:092AH         LINE#         33
+  C:092DH         LINE#         35
+  C:092DH         LINE#         36
+  C:092DH         LINE#         38
+  -------         ENDPROC       MAIN
+  -------         PROC          ISR_INIT
+  C:091AH         LINE#         41
+  C:091AH         LINE#         42
+  C:091AH         LINE#         44
+  C:091DH         LINE#         47
+  C:0920H         LINE#         48
+  C:0923H         LINE#         49
+  C:0925H         LINE#         52
+  C:0927H         LINE#         55
+  C:0929H         LINE#         56
+  -------         ENDPROC       ISR_INIT
+  -------         PROC          _HIEN_THI_7_DOAN
+  D:0007H         SYMBOL        vi_tri
+  D:0005H         SYMBOL        so
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  12/24/2025  22:53:27  PAGE 3
+
+
+  C:0905H         LINE#         58
+  C:0905H         LINE#         59
+  C:0905H         LINE#         60
+  C:0912H         LINE#         62
+  C:0919H         LINE#         63
+  -------         ENDPROC       _HIEN_THI_7_DOAN
+  -------         PROC          CAP_NHAT_GIA_TRI
+  C:08B0H         LINE#         65
+  C:08B0H         LINE#         66
+  C:08B0H         LINE#         67
+  C:08B5H         LINE#         68
+  C:08BAH         LINE#         69
+  C:08BFH         LINE#         70
+  C:08C4H         LINE#         72
+  C:08C7H         LINE#         73
+  C:08CAH         LINE#         74
+  C:08CDH         LINE#         75
+  C:08D0H         LINE#         76
+  -------         ENDPROC       CAP_NHAT_GIA_TRI
+  -------         PROC          CAP_NHAT_7_DOAN
+  C:08ECH         LINE#         78
+  C:08ECH         LINE#         79
+  C:08ECH         LINE#         80
+  C:08F8H         LINE#         82
+  C:08FAH         LINE#         84
+  C:0901H         LINE#         85
+  C:0901H         LINE#         86
+  C:0904H         LINE#         87
+  C:0904H         LINE#         88
+  -------         ENDPROC       CAP_NHAT_7_DOAN
+  -------         PROC          TIMER0_ISR
+  C:088CH         LINE#         90
+  C:0899H         LINE#         92
+  C:089CH         LINE#         93
+  C:089FH         LINE#         95
+  C:08A2H         LINE#         97
+  C:08A5H         LINE#         98
+  -------         ENDPROC       TIMER0_ISR
+  -------         ENDMOD        MAIN
+
+******************************************************************************
+* RESTRICTED VERSION WITH 0800H BYTE CODE SIZE LIMIT; USED: 00A5H BYTE ( 8%) *
+******************************************************************************
+
+Program Size: data=37.0 xdata=0 code=309
+LINK/LOCATE RUN COMPLETE.  0 WARNING(S),  0 ERROR(S)

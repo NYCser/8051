@@ -1,0 +1,3 @@
+".\Objects\main.obj" 
+TO ".\Objects\Polling_Button_EZ" 
+PRINT(".\Listings\Polling_Button_EZ.m51") RAMSIZE(256) 

@@ -1,0 +1,57 @@
+BL51 BANKED LINKER/LOCATER V6.22.2.0                                                    12/31/2025  08:35:53  PAGE 1
+
+
+BL51 BANKED LINKER/LOCATER V6.22.2.0, INVOKED BY:
+C:\KEIL_V5\C51\BIN\BL51.EXE .\Objects\bai10bt5inter.obj TO .\Objects\Bai10bt5 PRINT (.\Listings\Bai10bt5.m51)
+
+
+INPUT MODULES INCLUDED:
+  .\Objects\bai10bt5inter.obj (BAI10BT5INTER)
+
+
+LINK MAP OF MODULE:  .\Objects\Bai10bt5 (BAI10BT5INTER)
+
+
+            TYPE    BASE      LENGTH    RELOCATION   SEGMENT NAME
+            -----------------------------------------------------
+
+            * * * * * * *   D A T A   M E M O R Y   * * * * * * *
+            REG     0000H     0008H     ABSOLUTE     "REG BANK 0"
+
+            * * * * * * *   C O D E   M E M O R Y   * * * * * * *
+            CODE    0000H     0041H     ABSOLUTE     
+
+
+
+SYMBOL TABLE OF MODULE:  .\Objects\Bai10bt5 (BAI10BT5INTER)
+
+  VALUE           TYPE          NAME
+  ----------------------------------
+
+  -------         MODULE        BAI10BT5INTER
+  C:0039H         SYMBOL        HERE
+  D:00A8H         SYMBOL        IE
+  C:003BH         SYMBOL        INT0_ISR
+  C:003EH         SYMBOL        INT1_ISR
+  C:0030H         SYMBOL        MAIN
+  D:00A0H         SYMBOL        P2
+  D:0088H         SYMBOL        TCON
+  C:0000H         LINE#         2
+  C:0003H         LINE#         5
+  C:0013H         LINE#         8
+  C:0030H         LINE#         11
+  C:0033H         LINE#         13
+  C:0036H         LINE#         16
+  C:0039H         LINE#         18
+  C:003BH         LINE#         22
+  C:003DH         LINE#         23
+  C:003EH         LINE#         26
+  C:0040H         LINE#         27
+  -------         ENDMOD        BAI10BT5INTER
+
+******************************************************************************
+* RESTRICTED VERSION WITH 0800H BYTE CODE SIZE LIMIT; USED: 0017H BYTE ( 1%) *
+******************************************************************************
+
+Program Size: data=8.0 xdata=0 code=65
+LINK/LOCATE RUN COMPLETE.  0 WARNING(S),  0 ERROR(S)

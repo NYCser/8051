@@ -1,0 +1,24 @@
+C51 COMPILER V9.60.0.0   BAI10BT5A                                                         11/26/2025 18:14:50 PAGE 1   
+
+
+C51 COMPILER V9.60.0.0, COMPILATION OF MODULE BAI10BT5A
+OBJECT MODULE PLACED IN .\Objects\bai10bt5a.obj
+COMPILER INVOKED BY: C:\Keil_v5\C51\BIN\C51.EXE bai10bt5a.c OPTIMIZE(8,SPEED) BROWSE DEBUG OBJECTEXTEND PRINT(.\Listings
+                    -\bai10bt5a.lst) TABS(2) OBJECT(.\Objects\bai10bt5a.obj)
+
+line level    source
+
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =   ----    ----
+   CONSTANT SIZE    =   ----    ----
+   XDATA SIZE       =   ----    ----
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =   ----    ----
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =   ----    ----
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)

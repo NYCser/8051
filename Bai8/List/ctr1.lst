@@ -1,0 +1,65 @@
+A51 MACRO ASSEMBLER  CTR1                                                                 12/31/2025 06:45:15 PAGE     1
+
+
+MACRO ASSEMBLER A51 V8.2.7.0
+OBJECT MODULE PLACED IN .\Objects\ctr1.obj
+ASSEMBLER INVOKED BY: C:\Keil_v5\C51\BIN\A51.EXE ctr1.asm SET(SMALL) DEBUG PRINT(.\Listings\ctr1.lst) OBJECT(.\Objects\c
+                      tr1.obj) EP
+
+LOC  OBJ            LINE     SOURCE
+
+0000                   1     ORG 00h             ; Bat dau chuong trinh tai d/c 0
+                       2     
+0000                   3     BEGIN_ENTRY:
+                       4         ; Thiet lap ban dau
+0000 D2A3              5         SETB P2.3           ; Dat P2.3 = 1 (tat Led vi LED noi anode chung)
+                       6     
+0002                   7     MAIN_LOOP:
+0002 B2A3              8         CPL P2.3            ; Dao trang thai P2.3 de chop tat
+0004 1108              9         CALL DELAY1S        ; Goi chuong trinh con tao tre 1 giay
+0006 80FA             10         SJMP MAIN_LOOP      ; Lap lai vong lap vo han
+                      11     
+                      12     ; --- Chuong trinh con Delay 1s ---
+0008                  13     DELAY1S:
+0008 7B05             14         MOV R3, #5          ; Lap lai 5 lan khoang tre 200ms de duoc 1s
+000A                  15     S1BACK:
+000A 110F             16         CALL DELAY200ms     ; Goi tre 200ms
+000C DBFC             17         DJNZ R3, S1BACK     ; Giam R3, neu chua bang 0 thi tiep tuc lap
+000E 22               18         RET                 ; Tro ve chuong trinh chinh
+                      19     
+                      20     ; --- Chuong trinh con Delay ~200ms (Thach anh 12MHz) ---
+000F                  21     DELAY200ms:
+000F 7AC8             22         MOV R2, #200        ; Khoi tao vong lap ngoai
+0011                  23     LAP2:
+0011 79C8             24         MOV R1, #200        ; Khoi tao vong lap trong
+0013                  25     LAP1:
+0013 00               26         NOP                 ; Cac lenh khong lam gi de tieu ton thoi gian
+0014 00               27         NOP
+0015 00               28         NOP
+0016 D9FB             29         DJNZ R1, LAP1       ; Lap vong lap trong
+0018 DAF7             30         DJNZ R2, LAP2       ; Lap vong lap ngoai
+001A 22               31         RET                 ; Tro ve
+                      32     
+                      33         END                 ; Ket thuc chuong trinh
+A51 MACRO ASSEMBLER  CTR1                                                                 12/31/2025 06:45:15 PAGE     2
+
+SYMBOL TABLE LISTING
+------ ----- -------
+
+
+N A M E             T Y P E  V A L U E   ATTRIBUTES
+
+BEGIN_ENTRY. . . .  C ADDR   0000H   A   
+DELAY1S. . . . . .  C ADDR   0008H   A   
+DELAY200MS . . . .  C ADDR   000FH   A   
+LAP1 . . . . . . .  C ADDR   0013H   A   
+LAP2 . . . . . . .  C ADDR   0011H   A   
+MAIN_LOOP. . . . .  C ADDR   0002H   A   
+P2 . . . . . . . .  D ADDR   00A0H   A   
+S1BACK . . . . . .  C ADDR   000AH   A   
+
+
+REGISTER BANK(S) USED: 0 
+
+
+ASSEMBLY COMPLETE.  0 WARNING(S), 0 ERROR(S)

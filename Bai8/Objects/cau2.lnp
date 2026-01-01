@@ -1,0 +1,3 @@
+".\Objects\dongho.obj" 
+TO ".\Objects\cau2" 
+PRINT(".\Listings\cau2.m51")

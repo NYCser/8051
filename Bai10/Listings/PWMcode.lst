@@ -1,0 +1,31 @@
+C51 COMPILER V9.60.0.0   PWMCODE                                                           12/04/2025 10:11:56 PAGE 1   
+
+
+C51 COMPILER V9.60.0.0, COMPILATION OF MODULE PWMCODE
+OBJECT MODULE PLACED IN .\Objects\PWMcode.obj
+COMPILER INVOKED BY: C:\Keil_v5\C51\BIN\C51.EXE PWMcode.c OPTIMIZE(8,SPEED) BROWSE DEBUG OBJECTEXTEND PRINT(.\Listings\P
+                    -WMcode.lst) TABS(2) OBJECT(.\Objects\PWMcode.obj)
+
+line level    source
+
+   1          #include < REGX52.H>
+   2          sbit led = P1^1;
+   3          
+   4          void ISR_Timer0() interrupt 1
+   5          {
+   6   1        // auto clear Timer0 Flag (TF0)
+   7   1        TH0 = 0xFFC;
+   8   1        TL0 = 0x9C;
+   9   1        led =! led;
+  10   1      }
+  11          void timer0_200us(void)
+  12          {
+  13   1        TMOD = 0x02;
+  14   1        TH0=156;
+  15   1        TL0=156;
+  16   1        ET = 0x82;
+*** ERROR C202 IN LINE 16 OF PWMcode.c: 'ET': undefined identifier
+  17   1        TR0 = 1;
+  18   1      }
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  1 ERROR(S)

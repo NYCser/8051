@@ -1,0 +1,615 @@
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                    12/25/2025  10:07:38  PAGE 1
+
+
+BL51 BANKED LINKER/LOCATER V6.22.4.0, INVOKED BY:
+C:\USERS\MINHN\APPDATA\LOCAL\KEIL_V5\C51\BIN\BL51.EXE .\Objects\main.obj TO .\Objects\KiemTra_CK PRINT (.\Listings\KiemT
+>> ra_CK.m51) RAMSIZE (256)
+
+
+MEMORY MODEL: SMALL
+
+
+INPUT MODULES INCLUDED:
+  .\Objects\main.obj (MAIN)
+  C:\USERS\MINHN\APPDATA\LOCAL\KEIL_V5\C51\LIB\C51S.LIB (?C_STARTUP)
+  C:\USERS\MINHN\APPDATA\LOCAL\KEIL_V5\C51\LIB\C51S.LIB (?C?CLDPTR)
+  C:\USERS\MINHN\APPDATA\LOCAL\KEIL_V5\C51\LIB\C51S.LIB (?C?CSTOPTR)
+  C:\USERS\MINHN\APPDATA\LOCAL\KEIL_V5\C51\LIB\C51S.LIB (ISDIGIT)
+  C:\USERS\MINHN\APPDATA\LOCAL\KEIL_V5\C51\LIB\C51S.LIB (?C?STRCMP)
+  C:\USERS\MINHN\APPDATA\LOCAL\KEIL_V5\C51\LIB\C51S.LIB (STRLEN)
+  C:\USERS\MINHN\APPDATA\LOCAL\KEIL_V5\C51\LIB\C51S.LIB (ATOI)
+  C:\USERS\MINHN\APPDATA\LOCAL\KEIL_V5\C51\LIB\C51S.LIB (?C_INIT)
+  C:\USERS\MINHN\APPDATA\LOCAL\KEIL_V5\C51\LIB\C51S.LIB (?C?IMUL)
+  C:\USERS\MINHN\APPDATA\LOCAL\KEIL_V5\C51\LIB\C51S.LIB (ISSPACE)
+
+
+LINK MAP OF MODULE:  .\Objects\KiemTra_CK (MAIN)
+
+
+            TYPE    BASE      LENGTH    RELOCATION   SEGMENT NAME
+            -----------------------------------------------------
+
+            * * * * * * *   D A T A   M E M O R Y   * * * * * * *
+            REG     0000H     0008H     ABSOLUTE     "REG BANK 0"
+            DATA    0008H     0007H     UNIT         ?DT?_UART_GETSTRING?MAIN
+            DATA    000FH     0005H     UNIT         _DATA_GROUP_
+                    0014H     000CH                  *** GAP ***
+            BIT     0020H.0   0000H.6   UNIT         ?BI?MAIN
+            BIT     0020H.6   0000H.1   UNIT         _BIT_GROUP_
+                    0020H.7   0000H.1                *** GAP ***
+            DATA    0021H     002CH     UNIT         ?DT?MAIN
+            IDATA   004DH     0001H     UNIT         ?STACK
+
+            * * * * * * *   C O D E   M E M O R Y   * * * * * * *
+            CODE    0000H     0003H     ABSOLUTE     
+            CODE    0003H     0003H     ABSOLUTE     
+                    0006H     0005H                  *** GAP ***
+            CODE    000BH     0003H     ABSOLUTE     
+                    000EH     0005H                  *** GAP ***
+            CODE    0013H     0003H     ABSOLUTE     
+                    0016H     000DH                  *** GAP ***
+            CODE    0023H     0003H     ABSOLUTE     
+                    0026H     07DAH                  *** GAP ***
+            CODE    0800H     01E8H     UNIT         ?C?LIB_CODE
+            CODE    09E8H     0114H     UNIT         ?PR?UART_HANDLER_RX?MAIN
+            CODE    0AFCH     00AEH     UNIT         ?PR?_ATOI?ATOI
+            CODE    0BAAH     008CH     UNIT         ?C_C51STARTUP
+            CODE    0C36H     0074H     UNIT         ?PR?_UART_GETSTRING?MAIN
+            CODE    0CAAH     0071H     UNIT         ?CO?MAIN
+            CODE    0D1BH     006BH     UNIT         ?PR?TIMER0_ISR?MAIN
+            CODE    0D86H     004FH     UNIT         ?PR?UART_ISR?MAIN
+            CODE    0DD5H     004EH     UNIT         ?PR?MAIN?MAIN
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  12/25/2025  10:07:38  PAGE 2
+
+
+            CODE    0E23H     0040H     UNIT         ?PR?CAP_NHAT_GIA_TRI?MAIN
+            CODE    0E63H     003BH     UNIT         ?PR?BUTTON0_ISR?MAIN
+            CODE    0E9EH     003BH     UNIT         ?PR?BUTTON1_ISR?MAIN
+            CODE    0ED9H     0028H     UNIT         ?C_INITSEG
+            CODE    0F01H     001CH     UNIT         ?PR?ISR_INIT?MAIN
+            CODE    0F1DH     0019H     UNIT         ?PR?CAP_NHAT_7_DOAN?MAIN
+            CODE    0F36H     0016H     UNIT         ?PR?UART_INIT?MAIN
+            CODE    0F4CH     0015H     UNIT         ?PR?_HIEN_THI_7_DOAN?MAIN
+            CODE    0F61H     0015H     UNIT         ?PR?_STRLEN?STRLEN
+            CODE    0F76H     0013H     UNIT         ?PR?_UART_SENDSTRING?MAIN
+            CODE    0F89H     0013H     UNIT         ?PR?_ISSPACE?ISSPACE
+            CODE    0F9CH     0011H     UNIT         ?PR?_DEM_BIT_0?MAIN
+            CODE    0FADH     000FH     UNIT         ?PR?_ISDIGIT?ISDIGIT
+            CODE    0FBCH     0009H     UNIT         ?PR?UART_HANDLER_TX?MAIN
+            CODE    0FC5H     0008H     UNIT         ?PR?_UART_SENDCHAR?MAIN
+            CODE    0FCDH     0008H     UNIT         ?PR?UART_GETCHAR?MAIN
+            CODE    0FD5H     0005H     UNIT         ?PR?UART_ENABLEINTERRUPT?MAIN
+            CODE    0FDAH     0003H     UNIT         ?PR?BTN_A_HANDLER?MAIN
+            CODE    0FDDH     0003H     UNIT         ?PR?BTN_B_HANDLER?MAIN
+
+
+
+OVERLAY MAP OF MODULE:   .\Objects\KiemTra_CK (MAIN)
+
+
+SEGMENT                                  BIT_GROUP          DATA_GROUP 
+  +--> CALLED SEGMENT                 START    LENGTH     START    LENGTH
+-------------------------------------------------------------------------
+?PR?BUTTON0_ISR?MAIN                  -----    -----      -----    -----
+  +--> ?PR?BTN_A_HANDLER?MAIN
+
+*** NEW ROOT ***************************************************
+
+?PR?BUTTON1_ISR?MAIN                  -----    -----      -----    -----
+  +--> ?PR?BTN_B_HANDLER?MAIN
+
+*** NEW ROOT ***************************************************
+
+?PR?TIMER0_ISR?MAIN                   -----    -----      -----    -----
+  +--> ?PR?CAP_NHAT_GIA_TRI?MAIN
+  +--> ?PR?CAP_NHAT_7_DOAN?MAIN
+
+?PR?CAP_NHAT_GIA_TRI?MAIN             -----    -----      -----    -----
+  +--> ?PR?_DEM_BIT_0?MAIN
+
+?PR?CAP_NHAT_7_DOAN?MAIN              -----    -----      -----    -----
+  +--> ?PR?_HIEN_THI_7_DOAN?MAIN
+
+*** NEW ROOT ***************************************************
+
+?C_C51STARTUP                         -----    -----      -----    -----
+  +--> ?PR?MAIN?MAIN
+  +--> ?C_INITSEG
+
+?PR?MAIN?MAIN                         -----    -----      -----    -----
+  +--> ?PR?ISR_INIT?MAIN
+  +--> ?PR?UART_INIT?MAIN
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  12/25/2025  10:07:38  PAGE 3
+
+
+  +--> ?PR?UART_ENABLEINTERRUPT?MAIN
+  +--> ?PR?BTN_A_HANDLER?MAIN
+  +--> ?PR?BTN_B_HANDLER?MAIN
+  +--> ?CO?MAIN
+  +--> ?PR?_UART_SENDSTRING?MAIN
+  +--> ?PR?UART_HANDLER_RX?MAIN
+  +--> ?PR?UART_HANDLER_TX?MAIN
+
+?PR?_UART_SENDSTRING?MAIN             -----    -----      -----    -----
+  +--> ?PR?_UART_SENDCHAR?MAIN
+
+?PR?UART_HANDLER_RX?MAIN              -----    -----      -----    -----
+  +--> ?PR?_STRLEN?STRLEN
+  +--> ?PR?_ISDIGIT?ISDIGIT
+  +--> ?PR?_ATOI?ATOI
+  +--> ?CO?MAIN
+
+?PR?_ATOI?ATOI                        0020H.6  0000H.1    000FH    0005H
+  +--> ?PR?_ISSPACE?ISSPACE
+  +--> ?PR?_ISDIGIT?ISDIGIT
+
+?PR?UART_HANDLER_TX?MAIN              -----    -----      -----    -----
+  +--> ?CO?MAIN
+  +--> ?PR?_UART_SENDSTRING?MAIN
+
+
+
+SYMBOL TABLE OF MODULE:  .\Objects\KiemTra_CK (MAIN)
+
+  VALUE           TYPE          NAME
+  ----------------------------------
+
+  -------         MODULE        MAIN
+  C:0000H         SYMBOL        _ICE_DUMMY_
+  D:0080H         PUBLIC        P0
+  C:0E63H         PUBLIC        button0_isr
+  D:0090H         PUBLIC        P1
+  C:0E9EH         PUBLIC        button1_isr
+  D:00A0H         PUBLIC        P2
+  D:00B0H         PUBLIC        P3
+  B:0020H.0       PUBLIC        flag_retain
+  B:0020H.1       PUBLIC        flag_btn_a
+  C:0D1BH         PUBLIC        timer0_isr
+  B:0020H.2       PUBLIC        flag_btn_b
+  B:00A8H.7       PUBLIC        EA
+  C:0E23H         PUBLIC        cap_nhat_gia_tri
+  C:0D86H         PUBLIC        UART_ISR
+  D:0021H         PUBLIC        gia_tri_hien_thi
+  B:00B0H.2       PUBLIC        P3_2
+  B:00B0H.3       PUBLIC        P3_3
+  B:00A8H.4       PUBLIC        ES
+  B:0098H.0       PUBLIC        RI
+  B:0098H.1       PUBLIC        TI
+  C:0F76H         PUBLIC        _UART_SendString
+  C:0DD5H         PUBLIC        main
+  C:0FC5H         PUBLIC        _UART_SendChar
+  D:0029H         PUBLIC        recvData
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  12/25/2025  10:07:38  PAGE 4
+
+
+  D:0099H         PUBLIC        SBUF
+  B:0020H.3       PUBLIC        flag_ctrl
+  C:0F36H         PUBLIC        UART_Init
+  D:0098H         PUBLIC        SCON
+  D:0089H         PUBLIC        TMOD
+  C:0C36H         PUBLIC        _UART_GetString
+  C:0FD5H         PUBLIC        UART_EnableInterrupt
+  D:002AH         PUBLIC        vi_tri_hien_thi
+  C:0FCDH         PUBLIC        UART_GetChar
+  D:002BH         PUBLIC        digit0
+  B:0090H.0       PUBLIC        led_1
+  B:0090H.1       PUBLIC        led_2
+  B:0090H.2       PUBLIC        led_3
+  B:00A8H.1       PUBLIC        ET0
+  C:0FDAH         PUBLIC        btn_a_handler
+  C:0FDDH         PUBLIC        btn_b_handler
+  D:008CH         PUBLIC        TH0
+  C:09E8H         PUBLIC        uart_handler_rx
+  B:00A8H.0       PUBLIC        EX0
+  B:0088H.0       PUBLIC        IT0
+  D:008DH         PUBLIC        TH1
+  B:00A8H.2       PUBLIC        EX1
+  B:0088H.2       PUBLIC        IT1
+  C:0FBCH         PUBLIC        uart_handler_tx
+  B:0020H.4       PUBLIC        flag_off_led
+  D:008AH         PUBLIC        TL0
+  D:008BH         PUBLIC        TL1
+  B:0088H.4       PUBLIC        TR0
+  B:0088H.6       PUBLIC        TR1
+  C:0F1DH         PUBLIC        cap_nhat_7_doan
+  C:0F01H         PUBLIC        isr_init
+  B:0020H.5       PUBLIC        flag_rx
+  C:0F9CH         PUBLIC        _dem_bit_0
+  C:0F4CH         PUBLIC        _hien_thi_7_doan
+  D:002DH         PUBLIC        digit_patterns
+  D:0038H         PUBLIC        count_ms
+  D:003AH         PUBLIC        time_ms
+  D:003CH         PUBLIC        string_buffer
+  D:004CH         PUBLIC        buffer_index
+  -------         PROC          MAIN
+  C:0DD5H         LINE#         106
+  C:0DD5H         LINE#         107
+  C:0DD5H         LINE#         108
+  C:0DD8H         LINE#         110
+  C:0DDBH         LINE#         112
+  C:0DDEH         LINE#         113
+  C:0DE1H         LINE#         115
+  C:0DE1H         LINE#         116
+  C:0DE1H         LINE#         117
+  C:0DE4H         LINE#         118
+  C:0DE4H         LINE#         119
+  C:0DE4H         LINE#         120
+  C:0DE6H         LINE#         122
+  C:0DE6H         LINE#         123
+  C:0DE9H         LINE#         124
+  C:0DE9H         LINE#         125
+  C:0DEBH         LINE#         126
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  12/25/2025  10:07:38  PAGE 5
+
+
+  C:0DEEH         LINE#         127
+  C:0DEEH         LINE#         129
+  C:0DF1H         LINE#         130
+  C:0DF1H         LINE#         131
+  C:0DF3H         LINE#         132
+  C:0DF6H         LINE#         133
+  C:0DF6H         LINE#         135
+  C:0DFCH         LINE#         136
+  C:0DFCH         LINE#         137
+  C:0DFEH         LINE#         138
+  C:0E00H         LINE#         140
+  C:0E00H         LINE#         141
+  C:0E02H         LINE#         142
+  C:0E02H         LINE#         144
+  C:0E05H         LINE#         145
+  C:0E05H         LINE#         146
+  C:0E07H         LINE#         148
+  C:0E10H         LINE#         149
+  C:0E13H         LINE#         150
+  C:0E13H         LINE#         151
+  C:0E13H         LINE#         153
+  C:0E16H         LINE#         154
+  C:0E16H         LINE#         155
+  C:0E18H         LINE#         156
+  C:0E1BH         LINE#         157
+  C:0E1EH         LINE#         158
+  C:0E1EH         LINE#         160
+  C:0E1EH         LINE#         162
+  C:0E1EH         LINE#         163
+  C:0E21H         LINE#         164
+  C:0E21H         LINE#         165
+  C:0E21H         LINE#         166
+  -------         ENDPROC       MAIN
+  -------         PROC          ISR_INIT
+  C:0F01H         LINE#         171
+  C:0F01H         LINE#         172
+  C:0F01H         LINE#         174
+  C:0F03H         LINE#         175
+  C:0F05H         LINE#         176
+  C:0F07H         LINE#         179
+  C:0F09H         LINE#         180
+  C:0F0BH         LINE#         181
+  C:0F0DH         LINE#         184
+  C:0F10H         LINE#         187
+  C:0F13H         LINE#         188
+  C:0F16H         LINE#         189
+  C:0F18H         LINE#         192
+  C:0F1AH         LINE#         195
+  C:0F1CH         LINE#         196
+  -------         ENDPROC       ISR_INIT
+  -------         PROC          BUTTON0_ISR
+  C:0E63H         LINE#         198
+  C:0E80H         LINE#         200
+  C:0E83H         LINE#         201
+  -------         ENDPROC       BUTTON0_ISR
+  -------         PROC          BUTTON1_ISR
+  C:0E9EH         LINE#         203
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  12/25/2025  10:07:38  PAGE 6
+
+
+  C:0EBBH         LINE#         205
+  C:0EBEH         LINE#         206
+  -------         ENDPROC       BUTTON1_ISR
+  -------         PROC          TIMER0_ISR
+  C:0D1BH         LINE#         208
+  C:0D38H         LINE#         211
+  C:0D3BH         LINE#         212
+  C:0D3EH         LINE#         214
+  C:0D41H         LINE#         215
+  C:0D44H         LINE#         217
+  C:0D47H         LINE#         218
+  C:0D47H         LINE#         219
+  C:0D4FH         LINE#         221
+  C:0D61H         LINE#         222
+  C:0D61H         LINE#         223
+  C:0D67H         LINE#         225
+  C:0D69H         LINE#         226
+  C:0D6BH         LINE#         227
+  C:0D6BH         LINE#         228
+  C:0D6BH         LINE#         230
+  -------         ENDPROC       TIMER0_ISR
+  -------         PROC          BTN_A_HANDLER
+  C:0FDAH         LINE#         234
+  C:0FDAH         LINE#         235
+  C:0FDAH         LINE#         236
+  C:0FDCH         LINE#         237
+  -------         ENDPROC       BTN_A_HANDLER
+  -------         PROC          BTN_B_HANDLER
+  C:0FDDH         LINE#         239
+  C:0FDDH         LINE#         240
+  C:0FDDH         LINE#         241
+  C:0FDFH         LINE#         242
+  -------         ENDPROC       BTN_B_HANDLER
+  -------         PROC          UART_HANDLER_TX
+  C:0FBCH         LINE#         246
+  C:0FBCH         LINE#         247
+  C:0FBCH         LINE#         248
+  -------         ENDPROC       UART_HANDLER_TX
+  -------         PROC          UART_HANDLER_RX
+  C:09E8H         LINE#         251
+  C:09E8H         LINE#         252
+  C:09E8H         LINE#         254
+  C:09F8H         LINE#         255
+  C:09F8H         LINE#         257
+  C:09F8H         LINE#         259
+  C:0A22H         LINE#         261
+  C:0A22H         LINE#         262
+  C:0A2FH         LINE#         263
+  C:0A31H         LINE#         264
+  C:0A31H         LINE#         266
+  C:0A43H         LINE#         267
+  C:0A43H         LINE#         268
+  C:0A45H         LINE#         269
+  C:0A45H         LINE#         272
+  C:0A4BH         LINE#         273
+  C:0A4BH         LINE#         275
+  C:0A5DH         LINE#         276
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  12/25/2025  10:07:38  PAGE 7
+
+
+  C:0A5DH         LINE#         277
+  C:0A5FH         LINE#         278
+  C:0A61H         LINE#         279
+  C:0A61H         LINE#         281
+  C:0A73H         LINE#         282
+  C:0A73H         LINE#         283
+  C:0A75H         LINE#         284
+  C:0A77H         LINE#         285
+  C:0A77H         LINE#         287
+  C:0A89H         LINE#         288
+  C:0A89H         LINE#         289
+  C:0A8BH         LINE#         290
+  C:0A8DH         LINE#         291
+  C:0A8DH         LINE#         293
+  C:0A9FH         LINE#         294
+  C:0A9FH         LINE#         295
+  C:0AA1H         LINE#         296
+  C:0AA3H         LINE#         297
+  C:0AA3H         LINE#         300
+  C:0AB5H         LINE#         301
+  C:0AB5H         LINE#         302
+  C:0AB7H         LINE#         303
+  C:0AB9H         LINE#         304
+  C:0AB9H         LINE#         306
+  C:0ACBH         LINE#         307
+  C:0ACBH         LINE#         308
+  C:0ACDH         LINE#         309
+  C:0ACFH         LINE#         310
+  C:0ACFH         LINE#         312
+  C:0AE1H         LINE#         313
+  C:0AE1H         LINE#         314
+  C:0AE3H         LINE#         315
+  C:0AE5H         LINE#         316
+  C:0AE5H         LINE#         318
+  C:0AF7H         LINE#         319
+  C:0AF7H         LINE#         320
+  C:0AF9H         LINE#         321
+  C:0AFBH         LINE#         322
+  C:0AFBH         LINE#         323
+  C:0AFBH         LINE#         324
+  -------         ENDPROC       UART_HANDLER_RX
+  -------         PROC          UART_ISR
+  C:0D86H         LINE#         326
+  C:0D91H         LINE#         328
+  C:0D94H         LINE#         329
+  C:0D94H         LINE#         330
+  C:0D96H         LINE#         331
+  C:0D99H         LINE#         333
+  C:0DA4H         LINE#         334
+  C:0DA4H         LINE#         335
+  C:0DACH         LINE#         336
+  C:0DAEH         LINE#         337
+  C:0DB1H         LINE#         338
+  C:0DB3H         LINE#         339
+  C:0DBAH         LINE#         340
+  C:0DBAH         LINE#         341
+  C:0DC4H         LINE#         342
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  12/25/2025  10:07:38  PAGE 8
+
+
+  C:0DC6H         LINE#         344
+  C:0DC6H         LINE#         345
+  C:0DC9H         LINE#         346
+  C:0DCCH         LINE#         347
+  C:0DCCH         LINE#         348
+  C:0DCCH         LINE#         349
+  -------         ENDPROC       UART_ISR
+  -------         PROC          UART_INIT
+  C:0F36H         LINE#         351
+  C:0F36H         LINE#         352
+  C:0F36H         LINE#         353
+  C:0F39H         LINE#         355
+  C:0F3CH         LINE#         356
+  C:0F3FH         LINE#         358
+  C:0F42H         LINE#         359
+  C:0F45H         LINE#         360
+  C:0F47H         LINE#         362
+  C:0F49H         LINE#         364
+  C:0F4BH         LINE#         365
+  -------         ENDPROC       UART_INIT
+  -------         PROC          UART_ENABLEINTERRUPT
+  C:0FD5H         LINE#         367
+  C:0FD5H         LINE#         368
+  C:0FD5H         LINE#         369
+  C:0FD7H         LINE#         370
+  C:0FD9H         LINE#         371
+  -------         ENDPROC       UART_ENABLEINTERRUPT
+  -------         PROC          _UART_SENDCHAR
+  D:0007H         SYMBOL        c
+  C:0FC5H         LINE#         373
+  C:0FC5H         LINE#         374
+  C:0FC5H         LINE#         375
+  C:0FC8H         LINE#         376
+  C:0FCAH         LINE#         377
+  C:0FCCH         LINE#         378
+  -------         ENDPROC       _UART_SENDCHAR
+  -------         PROC          _UART_SENDSTRING
+  D:0001H         SYMBOL        str
+  C:0F76H         LINE#         380
+  C:0F76H         LINE#         381
+  C:0F76H         LINE#         382
+  C:0F7CH         LINE#         383
+  C:0F7CH         LINE#         384
+  C:0F7FH         LINE#         385
+  C:0F86H         LINE#         386
+  C:0F88H         LINE#         387
+  -------         ENDPROC       _UART_SENDSTRING
+  -------         PROC          UART_GETCHAR
+  C:0FCDH         LINE#         389
+  C:0FCDH         LINE#         390
+  C:0FCDH         LINE#         391
+  C:0FD0H         LINE#         392
+  C:0FD2H         LINE#         393
+  C:0FD4H         LINE#         394
+  -------         ENDPROC       UART_GETCHAR
+  -------         PROC          _UART_GETSTRING
+  D:0008H         SYMBOL        buffer
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  12/25/2025  10:07:38  PAGE 9
+
+
+  D:000BH         SYMBOL        max_length
+  D:000DH         SYMBOL        end_char
+  -------         DO            
+  D:0004H         SYMBOL        i
+  D:000EH         SYMBOL        c
+  -------         ENDDO         
+  C:0C36H         LINE#         396
+  C:0C40H         LINE#         397
+  C:0C40H         LINE#         398
+  C:0C43H         LINE#         402
+  C:0C43H         LINE#         403
+  C:0C48H         LINE#         404
+  C:0C4DH         LINE#         405
+  C:0C4DH         LINE#         406
+  C:0C5BH         LINE#         407
+  C:0C5DH         LINE#         408
+  C:0C5DH         LINE#         410
+  C:0C5DH         LINE#         411
+  C:0C74H         LINE#         412
+  C:0C74H         LINE#         413
+  C:0C85H         LINE#         415
+  C:0C97H         LINE#         416
+  C:0C97H         LINE#         417
+  C:0CA9H         LINE#         418
+  C:0CA9H         LINE#         419
+  -------         ENDPROC       _UART_GETSTRING
+  -------         PROC          _HIEN_THI_7_DOAN
+  D:0007H         SYMBOL        vi_tri
+  D:0005H         SYMBOL        so
+  C:0F4CH         LINE#         423
+  C:0F4CH         LINE#         424
+  C:0F4CH         LINE#         425
+  C:0F59H         LINE#         426
+  C:0F60H         LINE#         427
+  -------         ENDPROC       _HIEN_THI_7_DOAN
+  -------         PROC          CAP_NHAT_GIA_TRI
+  -------         DO            
+  D:0006H         SYMBOL        tmp
+  -------         ENDDO         
+  C:0E23H         LINE#         429
+  C:0E23H         LINE#         430
+  C:0E23H         LINE#         431
+  C:0E28H         LINE#         433
+  C:0E31H         LINE#         434
+  C:0E31H         LINE#         435
+  C:0E37H         LINE#         436
+  C:0E39H         LINE#         438
+  C:0E39H         LINE#         439
+  C:0E3EH         LINE#         440
+  C:0E3EH         LINE#         442
+  C:0E41H         LINE#         443
+  C:0E4CH         LINE#         444
+  C:0E57H         LINE#         445
+  C:0E62H         LINE#         446
+  -------         ENDPROC       CAP_NHAT_GIA_TRI
+  -------         PROC          CAP_NHAT_7_DOAN
+  C:0F1DH         LINE#         448
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  12/25/2025  10:07:38  PAGE 10
+
+
+  C:0F1DH         LINE#         449
+  C:0F1DH         LINE#         450
+  C:0F29H         LINE#         452
+  C:0F2BH         LINE#         454
+  C:0F32H         LINE#         455
+  C:0F32H         LINE#         456
+  C:0F35H         LINE#         457
+  C:0F35H         LINE#         458
+  -------         ENDPROC       CAP_NHAT_7_DOAN
+  -------         PROC          _DEM_BIT_0
+  D:0007H         SYMBOL        byte_value
+  -------         DO            
+  D:0006H         SYMBOL        count
+  -------         ENDDO         
+  C:0F9CH         LINE#         462
+  C:0F9CH         LINE#         463
+  C:0F9CH         LINE#         464
+  C:0F9EH         LINE#         468
+  C:0FA1H         LINE#         469
+  C:0FA1H         LINE#         470
+  C:0FA4H         LINE#         471
+  C:0FA5H         LINE#         472
+  C:0FA7H         LINE#         474
+  C:0FACH         LINE#         475
+  -------         ENDPROC       _DEM_BIT_0
+  -------         ENDMOD        MAIN
+
+  -------         MODULE        ?C?CLDPTR
+  C:0800H         PUBLIC        ?C?CLDPTR
+  -------         ENDMOD        ?C?CLDPTR
+
+  -------         MODULE        ?C?CSTOPTR
+  C:0819H         PUBLIC        ?C?CSTOPTR
+  -------         ENDMOD        ?C?CSTOPTR
+
+  -------         MODULE        ISDIGIT
+  C:0FADH         PUBLIC        _isdigit
+  -------         ENDMOD        ISDIGIT
+
+  -------         MODULE        ?C?STRCMP
+  C:09B9H         PUBLIC        ?C?STRCMP
+  -------         ENDMOD        ?C?STRCMP
+
+  -------         MODULE        STRLEN
+  C:0F61H         PUBLIC        _STRLEN
+  -------         ENDMOD        STRLEN
+
+  -------         MODULE        ATOI
+  C:0AFCH         PUBLIC        _atoi
+  -------         ENDMOD        ATOI
+
+  -------         MODULE        ?C?IMUL
+  C:09D6H         PUBLIC        ?C?IMUL
+  -------         ENDMOD        ?C?IMUL
+
+  -------         MODULE        ISSPACE
+  C:0F89H         PUBLIC        _isspace
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  12/25/2025  10:07:38  PAGE 11
+
+
+  -------         ENDMOD        ISSPACE
+
+*** WARNING L16: UNCALLED SEGMENT, IGNORED FOR OVERLAY PROCESS
+    SEGMENT: ?PR?_UART_GETSTRING?MAIN
+
+******************************************************************************
+* RESTRICTED VERSION WITH 0800H BYTE CODE SIZE LIMIT; USED: 0492H BYTE (57%) *
+******************************************************************************
+
+Program Size: data=65.7 xdata=0 code=2031
+LINK/LOCATE RUN COMPLETE.  1 WARNING(S),  0 ERROR(S)

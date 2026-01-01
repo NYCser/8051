@@ -1,0 +1,56 @@
+A51 MACRO ASSEMBLER  ONLEFT_RIGHT                                                         12/31/2025 02:32:07 PAGE     1
+
+
+MACRO ASSEMBLER A51 V8.2.7.0
+OBJECT MODULE PLACED IN .\Objects\onleft_right.obj
+ASSEMBLER INVOKED BY: C:\Keil_v5\C51\BIN\A51.EXE onleft_right.asm SET(SMALL) DEBUG PRINT(.\Listings\onleft_right.lst) OB
+                      JECT(.\Objects\onleft_right.obj) EP
+
+LOC  OBJ            LINE     SOURCE
+
+0000                   1     ORG 0000H
+0000                   2     MAIN:
+0000 747F              3             MOV A, #01111111B    
+0002 7808              4             MOV R0, #8        
+                       5     
+0004                   6     NEXT_STEP:
+0004 F590              7             MOV P1, A         
+0006 1111              8             ACALL DELAY
+0008 F9                9             MOV R1, A         
+0009 03               10             RR A           
+000A 59               11             ANL A, R1          
+000B F590             12             MOV P1 , A 
+000D D8F5             13             DJNZ R0, NEXT_STEP
+000F 80EF             14             SJMP MAIN          
+0011                  15     DELAY:
+0011 7AC8             16             MOV R2, #200
+0013                  17     DL2:
+0013 79C8             18             MOV R1, #200
+0015                  19     DL1:
+0015 00               20             NOP
+0016 00               21             NOP
+0017 D9FC             22             DJNZ R1, DL1
+0019 DAF8             23             DJNZ R2, DL2
+001B 22               24             RET
+                      25     
+                      26             END
+A51 MACRO ASSEMBLER  ONLEFT_RIGHT                                                         12/31/2025 02:32:07 PAGE     2
+
+SYMBOL TABLE LISTING
+------ ----- -------
+
+
+N A M E             T Y P E  V A L U E   ATTRIBUTES
+
+DELAY. . . . . . .  C ADDR   0011H   A   
+DL1. . . . . . . .  C ADDR   0015H   A   
+DL2. . . . . . . .  C ADDR   0013H   A   
+MAIN . . . . . . .  C ADDR   0000H   A   
+NEXT_STEP. . . . .  C ADDR   0004H   A   
+P1 . . . . . . . .  D ADDR   0090H   A   
+
+
+REGISTER BANK(S) USED: 0 
+
+
+ASSEMBLY COMPLETE.  0 WARNING(S), 0 ERROR(S)

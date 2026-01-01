@@ -1,0 +1,247 @@
+C51 COMPILER V9.60.7.0   MAIN                                                              12/04/2025 15:22:53 PAGE 1   
+
+
+C51 COMPILER V9.60.7.0, COMPILATION OF MODULE MAIN
+OBJECT MODULE PLACED IN .\Objects\main.obj
+COMPILER INVOKED BY: C:\Users\minhn\AppData\Local\Keil_v5\C51\BIN\C51.EXE main.c OPTIMIZE(8,SPEED) BROWSE DEBUG OBJECTEX
+                    -TEND PRINT(.\Listings\main.lst) TABS(2) OBJECT(.\Objects\main.obj)
+
+line level    source
+
+   1          #include <REGX51.H>
+   2          
+   3          sbit NUTA = P3^0;
+   4          sbit NUTB = P3^1;
+   5          
+   6          #define SEGMENT_PORT P0
+   7          #define SELECT_PORT P2
+   8          
+   9          unsigned int count = 0;
+  10          unsigned int tmp = 1;
+  11          unsigned int delay_time = 100;
+  12          bit is_paused = 0;
+  13          
+  14          // LED 7 do?n
+  15          unsigned char digit_patterns[] = {
+  16            0x3F, // 0
+  17            0x06, // 1
+  18            0x5B, // 2
+  19            0x4F, // 3
+  20            0x66, // 4
+  21            0x6D, // 5
+  22            0x7D, // 6
+  23            0x07, // 7
+  24            0x7F, // 8
+  25            0x6F  // 9
+  26          };
+  27          
+  28          unsigned char led_pattern[] = {
+  29            0x3C, // 0b00111100
+  30            0xBC, // 0b10111100
+  31            0xFC, // 0b11111100
+  32            0xFE, // 0b11111110
+  33            0xFF  // 0b11111111
+  34          };
+  35          
+  36          void delay_ms(unsigned int ms)
+  37          {
+  38   1        unsigned int i, j;
+  39   1        for (i = 0; i < ms; i++)
+  40   1          for (j = 0; j < 123; j++);
+  41   1      }
+  42          
+  43          void timer_setup(void)
+  44          {
+  45   1        TMOD = 0x10;
+  46   1        TH1 = 0xD8;
+  47   1        TL1 = 0xF0;
+  48   1        ET1 = 1;
+  49   1        EA = 1;
+  50   1        TR1 = 1;
+  51   1      }
+  52          
+  53          void external_button_setup(void)
+  54          {
+C51 COMPILER V9.60.7.0   MAIN                                                              12/04/2025 15:22:53 PAGE 2   
+
+  55   1        IT0 = 1;
+  56   1        IT1 = 1;
+  57   1        EX0 = 1;
+  58   1        EX1 = 1;
+  59   1        EA = 1;
+  60   1      }
+  61          
+  62          void external1_isr_nutC(void) interrupt 0
+  63          {
+  64   1        is_paused = 1;
+  65   1        P2 = (P2 & 0x3C) | (led_pattern[4] & 0xC3);  // Sáng h?t
+  66   1      }
+  67          
+  68          void external2_isr_nutD(void) interrupt 2
+  69          {
+  70   1        is_paused = 0;
+  71   1        tmp = 0;
+  72   1        count = 0;
+  73   1      }
+  74          
+  75          void timer1_isr(void) interrupt 3
+  76          {
+  77   1        TH1 = 0xD8;
+  78   1        TL1 = 0xF0;
+  79   1        
+  80   1        if (!is_paused)
+  81   1        {
+  82   2          count++;
+  83   2          if (count >= delay_time)
+  84   2          {
+  85   3            count = 0;
+  86   3            P2 = (P2 & 0x3C) | (led_pattern[tmp] & 0xC3);
+  87   3            tmp++;
+  88   3            if (tmp >= 5)
+  89   3            {
+  90   4              tmp = 0;
+  91   4            }
+  92   3          }
+  93   2        }
+  94   1      }
+  95          
+  96          void button_setup_polling(void)
+  97          {
+  98   1        P3_0 = 1;
+  99   1        P3_1 = 1;
+ 100   1      }
+ 101          
+ 102          // Ð?m s? LED ÐANG SÁNG ? P2.7, P2.6, P2.1, P2.0 (Cathode chung)
+ 103          unsigned char count_leds(void)
+ 104          {
+ 105   1        unsigned char pattern = P2 & 0xC3;  // L?y bit 7,6,1,0
+ 106   1        unsigned char led_count = 0;
+ 107   1        
+ 108   1        // Cathode chung: bit = 0 ? LED SÁNG
+ 109   1        // Ð?m t? TRÁI sang PH?I
+ 110   1        if (!(pattern & 0x80)) led_count++;  // P2.7 (LED trái nh?t)
+ 111   1        if (!(pattern & 0x40)) led_count++;  // P2.6
+ 112   1        if (!(pattern & 0x02)) led_count++;  // P2.1
+ 113   1        if (!(pattern & 0x01)) led_count++;  // P2.0 (LED ph?i nh?t)
+ 114   1        
+ 115   1        return led_count;
+ 116   1      }
+C51 COMPILER V9.60.7.0   MAIN                                                              12/04/2025 15:22:53 PAGE 3   
+
+ 117          
+ 118          // Hi?n th? LED 7 do?n (5 LED)
+ 119          void display_7seg(void)
+ 120          {
+ 121   1        unsigned char num_leds;
+ 122   1        unsigned int speed_display;
+ 123   1        unsigned char digit0, digit1, digit2, digit3, digit4;
+ 124   1        
+ 125   1        // S? LED dang sáng
+ 126   1        num_leds = count_leds();
+ 127   1        
+ 128   1        // T?c d? (ms)
+ 129   1        speed_display = delay_time * 10;
+ 130   1        
+ 131   1        // Tách ch? s?
+ 132   1        digit0 = num_leds;                      // S? LED sáng
+ 133   1        digit1 = (speed_display / 1000) % 10;   // Nghìn
+ 134   1        digit2 = (speed_display / 100) % 10;    // Tram
+ 135   1        digit3 = (speed_display / 10) % 10;     // Ch?c
+ 136   1        digit4 = (speed_display / 1) % 10;      // Ðon v?
+ 137   1        
+ 138   1        // Quét 5 LED 7 do?n
+ 139   1        // LED 0: S? LED sáng (trái nh?t)
+ 140   1        SELECT_PORT = (SELECT_PORT & 0xC3) | (0x07 << 2);
+ 141   1        SEGMENT_PORT = digit_patterns[digit0];
+ 142   1        delay_ms(2);
+ 143   1        
+ 144   1        // LED 1: Nghìn ms
+ 145   1        SELECT_PORT = (SELECT_PORT & 0xC3) | (0x03 << 2);
+ 146   1        SEGMENT_PORT = digit_patterns[digit1];
+ 147   1        delay_ms(2);
+ 148   1        
+ 149   1        // LED 2: Tram ms
+ 150   1        SELECT_PORT = (SELECT_PORT & 0xC3) | (0x02 << 2);
+ 151   1        SEGMENT_PORT = digit_patterns[digit2];
+ 152   1        delay_ms(2);
+ 153   1        
+ 154   1        // LED 3: Ch?c ms
+ 155   1        SELECT_PORT = (SELECT_PORT & 0xC3) | (0x01 << 2);
+ 156   1        SEGMENT_PORT = digit_patterns[digit3];
+ 157   1        delay_ms(2);
+ 158   1        
+ 159   1        // LED 4: Ðon v? ms (ph?i nh?t)
+ 160   1        SELECT_PORT = (SELECT_PORT & 0xC3) | (0x00 << 2);
+ 161   1        SEGMENT_PORT = digit_patterns[digit4];
+ 162   1        delay_ms(2);
+ 163   1      }
+ 164          
+ 165          void button_task(void)
+ 166          {
+ 167   1        if (NUTA == 0)
+ 168   1        {
+ 169   2          delay_ms(20);
+ 170   2          if (NUTA == 0)
+ 171   2          {
+ 172   3            delay_time += 50;
+ 173   3            
+ 174   3            if (delay_time >= 300)
+ 175   3            {
+ 176   4              delay_time = 300;
+ 177   4            }
+ 178   3            while (NUTA == 0);
+C51 COMPILER V9.60.7.0   MAIN                                                              12/04/2025 15:22:53 PAGE 4   
+
+ 179   3          }
+ 180   2        }
+ 181   1        
+ 182   1        if (NUTB == 0)
+ 183   1        {
+ 184   2          delay_ms(20);
+ 185   2          if (NUTB == 0)
+ 186   2          {
+ 187   3            if (delay_time > 50)
+ 188   3            {
+ 189   4              delay_time -= 50;
+ 190   4            }
+ 191   3            
+ 192   3            if (delay_time <= 50)
+ 193   3            {
+ 194   4              delay_time = 50;
+ 195   4            }
+ 196   3            while (NUTB == 0);
+ 197   3          }
+ 198   2        }
+ 199   1      }
+ 200          
+ 201          void main(void)
+ 202          {
+ 203   1        P2 = (P2 & 0x3C) | (led_pattern[0] & 0xC3);
+ 204   1        SEGMENT_PORT = 0x00;
+ 205   1        
+ 206   1        external_button_setup();
+ 207   1        button_setup_polling();
+ 208   1        timer_setup();
+ 209   1        
+ 210   1        P2_4 = 0;
+ 211   1        
+ 212   1        while (1)
+ 213   1        {
+ 214   2          button_task();
+ 215   2          display_7seg();
+ 216   2        }
+ 217   1      }
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =    545    ----
+   CONSTANT SIZE    =   ----    ----
+   XDATA SIZE       =   ----    ----
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =     21       4
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =      1    ----
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)

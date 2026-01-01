@@ -1,0 +1,155 @@
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                    12/11/2025  09:01:02  PAGE 1
+
+
+BL51 BANKED LINKER/LOCATER V6.22.4.0, INVOKED BY:
+C:\USERS\MINHN\APPDATA\LOCAL\KEIL_V5\C51\BIN\BL51.EXE .\Objects\main.obj TO .\Objects\CT1 PRINT (.\Listings\CT1.m51) RAM
+>> SIZE (256)
+
+
+MEMORY MODEL: SMALL
+
+
+INPUT MODULES INCLUDED:
+  .\Objects\main.obj (MAIN)
+  C:\USERS\MINHN\APPDATA\LOCAL\KEIL_V5\C51\LIB\C51S.LIB (?C_STARTUP)
+  C:\USERS\MINHN\APPDATA\LOCAL\KEIL_V5\C51\LIB\C51S.LIB (?C?CLDPTR)
+
+
+LINK MAP OF MODULE:  .\Objects\CT1 (MAIN)
+
+
+            TYPE    BASE      LENGTH    RELOCATION   SEGMENT NAME
+            -----------------------------------------------------
+
+            * * * * * * *   D A T A   M E M O R Y   * * * * * * *
+            REG     0000H     0008H     ABSOLUTE     "REG BANK 0"
+            IDATA   0008H     0001H     UNIT         ?STACK
+
+            * * * * * * *   C O D E   M E M O R Y   * * * * * * *
+            CODE    0000H     0003H     ABSOLUTE     
+                    0003H     07FDH                  *** GAP ***
+            CODE    0800H     0049H     UNIT         ?CO?MAIN
+            CODE    0849H     002DH     UNIT         ?PR?MAIN?MAIN
+            CODE    0876H     0019H     UNIT         ?C?LIB_CODE
+            CODE    088FH     0013H     UNIT         ?PR?_UART_SENDSTRING?MAIN
+            CODE    08A2H     0011H     UNIT         ?PR?UART_INIT?MAIN
+            CODE    08B3H     000CH     UNIT         ?C_C51STARTUP
+            CODE    08BFH     0008H     UNIT         ?PR?_UART_SENDCHAR?MAIN
+            CODE    08C7H     0008H     UNIT         ?PR?UART_GETCHAR?MAIN
+
+
+
+OVERLAY MAP OF MODULE:   .\Objects\CT1 (MAIN)
+
+
+SEGMENT
+  +--> CALLED SEGMENT
+---------------------
+?C_C51STARTUP
+  +--> ?PR?MAIN?MAIN
+
+?PR?MAIN?MAIN
+  +--> ?PR?UART_INIT?MAIN
+  +--> ?CO?MAIN
+  +--> ?PR?_UART_SENDSTRING?MAIN
+  +--> ?PR?UART_GETCHAR?MAIN
+  +--> ?PR?_UART_SENDCHAR?MAIN
+
+?PR?_UART_SENDSTRING?MAIN
+  +--> ?PR?_UART_SENDCHAR?MAIN
+
+
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  12/11/2025  09:01:02  PAGE 2
+
+
+
+SYMBOL TABLE OF MODULE:  .\Objects\CT1 (MAIN)
+
+  VALUE           TYPE          NAME
+  ----------------------------------
+
+  -------         MODULE        MAIN
+  C:0000H         SYMBOL        _ICE_DUMMY_
+  B:0098H.0       PUBLIC        RI
+  B:0098H.1       PUBLIC        TI
+  C:088FH         PUBLIC        _UART_SendString
+  C:0849H         PUBLIC        main
+  C:08BFH         PUBLIC        _UART_SendChar
+  D:0099H         PUBLIC        SBUF
+  C:08A2H         PUBLIC        UART_Init
+  D:0098H         PUBLIC        SCON
+  D:0089H         PUBLIC        TMOD
+  C:08C7H         PUBLIC        UART_GetChar
+  D:008DH         PUBLIC        TH1
+  B:0088H.6       PUBLIC        TR1
+  -------         PROC          UART_INIT
+  C:08A2H         LINE#         4
+  C:08A2H         LINE#         5
+  C:08A2H         LINE#         6
+  C:08A5H         LINE#         8
+  C:08A8H         LINE#         9
+  C:08ABH         LINE#         10
+  C:08AEH         LINE#         13
+  C:08B0H         LINE#         15
+  C:08B2H         LINE#         16
+  -------         ENDPROC       UART_INIT
+  -------         PROC          _UART_SENDCHAR
+  D:0007H         SYMBOL        c
+  C:08BFH         LINE#         18
+  C:08BFH         LINE#         19
+  C:08BFH         LINE#         20
+  C:08C2H         LINE#         21
+  C:08C4H         LINE#         22
+  C:08C6H         LINE#         23
+  -------         ENDPROC       _UART_SENDCHAR
+  -------         PROC          UART_GETCHAR
+  C:08C7H         LINE#         25
+  C:08C7H         LINE#         26
+  C:08C7H         LINE#         27
+  C:08CAH         LINE#         28
+  C:08CCH         LINE#         29
+  C:08CEH         LINE#         30
+  -------         ENDPROC       UART_GETCHAR
+  -------         PROC          _UART_SENDSTRING
+  D:0001H         SYMBOL        str
+  C:088FH         LINE#         32
+  C:088FH         LINE#         33
+  C:088FH         LINE#         34
+  C:0895H         LINE#         35
+  C:0895H         LINE#         36
+  C:0898H         LINE#         37
+  C:089FH         LINE#         38
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  12/11/2025  09:01:02  PAGE 3
+
+
+  C:08A1H         LINE#         39
+  -------         ENDPROC       _UART_SENDSTRING
+  -------         PROC          MAIN
+  -------         DO            
+  D:0006H         SYMBOL        received_char
+  -------         ENDDO         
+  C:0849H         LINE#         41
+  C:0849H         LINE#         42
+  C:0849H         LINE#         45
+  C:084CH         LINE#         47
+  C:0855H         LINE#         48
+  C:085CH         LINE#         50
+  C:085CH         LINE#         51
+  C:085CH         LINE#         52
+  C:0861H         LINE#         54
+  C:086AH         LINE#         56
+  C:086FH         LINE#         57
+  C:0874H         LINE#         58
+  -------         ENDPROC       MAIN
+  -------         ENDMOD        MAIN
+
+  -------         MODULE        ?C?CLDPTR
+  C:0876H         PUBLIC        ?C?CLDPTR
+  -------         ENDMOD        ?C?CLDPTR
+
+******************************************************************************
+* RESTRICTED VERSION WITH 0800H BYTE CODE SIZE LIMIT; USED: 00AAH BYTE ( 8%) *
+******************************************************************************
+
+Program Size: data=9.0 xdata=0 code=210
+LINK/LOCATE RUN COMPLETE.  0 WARNING(S),  0 ERROR(S)

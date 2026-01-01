@@ -1,0 +1,5 @@
+".\Objects\bai11.obj",
+".\Objects\interrupt.obj",
+".\Objects\timer.obj" 
+TO ".\Objects\BAI11" 
+PRINT(".\Listings\BAI11.m51")

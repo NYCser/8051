@@ -1,0 +1,224 @@
+C51 COMPILER V9.60.0.0   TEST17                                                            12/18/2025 10:31:37 PAGE 1   
+
+
+C51 COMPILER V9.60.0.0, COMPILATION OF MODULE TEST17
+OBJECT MODULE PLACED IN .\Objects\test17.obj
+COMPILER INVOKED BY: C:\Keil_v5\C51\BIN\C51.EXE test17.c OPTIMIZE(8,SPEED) BROWSE DEBUG OBJECTEXTEND PRINT(.\Listings\te
+                    -st17.lst) TABS(2) OBJECT(.\Objects\test17.obj)
+
+line level    source
+
+   1          #include <REGX51.H>
+   2          #include <stdio.h>
+   3          #include <string.h>
+   4          
+   5          // --- Ð?nh nghia mã LED ---
+   6          unsigned char code SEG_MAP[] = {0x3F, 0x06, 0x5B, 0x4F, 0x66, 0x6D, 0x7D, 0x07, 0x7F, 0x6F, 0x79}; // 0-9 
+             -và 'E'
+   7          unsigned char code LED_BAR[] = {0xFF, 0xFE, 0xFC, 0xF8, 0xF0, 0xE0, 0xC0, 0x80, 0x00}; // Thanh LED sáng d
+             -?n
+   8          
+   9          #define blink_flag
+  10          #define display_data
+  11          // --- C?u trúc d?i tu?ng di?u khi?n ---
+  12          typedef struct {
+  13              unsigned int period;  // Chu k? (ms)
+  14              unsigned int timer;   // B? d?m lùi
+  15              unsigned char flag;   // C? báo hi?u (dã h?t th?i gian)
+  16              unsigned char val;    // Giá tr? luu tr? (s? d?m, m?c level...)
+  17          } Device;
+  18          
+  19          Device dev[2]; // Qu?n lý t?i da 2 nhóm thi?t b? d?c l?p
+  20          unsigned char display_buf[4] = {0, 0, 0, 0}; // Buffer cho 4 LED 7 do?n
+  21          
+  22          void System_Init() {
+  23   1          // Timer 0: Ch? d? 1 (16-bit), dùng d? quét LED và d?m ms
+  24   1          // Timer 1: Ch? d? 2 (8-bit auto), dùng cho UART baudrate
+  25   1          TMOD = 0x21; 
+  26   1          TH0 = 0xFC; TL0 = 0x18; // 1ms @ 12MHz
+  27   1          TH1 = 0xFD; // 9600 baud
+  28   1          SCON = 0x50; // UART mode 1, cho phép nh?n
+  29   1          TR1 = 1; ET0 = 1; TR0 = 1; ES = 1; EA = 1;
+  30   1      }
+  31          
+  32          // Ch?n v? trí LED (IC 74138)
+  33          void Seg_Select(unsigned char pos) {
+  34   1          P2 = (P2 & 0xF0) | (pos << 1) | 0x01;
+  35   1      }
+  36          
+  37          // C?p nh?t d? li?u hi?n th? vào buffer
+  38          void Seg_Update(unsigned char p3, unsigned char p2, unsigned char p1, unsigned char p0) {
+  39   1          display_buf[3] = p3; display_buf[2] = p2; 
+  40   1          display_buf[1] = p1; display_buf[0] = p0;
+  41   1      }
+  42          
+  43          // Quét LED (G?i trong ng?t Timer 1ms)
+  44          void Seg_Scan() {
+  45   1          static unsigned char idx = 0;
+  46   1          P0 = 0x00; // Ch?ng lem
+  47   1          Seg_Select(idx);
+  48   1          P0 = SEG_MAP[display_buf[idx]];
+  49   1          if (++idx >= 4) idx = 0;
+  50   1      }
+  51          
+  52          // Ði?u khi?n thanh LED Port 1 theo m?c (0-8)
+C51 COMPILER V9.60.0.0   TEST17                                                            12/18/2025 10:31:37 PAGE 2   
+
+  53          void LedBar_SetLevel(unsigned char level) {
+  54   1          if (level <= 8) P1 = LED_BAR[level];
+  55   1      }
+  56          
+  57          // Ki?m tra nút nh?n có ch?ng d?i
+  58          // pin: chân c?n ki?m tra (ví d? P3_2, P3_4)
+  59          unsigned char Button_Check(unsigned char *pin) {
+  60   1          if (*pin == 0) {
+  61   2              unsigned int i; for(i=0; i<1000; i++); // Delay debounce
+  62   2              if (*pin == 0) {
+  63   3                  while(*pin == 0) Seg_Scan(); // Ð?i nh? nút nhung v?n ph?i quét LED
+  64   3                  return 1;
+  65   3              }
+  66   2          }
+  67   1          return 0;
+  68   1      }
+  69          
+  70          void UART_SendChar(char c) {
+  71   1          SBUF = c; while(TI == 0); TI = 0;
+  72   1      }
+  73          
+  74          void UART_SendStr(char *s) {
+  75   1          while(*s) UART_SendChar(*s++);
+  76   1      }
+  77          
+  78          void UART_SendInt(int n) {
+  79   1          char b[7]; sprintf(b, "%d", n); UART_SendStr(b);
+  80   1      }
+  81          
+  82          void Timer0_ISR() interrupt 1 {
+  83   1          unsigned char i;
+  84   1          TH0 = 0xFC; TL0 = 0x18;
+  85   1          Seg_Scan(); // Luôn uu tiên quét LED
+  86   1          
+  87   1          // Ð?m ms cho các thi?t b?
+  88   1          for(i=0; i<2; i++) {
+  89   2              if (dev[i].timer > 0) {
+  90   3                  dev[i].timer--;
+  91   3                  if (dev[i].timer == 0) dev[i].flag = 1;
+  92   3              }
+  93   2          }
+  94   1      }
+  95          
+  96          // 1. T?t/B?t toàn b? LED (Active Low)
+  97          void Led_All_Off() { P1 = 0xFF; }
+  98          void Led_All_On()  { P1 = 0x00; }
+  99          
+ 100          // 2. Nh?p nháy toàn b? LED (G?i trong loop ho?c Timer)
+ 101          void Led_Blink_All() {
+ 102   1          P1 = blink_flag ? 0x00 : 0xFF;
+*** ERROR C141 IN LINE 102 OF test17.c: syntax error near '?', expected 'sizeof'
+*** ERROR C141 IN LINE 102 OF test17.c: syntax error near ':', expected ';'
+ 103   1      }
+ 104          
+ 105          // 3. Sáng LED theo m?c d? (Level 0-8)
+ 106          // Ví d?: Level 3 -> 3 LED cu?i sáng
+ 107          void Led_Set_Level(unsigned char lv) {
+ 108   1          if (lv == 0) P1 = 0xFF;
+ 109   1          else P1 = ~(0xFF >> (8 - lv));
+ 110   1      }
+ 111          
+ 112          // 4. Sáng du?i (Chase) - Di chuy?n 1 di?m sáng
+C51 COMPILER V9.60.0.0   TEST17                                                            12/18/2025 10:31:37 PAGE 3   
+
+ 113          void Led_Chase_Step(unsigned char step) {
+ 114   1          P1 = ~(1 << (step % 8));
+ 115   1      }
+ 116          
+ 117          // 5. Sáng tích luy (Filling) - Sáng d?n t? ph?i sang trái
+ 118          void Led_Fill_Step(unsigned char step) {
+ 119   1          P1 = ~(0xFF >> (7 - (step % 8)));
+ 120   1      }
+ 121          
+ 122          // 6. Ði?u khi?n bit don l? (Sáng ho?c T?t 1 LED c? th?)
+ 123          void Led_Write_Pin(unsigned char pin, bit state) {
+ 124   1          if (state == 1) P1 &= ~(1 << pin); // Sáng (0)
+ 125   1          else P1 |= (1 << pin);            // T?t (1)
+ 126   1      }
+ 127          
+ 128          //unsigned char display_data[4] = {17, 17, 17, 17}; // M?c d?nh t?t h?t
+ 129          
+ 130          // 1. Gán s? nguyên 4 ch? s? vào LED (Ví d?: 1234)
+ 131          void Seg_Write_Int(unsigned int val) {
+ 132   1          display_data[0] = val % 10;
+*** ERROR C141 IN LINE 132 OF test17.c: syntax error near '[', expected 'hdata'
+*** ERROR C141 IN LINE 132 OF test17.c: syntax error near ']', expected ';'
+ 133   1          display_data[1] = (val / 10) % 10;
+*** ERROR C141 IN LINE 133 OF test17.c: syntax error near '[', expected '__asm'
+*** ERROR C141 IN LINE 133 OF test17.c: syntax error near ']', expected ';'
+ 134   1          display_data[2] = (val / 100) % 10;
+*** ERROR C141 IN LINE 134 OF test17.c: syntax error near '[', expected '__asm'
+*** ERROR C141 IN LINE 134 OF test17.c: syntax error near ']', expected ';'
+ 135   1          display_data[3] = (val / 1000) % 10;
+*** ERROR C141 IN LINE 135 OF test17.c: syntax error near '[', expected '__asm'
+*** ERROR C141 IN LINE 135 OF test17.c: syntax error near ']', expected ';'
+ 136   1      }
+ 137          
+ 138          // 2. Hi?n th? ch? cái báo l?i (Ví d?: hi?n "Err")
+ 139          void Seg_Write_Error() {
+ 140   1          display_data[3] = 14; // E
+*** ERROR C141 IN LINE 140 OF test17.c: syntax error near '[', expected 'hdata'
+*** ERROR C141 IN LINE 140 OF test17.c: syntax error near ']', expected ';'
+ 141   1          display_data[2] = 16; // -
+*** ERROR C141 IN LINE 141 OF test17.c: syntax error near '[', expected '__asm'
+*** ERROR C141 IN LINE 141 OF test17.c: syntax error near ']', expected ';'
+ 142   1          display_data[1] = 16; // -
+*** ERROR C141 IN LINE 142 OF test17.c: syntax error near '[', expected '__asm'
+*** ERROR C141 IN LINE 142 OF test17.c: syntax error near ']', expected ';'
+ 143   1          display_data[0] = 17; // T?t
+*** ERROR C141 IN LINE 143 OF test17.c: syntax error near '[', expected '__asm'
+*** ERROR C141 IN LINE 143 OF test17.c: syntax error near ']', expected ';'
+ 144   1      }
+ 145          
+ 146          // 3. Nh?p nháy m?t v? trí LED nh?t d?nh (V? trí pos nháy)
+ 147          void Seg_Blink_Digit(unsigned char pos, unsigned char val) {
+ 148   1          if (blink_flag) display_data[pos] = val;
+*** ERROR C141 IN LINE 148 OF test17.c: syntax error near ')', expected 'sizeof'
+*** ERROR C141 IN LINE 148 OF test17.c: syntax error near '[', expected '__asm'
+ 149   1          else display_data[pos] = 17; // T?t khi blink_flag = 0
+*** ERROR C141 IN LINE 149 OF test17.c: syntax error near 'else', expected '__asm'
+ 150   1      }
+ 151          
+ 152          // 4. Hàm quét (Luôn d?t trong Timer ng?t 1ms - 2ms)
+ 153          void Seg_Scan_Service() {
+ 154   1          static unsigned char i = 0;
+ 155   1          P0 = 0x00; // Ch?ng lem
+C51 COMPILER V9.60.0.0   TEST17                                                            12/18/2025 10:31:37 PAGE 4   
+
+ 156   1          P2 = (P2 & 0xF0) | (i << 1) | 0x01; // Ch?n LED (Y0-Y3) qua 74138
+ 157   1          P0 = SEG_MAP[display_data[i]];
+*** ERROR C141 IN LINE 157 OF test17.c: syntax error near '[', expected 'sizeof'
+ 158   1          if (++i >= 4) i = 0;
+ 159   1      }
+ 160          
+ 161          void main() {
+ 162   1          System_Init();
+ 163   1          while(1) {
+ 164   2              if (dev[0].flag) { // 1 giây trôi qua
+ 165   3                  if (dev[0].val > 0) {
+ 166   4                      dev[0].val--;
+ 167   4                      dev[0].timer = 1000; // Reset d?m 1s ti?p theo
+ 168   4                  } else {
+ 169   4                      UART_SendStr("FINISHED");
+ 170   4                  }
+ 171   3                  dev[0].flag = 0;
+ 172   3              }
+ 173   2              Seg_Update(0, 0, 0, dev[0].val); // Hi?n s? lên LED
+ 174   2              LedBar_SetLevel(dev[0].val);    // Hi?n LED don tuong ?ng
+ 175   2          }
+ 176   1      }
+ 177          
+ 178          
+ 179          
+ 180          
+ 181          
+ 182          
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  22 ERROR(S)

@@ -1,0 +1,129 @@
+C51 COMPILER V9.60.0.0   TEST05                                                            12/17/2025 18:35:09 PAGE 1   
+
+
+C51 COMPILER V9.60.0.0, COMPILATION OF MODULE TEST05
+OBJECT MODULE PLACED IN .\Objects\test05.obj
+COMPILER INVOKED BY: C:\Keil_v5\C51\BIN\C51.EXE test05.c OPTIMIZE(8,SPEED) BROWSE DEBUG OBJECTEXTEND PRINT(.\Listings\te
+                    -st05.lst) TABS(2) OBJECT(.\Objects\test05.obj)
+
+line level    source
+
+   1          #include <REGX51.H>
+   2          
+   3          // Khai báo mã LED
+   4          unsigned char seg_code[] = {0x3F, 0x06, 0x5B, 0x4F, 0x66, 0x6D, 0x7D, 0x07, 0x7F, 0x6F};
+   5          unsigned char led_pattern[] = {0xFF, 0xFE, 0xFC, 0xF8, 0xF0, 0xE0, 0xC0, 0x80, 0x00, 0x00};
+   6          
+   7          // Bi?n di?u khi?n
+   8          unsigned char threshold = 0;
+   9          bit is_setting_mode = 0;
+  10          unsigned int flash_timer = 0;
+  11          bit blink_bit = 0;
+  12          
+  13          // Ð?nh nghia nút nh?n th? 3 (Nút MODE)
+  14          sbit BTN_MODE = P3^4;
+  15          
+  16          // --- Hàm ch?n v? trí LED ---
+  17          void select_led(unsigned char index) {
+  18   1          unsigned char pos = (index > 0) ? (index - 1) : 0;
+  19   1          P2 = (P2 & 0xF0) | (pos << 1) | 0x01;
+  20   1      }
+  21          
+  22          // --- Kh?i t?o UART ---
+  23          void uart_init() {
+  24   1          SCON = 0x50; TMOD &= 0x0F; TMOD |= 0x20; 
+  25   1          TH1 = 0xFD; TR1 = 1; TI = 1;
+  26   1      }
+  27          
+  28          void send_str(char *s) {
+  29   1          while(*s) { while(!TI); TI = 0; SBUF = *s++; }
+  30   1      }
+  31          
+  32          // --- Ng?t Ngoài 0 (Nút UP - P3.2) ---
+  33          void ext0_ISR(void) interrupt 0 {
+  34   1          if (threshold < 9) {
+  35   2              threshold++;
+  36   2          } else {
+  37   2              send_str("WARNING: MAX\r\n");
+  38   2          }
+  39   1      }
+  40          
+  41          // --- Ng?t Ngoài 1 (Nút DOWN - P3.3) ---
+  42          void ext1_ISR(void) interrupt 2 {
+  43   1          if (threshold > 0) {
+  44   2              threshold--;
+  45   2          }
+  46   1      }
+  47          
+  48          // --- Ng?t Timer 0 (Quét LED và Nháy c?nh báo) ---
+  49          void timer0_ISR(void) interrupt 1 {
+  50   1          TH0 = 0xFC; TL0 = 0x18;
+  51   1          flash_timer++;
+  52   1          
+  53   1          if(flash_timer >= 300) { // Nháy nhanh hon (300ms)
+  54   2              blink_bit = !blink_bit;
+C51 COMPILER V9.60.0.0   TEST05                                                            12/17/2025 18:35:09 PAGE 2   
+
+  55   2              flash_timer = 0;
+  56   2          }
+  57   1      
+  58   1          P0 = 0x00; // Ch?ng lem
+  59   1          select_led(threshold);
+  60   1          P0 = seg_code[threshold];
+  61   1      
+  62   1          // Ði?u khi?n LED don Port 1
+  63   1          if (threshold == 9) {
+  64   2              P1 = blink_bit ? 0x00 : 0xFF; // Nháy toàn b? khi d?t Max
+  65   2          } else {
+  66   2              P1 = led_pattern[threshold];
+  67   2          }
+  68   1      }
+  69          
+  70          void init_system() {
+  71   1          TMOD |= 0x01; ET0 = 1; // Timer 0
+  72   1          EX0 = 1; IT0 = 1;      // Ng?t ngoài 0 (C?nh xu?ng)
+  73   1          EX1 = 1; IT1 = 1;      // Ng?t ngoài 1 (C?nh xu?ng)
+  74   1          uart_init();
+  75   1          EA = 1; TR0 = 1;
+  76   1      }
+  77          
+  78          void main(void) {
+  79   1          init_system();
+  80   1          
+  81   1          while(1) {
+  82   2              // 1. Ki?m tra nút nh?n th? 3 (MODE) b?ng Polling
+  83   2              if (BTN_MODE == 0) {
+  84   3                  unsigned int i;
+  85   3                  for(i=0; i<1000; i++); // Delay ch?ng rung don gi?n
+  86   3                  if (BTN_MODE == 0) {
+  87   4                      send_str("MODE BUTTON PRESSED\r\n");
+  88   4                      while(BTN_MODE == 0); // Ð?i nh? nút
+  89   4                  }
+  90   3              }
+  91   2      
+  92   2              // 2. X? lý UART
+  93   2              if (RI) {
+  94   3                  char cmd = SBUF; RI = 0;
+  95   3                  if (cmd == 'G' || cmd == 'g') {
+  96   4                      send_str("Current Threshold: ");
+  97   4                      SBUF = threshold + '0';
+  98   4                      while(!TI); TI = 0;
+  99   4                      send_str("\r\n");
+ 100   4                  }
+ 101   3              }
+ 102   2          }
+ 103   1      }
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =    376    ----
+   CONSTANT SIZE    =     60    ----
+   XDATA SIZE       =   ----    ----
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =     23       5
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =      2    ----
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)

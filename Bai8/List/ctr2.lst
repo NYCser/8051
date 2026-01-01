@@ -1,0 +1,52 @@
+A51 MACRO ASSEMBLER  CTR2                                                                 12/31/2025 06:51:49 PAGE     1
+
+
+MACRO ASSEMBLER A51 V8.2.7.0
+OBJECT MODULE PLACED IN .\Objects\ctr2.obj
+ASSEMBLER INVOKED BY: C:\Keil_v5\C51\BIN\A51.EXE ctr2.asm SET(SMALL) DEBUG PRINT(.\Listings\ctr2.lst) OBJECT(.\Objects\c
+                      tr2.obj) EP
+
+LOC  OBJ            LINE     SOURCE
+
+0000                   1     ORG 00h             ; Bat dau chuong trinh tai d/c 0
+                       2     
+0000                   3     START:
+                       4         ; Khoi tao
+0000 D2A0              5         SETB P2.0           ; Tat LED ban dau
+0002 D2B0              6         SETB P3.0           ; Thiet lap P3.0 la input (nut bat)
+0004 D2B1              7         SETB P3.1           ; Thiet lap P3.1 la input (nut tat)
+                       8     
+0006                   9     MAIN_LOOP:
+                      10         ; Kiem tra nut bat (P3.0)
+0006 20B004           11         JB P3.0, CHECK_OFF  ; Neu P3.0 = 1 (chua nhan), kiem tra tiep nut tat
+                      12         
+0009 C2A0             13         CLR P2.0            ; Neu P3.0 = 0 (duoc nhan), bat LED
+000B 80F9             14         SJMP MAIN_LOOP      ; Quay lai vong lap chinh
+                      15     
+000D                  16     CHECK_OFF:
+                      17         ; Kiem tra nut tat (P3.1)
+000D 20B1F6           18         JB P3.1, MAIN_LOOP  ; Neu P3.1 = 1 (chua nhan), quay lai kiem tra
+                      19         
+0010 D2A0             20         SETB P2.0           ; Neu P3.1 = 0 (duoc nhan), tat LED
+0012 80F2             21         SJMP MAIN_LOOP      ; Quay lai vong lap chinh
+                      22     
+                      23         END                 ; Ket thuc chuong trinh
+A51 MACRO ASSEMBLER  CTR2                                                                 12/31/2025 06:51:49 PAGE     2
+
+SYMBOL TABLE LISTING
+------ ----- -------
+
+
+N A M E             T Y P E  V A L U E   ATTRIBUTES
+
+CHECK_OFF. . . . .  C ADDR   000DH   A   
+MAIN_LOOP. . . . .  C ADDR   0006H   A   
+P2 . . . . . . . .  D ADDR   00A0H   A   
+P3 . . . . . . . .  D ADDR   00B0H   A   
+START. . . . . . .  C ADDR   0000H   A   
+
+
+REGISTER BANK(S) USED: 0 
+
+
+ASSEMBLY COMPLETE.  0 WARNING(S), 0 ERROR(S)

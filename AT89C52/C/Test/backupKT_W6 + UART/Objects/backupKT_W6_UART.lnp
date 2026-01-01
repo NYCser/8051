@@ -1,0 +1,3 @@
+".\Objects\main.obj" 
+TO ".\Objects\backupKT_W6_UART" 
+PRINT(".\Listings\backupKT_W6_UART.m51") RAMSIZE(256) 

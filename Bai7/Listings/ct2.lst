@@ -1,0 +1,58 @@
+A51 MACRO ASSEMBLER  CT2                                                                  12/30/2025 23:33:50 PAGE     1
+
+
+MACRO ASSEMBLER A51 V8.2.7.0
+OBJECT MODULE PLACED IN .\Objects\ct2.obj
+ASSEMBLER INVOKED BY: C:\Keil_v5\C51\BIN\A51.EXE ct2.asm SET(SMALL) DEBUG PRINT(.\Listings\ct2.lst) OBJECT(.\Objects\ct2
+                      .obj) EP
+
+LOC  OBJ            LINE     SOURCE
+
+                       1     
+                       2     
+0000                   3         ORG 0000H           ; Dia chi bat dau chuong trinh
+                       4     
+0000 900100            5         MOV DPTR, #TABLE    ; Tro thanh ghi DPTR vao dia chi cua bang TABLE
+                       6     
+                       7         ; Doc hang so thu nhat (Index 0)
+0003 7400              8         MOV A, #00H         ; Nap chi so offset = 0 vao thanh ghi A
+0005 93                9         MOVC A, @A+DPTR     ; Lay du lieu tai ROM (A + DPTR), ket qua A = 0Ah
+0006 F8               10         MOV R0, A           ; Luu gia tri vao R0 (R0 = 10)
+                      11     
+                      12         ; Doc hang so thu hai (Index 1)
+0007 7401             13         MOV A, #01H         ; Nap chi so offset = 1 vao thanh ghi A
+0009 93               14         MOVC A, @A+DPTR     ; Lay du lieu tai ROM (A + DPTR), ket qua A = 03h
+000A F9               15         MOV R1, A           ; Luu gia tri vao R1 (R1 = 3)
+                      16     
+                      17      
+000B E8               18         MOV A, R0           ; Dua so bi tru R0 vao thanh ghi A
+000C C3               19         CLR C               ; Xoa co muon de phep tru chinh xac
+000D 99               20         SUBB A, R1          ; Thuc hien phep tru: A = A - R1 = 10 - 3 = 7
+                      21     
+                      22         ; --- BUOC 3: XUAT KET QUA ---
+000E F590             23         MOV P1, A           ; Xuat ket qua hieu (07h) ra Port 1
+                      24     
+0010 80FE             25         SJMP $              ; Vong lap tai cho de dung chuong trinh
+                      26     
+0100                  27         ORG 0100H           ; Dat bang du lieu tai dia chi 0100h
+                      28     
+0100                  29     TABLE:
+0100 0A03             30         DB 0AH, 03H         ; Khai bao 2 hang so: 10 (0Ah) va 3 (03h)
+                      31     
+                      32         END                 ; Ket thuc chuong trinh
+A51 MACRO ASSEMBLER  CT2                                                                  12/30/2025 23:33:50 PAGE     2
+
+SYMBOL TABLE LISTING
+------ ----- -------
+
+
+N A M E             T Y P E  V A L U E   ATTRIBUTES
+
+P1 . . . . . . . .  D ADDR   0090H   A   
+TABLE. . . . . . .  C ADDR   0100H   A   
+
+
+REGISTER BANK(S) USED: 0 
+
+
+ASSEMBLY COMPLETE.  0 WARNING(S), 0 ERROR(S)

@@ -1,0 +1,74 @@
+A51 MACRO ASSEMBLER  OFFRIGT_LEFT                                                         12/31/2025 02:24:15 PAGE     1
+
+
+MACRO ASSEMBLER A51 V8.2.7.0
+OBJECT MODULE PLACED IN .\Objects\offrigt_left.obj
+ASSEMBLER INVOKED BY: C:\Keil_v5\C51\BIN\A51.EXE offrigt_left.asm SET(SMALL) DEBUG PRINT(.\Listings\offrigt_left.lst) OB
+                      JECT(.\Objects\offrigt_left.obj) EP
+
+LOC  OBJ            LINE     SOURCE
+
+                       1     ;-----------------------------------------------------------
+                       2     ; CHUONG TRÌNH: LED T?T D?N T? TRÁI SANG PH?I (P2.7 -> P2.0)
+                       3     ; VI ÐI?U KHI?N: 8051 (PORT 2)
+                       4     ;-----------------------------------------------------------
+                       5     
+0000                   6     ORG 0000H
+                       7     
+0000                   8     BEGIN_ENTRY:
+0000 7400              9         MOV A, #00000000B   ; Ban d?u t?t c? 8 LED d?u SÁNG (m?c 0)
+0002 7909             10         MOV R1, #9          ; B? d?m 9 l?n (8 LED + 1 l?n reset)
+                      11     
+0004                  12     MAIN_LOOP:
+0004 D907             13         DJNZ R1, OFF_LED_STEP 
+                      14         
+                      15       
+0006 7590FF           16         MOV P1, #11111111B  
+0009 1116             17         ACALL DELAY200MS
+000B 80F3             18         SJMP BEGIN_ENTRY    
+                      19     
+000D                  20     OFF_LED_STEP:
+000D F590             21         MOV P1, A           
+000F 1116             22         ACALL DELAY200MS
+                      23         
+                      24       
+0011 03               25         RR A                
+0012 4480             26         ORL A, #10000000B   
+                      27     
+                      28         
+0014 80EE             29         SJMP MAIN_LOOP
+                      30     
+                      31     ;--- HÀM TR? (DELAY) 200MS ---
+0016                  32     DELAY200MS:
+0016 7AC8             33         MOV R2, #200
+0018                  34     LAP2:
+0018 7BFA             35         MOV R3, #250
+001A                  36     LAP1:
+001A 00               37         NOP
+001B 00               38         NOP
+001C DBFC             39         DJNZ R3, LAP1
+001E DAF8             40         DJNZ R2, LAP2
+0020 22               41         RET
+                      42     
+                      43     END
+A51 MACRO ASSEMBLER  OFFRIGT_LEFT                                                         12/31/2025 02:24:15 PAGE     2
+
+SYMBOL TABLE LISTING
+------ ----- -------
+
+
+N A M E             T Y P E  V A L U E   ATTRIBUTES
+
+BEGIN_ENTRY. . . .  C ADDR   0000H   A   
+DELAY200MS . . . .  C ADDR   0016H   A   
+LAP1 . . . . . . .  C ADDR   001AH   A   
+LAP2 . . . . . . .  C ADDR   0018H   A   
+MAIN_LOOP. . . . .  C ADDR   0004H   A   
+OFF_LED_STEP . . .  C ADDR   000DH   A   
+P1 . . . . . . . .  D ADDR   0090H   A   
+
+
+REGISTER BANK(S) USED: 0 
+
+
+ASSEMBLY COMPLETE.  0 WARNING(S), 0 ERROR(S)

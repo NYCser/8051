@@ -1,0 +1,217 @@
+C51 COMPILER V9.60.7.0   MAIN                                                              12/04/2025 16:33:55 PAGE 1   
+
+
+C51 COMPILER V9.60.7.0, COMPILATION OF MODULE MAIN
+OBJECT MODULE PLACED IN .\Objects\main.obj
+COMPILER INVOKED BY: C:\Users\minhn\AppData\Local\Keil_v5\C51\BIN\C51.EXE main.c OPTIMIZE(8,SPEED) BROWSE DEBUG OBJECTEX
+                    -TEND PRINT(.\Listings\main.lst) TABS(2) OBJECT(.\Objects\main.obj)
+
+line level    source
+
+   1          #include <REGX51.H>
+   2          
+   3          unsigned int count = 0;
+   4          
+   5          unsigned int tmp = 0;
+   6          
+   7          unsigned int mode = 0;
+   8          
+   9          unsigned int next_8 = 0;
+  10          
+  11          unsigned int m, n = 0;
+  12          
+  13          unsigned char sang_trai_phai[] = {
+  14            0xFF, // 11111111
+  15            0xFE, // 11111110
+  16            0xFC, // 11111100
+  17            0xF8, // 11111000
+  18            0xF0, // 11110000
+  19            0xE0, // 11100000
+  20            0xC0, // 11000000
+  21            0x80, // 10000000
+  22            0x00  // 00000000
+  23          };
+  24          
+  25          unsigned char tat_phai_trai[] = {
+  26            0x00, // 00000000
+  27            0x80, // 10000000
+  28            0xC0, // 11000000
+  29            0xE0, // 11100000
+  30            0xF0, // 11110000
+  31            0xF8, // 11111000
+  32            0xFC, // 11111100
+  33            0xFE, // 11111110
+  34            0xFF, // 11111111
+  35          };
+  36          
+  37          unsigned char blink[] = {
+  38            0xFF, // 11111111
+  39            0x00, // 00000000
+  40            0xFF, // 11111111
+  41            0x00, // 00000000
+  42            0xFF, // 11111111
+  43            0x00, // 00000000
+  44            0xFF, // 11111111
+  45            0x00  // 00000000
+  46            
+  47          };
+  48          
+  49          void delay_ms(unsigned int ms)
+  50          {
+  51   1          unsigned int i, j;
+  52   1          for (i = 0; i < ms; i++)
+  53   1              for (j = 0; j < 123; j++);
+  54   1      }
+C51 COMPILER V9.60.7.0   MAIN                                                              12/04/2025 16:33:55 PAGE 2   
+
+  55          
+  56          void btn_setup(void)
+  57          {
+  58   1        IT0 = 1;
+  59   1        
+  60   1        EX0 = 1;
+  61   1        EA = 1;
+  62   1        
+  63   1        P3_2 = 1;
+  64   1      }
+  65          
+  66          void timer_setup(void)
+  67          {
+  68   1        TMOD = 0x10;
+  69   1        
+  70   1        TH1 = 0xD8;
+  71   1        TL1 = 0xF0;
+  72   1        
+  73   1        ET1 = 1;
+  74   1        EA = 1;
+  75   1        
+  76   1        TR1 = 1;
+  77   1      }
+  78          
+  79          void btn_isr(void) interrupt 0
+  80          {
+  81   1        mode += 1;
+  82   1        if (mode == 4)
+  83   1        {
+  84   2          mode = 1;
+  85   2        }
+  86   1        
+  87   1        tmp = 0;
+  88   1      }
+  89          
+  90          void timer1_isr(void) interrupt 3
+  91          {
+  92   1        TH1 = 0xD8;
+  93   1        TL1 = 0xF0;
+  94   1        
+  95   1        count++;
+  96   1        if (count >= 20)  // 20 x 10ms = 200ms
+  97   1        {
+  98   2          count = 0;
+  99   2          
+ 100   2          if (mode == 0)
+ 101   2          {
+ 102   3      
+ 103   3          }
+ 104   2          
+ 105   2          else if (mode == 1)
+ 106   2          {
+ 107   3            P1 = sang_trai_phai[tmp];
+ 108   3          }
+ 109   2          
+ 110   2          else if (mode == 2)
+ 111   2          {
+ 112   3            P1 = tat_phai_trai[tmp];
+ 113   3          }
+ 114   2          
+ 115   2          else if (mode == 3)
+ 116   2          {
+C51 COMPILER V9.60.7.0   MAIN                                                              12/04/2025 16:33:55 PAGE 3   
+
+ 117   3              P1 = blink[tmp];
+ 118   3          }
+ 119   2          
+ 120   2          tmp += 1;
+ 121   2          
+ 122   2          if (tmp == 9)
+ 123   2          {
+ 124   3            tmp = 0;
+ 125   3          }
+ 126   2        }
+ 127   1      }
+ 128          
+ 129          void main(void)
+ 130          {
+ 131   1        
+ 132   1        btn_setup();
+ 133   1        
+ 134   1        timer_setup();
+ 135   1        
+ 136   1        while (1) 
+ 137   1        {
+ 138   2      
+ 139   2          if (mode == 0)
+ 140   2          {
+ 141   3            // Trai - Phai
+ 142   3            for (m = 0; m < 8; m++)
+ 143   3            {
+ 144   4              for (n = 0; n < 9; n++)
+ 145   4              {
+ 146   5                P1 = sang_trai_phai[next_8];
+ 147   5                next_8 += 1;
+ 148   5                if (next_8 == 9)
+ 149   5                {
+ 150   6                  next_8 = 0;
+ 151   6                }
+ 152   5                delay_ms(200);
+ 153   5              }
+ 154   4            }
+ 155   3            
+ 156   3            // Phai - Trai
+ 157   3            for (m = 0; m < 8; m++)
+ 158   3            {
+ 159   4              for (n = 0; n < 9; n++)
+ 160   4              {
+ 161   5                P1 = tat_phai_trai[next_8];
+ 162   5                next_8 += 1;
+ 163   5                if (next_8 == 9)
+ 164   5                {
+ 165   6                  next_8 = 0;
+ 166   6                }
+ 167   5                delay_ms(200);
+ 168   5              }
+ 169   4            }
+ 170   3            
+ 171   3            // Blink
+ 172   3            for (m = 0; m < 1; m++)
+ 173   3            {
+ 174   4              for (n = 0; n < 9; n++)
+ 175   4              {
+ 176   5                P1 = blink[next_8];
+ 177   5                next_8 += 1;
+ 178   5                if (next_8 == 9)
+C51 COMPILER V9.60.7.0   MAIN                                                              12/04/2025 16:33:55 PAGE 4   
+
+ 179   5                {
+ 180   6                  next_8 = 0;
+ 181   6                }
+ 182   5                delay_ms(200);
+ 183   5              }
+ 184   4            }
+ 185   3          }
+ 186   2        }
+ 187   1      }
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =    437    ----
+   CONSTANT SIZE    =   ----    ----
+   XDATA SIZE       =   ----    ----
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =     38    ----
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =   ----    ----
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)

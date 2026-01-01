@@ -1,0 +1,142 @@
+BL51 BANKED LINKER/LOCATER V6.22.2.0                                                    12/18/2025  09:56:21  PAGE 1
+
+
+BL51 BANKED LINKER/LOCATER V6.22.2.0, INVOKED BY:
+C:\KEIL_V5\C51\BIN\BL51.EXE .\Objects\test16.obj TO .\Objects\test16 PRINT (.\Listings\test16.m51)
+
+
+MEMORY MODEL: SMALL
+
+
+INPUT MODULES INCLUDED:
+  .\Objects\test16.obj (TEST16)
+  C:\KEIL_V5\C51\LIB\C51S.LIB (?C_STARTUP)
+  C:\KEIL_V5\C51\LIB\C51S.LIB (?C_INIT)
+
+
+LINK MAP OF MODULE:  .\Objects\test16 (TEST16)
+
+
+            TYPE    BASE      LENGTH    RELOCATION   SEGMENT NAME
+            -----------------------------------------------------
+
+            * * * * * * *   D A T A   M E M O R Y   * * * * * * *
+            REG     0000H     0008H     ABSOLUTE     "REG BANK 0"
+            DATA    0008H     0011H     UNIT         ?DT?TEST16
+                    0019H     0007H                  *** GAP ***
+            BIT     0020H.0   0000H.1   UNIT         ?BI?TEST16
+                    0020H.1   0000H.7                *** GAP ***
+            IDATA   0021H     0001H     UNIT         ?STACK
+
+            * * * * * * *   C O D E   M E M O R Y   * * * * * * *
+            CODE    0000H     0003H     ABSOLUTE     
+            CODE    0003H     0003H     ABSOLUTE     
+                    0006H     0005H                  *** GAP ***
+            CODE    000BH     0003H     ABSOLUTE     
+                    000EH     0005H                  *** GAP ***
+            CODE    0013H     0003H     ABSOLUTE     
+                    0016H     07EAH                  *** GAP ***
+            CODE    0800H     008CH     UNIT         ?C_C51STARTUP
+            CODE    088CH     006AH     UNIT         ?PR?TIMER0_ISR?TEST16
+            CODE    08F6H     0025H     UNIT         ?PR?INC_PERIOD_ISR?TEST16
+            CODE    091BH     001CH     UNIT         ?PR?SELECT_ISR?TEST16
+            CODE    0937H     001CH     UNIT         ?C_INITSEG
+            CODE    0953H     001AH     UNIT         ?PR?MAIN?TEST16
+
+
+
+OVERLAY MAP OF MODULE:   .\Objects\test16 (TEST16)
+
+
+SEGMENT
+  +--> CALLED SEGMENT
+---------------------
+?C_C51STARTUP
+  +--> ?PR?MAIN?TEST16
+  +--> ?C_INITSEG
+
+
+
+SYMBOL TABLE OF MODULE:  .\Objects\test16 (TEST16)
+
+BL51 BANKED LINKER/LOCATER V6.22.2.0                                                  12/18/2025  09:56:21  PAGE 2
+
+
+  VALUE           TYPE          NAME
+  ----------------------------------
+
+  -------         MODULE        TEST16
+  C:0000H         SYMBOL        _ICE_DUMMY_
+  D:0090H         PUBLIC        P1
+  C:088CH         PUBLIC        timer0_isr
+  B:0090H.0       PUBLIC        P1_0
+  B:0090H.1       PUBLIC        P1_1
+  B:0090H.2       PUBLIC        P1_2
+  B:0090H.3       PUBLIC        P1_3
+  B:00B0H.5       PUBLIC        P3_5
+  D:000AH         PUBLIC        grA
+  D:0011H         PUBLIC        grB
+  C:0953H         PUBLIC        main
+  C:091BH         PUBLIC        select_isr
+  D:008CH         PUBLIC        TH0
+  B:0020H.0       PUBLIC        emergency_mode
+  D:008AH         PUBLIC        TL0
+  C:08F6H         PUBLIC        inc_period_isr
+  D:0018H         PUBLIC        selected_group
+  -------         PROC          TIMER0_ISR
+  -------         DO            
+  D:0008H         SYMBOL        ms_count
+  -------         ENDDO         
+  C:088CH         LINE#         27
+  C:0890H         LINE#         29
+  C:0896H         LINE#         35
+  C:0899H         LINE#         36
+  C:08AEH         LINE#         37
+  C:08B7H         LINE#         39
+  C:08CCH         LINE#         40
+  C:08D5H         LINE#         41
+  C:08D7H         LINE#         43
+  C:08DFH         LINE#         44
+  C:08E8H         LINE#         45
+  C:08EBH         LINE#         46
+  C:08F1H         LINE#         47
+  C:08F1H         LINE#         48
+  C:08F1H         LINE#         49
+  -------         ENDPROC       TIMER0_ISR
+  -------         PROC          SELECT_ISR
+  C:091BH         LINE#         52
+  C:0924H         LINE#         53
+  C:0930H         LINE#         54
+  -------         ENDPROC       SELECT_ISR
+  -------         PROC          INC_PERIOD_ISR
+  C:08F6H         LINE#         56
+  C:08FAH         LINE#         57
+  C:090BH         LINE#         58
+  C:0916H         LINE#         59
+  -------         ENDPROC       INC_PERIOD_ISR
+  -------         PROC          MAIN
+  C:0953H         LINE#         62
+  C:0953H         LINE#         64
+  C:0953H         LINE#         66
+  C:0957H         LINE#         67
+BL51 BANKED LINKER/LOCATER V6.22.2.0                                                  12/18/2025  09:56:21  PAGE 3
+
+
+  C:095BH         LINE#         68
+  C:0963H         LINE#         69
+  C:0963H         LINE#         71
+  C:0963H         LINE#         72
+  C:0966H         LINE#         73
+  C:0966H         LINE#         76
+  C:0969H         LINE#         77
+  C:096BH         LINE#         79
+  C:096BH         LINE#         80
+  -------         ENDPROC       MAIN
+  -------         ENDMOD        TEST16
+
+******************************************************************************
+* RESTRICTED VERSION WITH 0800H BYTE CODE SIZE LIMIT; USED: 00E9H BYTE (11%) *
+******************************************************************************
+
+Program Size: data=26.1 xdata=0 code=377
+LINK/LOCATE RUN COMPLETE.  0 WARNING(S),  0 ERROR(S)

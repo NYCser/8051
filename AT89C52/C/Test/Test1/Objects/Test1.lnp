@@ -1,0 +1,3 @@
+".\Objects\main.obj" 
+TO ".\Objects\Test1" 
+PRINT(".\Listings\Test1.m51") RAMSIZE(256) 

@@ -1,0 +1,78 @@
+BL51 BANKED LINKER/LOCATER V6.22.2.0                                                    11/20/2025  15:46:07  PAGE 1
+
+
+BL51 BANKED LINKER/LOCATER V6.22.2.0, INVOKED BY:
+C:\KEIL_V5\C51\BIN\BL51.EXE .\Objects\BAI10CT3.obj TO .\Objects\BAI10CT3 PRINT (.\Listings\BAI10CT3.m51)
+
+
+INPUT MODULES INCLUDED:
+  .\Objects\BAI10CT3.obj (BAI10CT3)
+
+
+LINK MAP OF MODULE:  .\Objects\BAI10CT3 (BAI10CT3)
+
+
+            TYPE    BASE      LENGTH    RELOCATION   SEGMENT NAME
+            -----------------------------------------------------
+
+            * * * * * * *   D A T A   M E M O R Y   * * * * * * *
+            REG     0000H     0008H     ABSOLUTE     "REG BANK 0"
+
+            * * * * * * *   C O D E   M E M O R Y   * * * * * * *
+            CODE    0000H     0059H     ABSOLUTE     
+
+
+
+SYMBOL TABLE OF MODULE:  .\Objects\BAI10CT3 (BAI10CT3)
+
+  VALUE           TYPE          NAME
+  ----------------------------------
+
+  -------         MODULE        BAI10CT3
+  C:0051H         SYMBOL        CHECK_CYCLE_END
+  B:00A8H.7       SYMBOL        EA
+  B:00A8H.3       SYMBOL        ET1
+  C:0058H         SYMBOL        EXIT_ISR
+  C:0043H         SYMBOL        LOOP
+  C:0030H         SYMBOL        MAIN
+  D:00A0H         SYMBOL        P2
+  C:004FH         SYMBOL        PWM_HIGH
+  D:008DH         SYMBOL        TH1
+  C:0045H         SYMBOL        TIMER1_ISR
+  D:008BH         SYMBOL        TL1
+  D:0089H         SYMBOL        TMOD
+  B:0088H.6       SYMBOL        TR1
+  C:0000H         LINE#         2
+  C:001BH         LINE#         5
+  C:0030H         LINE#         11
+  C:0033H         LINE#         15
+  C:0036H         LINE#         16
+  C:0039H         LINE#         20
+  C:003BH         LINE#         23
+  C:003DH         LINE#         24
+  C:003FH         LINE#         28
+  C:0041H         LINE#         32
+  C:0043H         LINE#         39
+  C:0045H         LINE#         43
+  C:0046H         LINE#         45
+  C:0047H         LINE#         46
+  C:0048H         LINE#         47
+  C:0049H         LINE#         48
+  C:004BH         LINE#         51
+BL51 BANKED LINKER/LOCATER V6.22.2.0                                                  11/20/2025  15:46:07  PAGE 2
+
+
+  C:004DH         LINE#         52
+  C:004FH         LINE#         56
+  C:0051H         LINE#         62
+  C:0054H         LINE#         63
+  C:0056H         LINE#         64
+  C:0058H         LINE#         68
+  -------         ENDMOD        BAI10CT3
+
+******************************************************************************
+* RESTRICTED VERSION WITH 0800H BYTE CODE SIZE LIMIT; USED: 002DH BYTE ( 2%) *
+******************************************************************************
+
+Program Size: data=8.0 xdata=0 code=89
+LINK/LOCATE RUN COMPLETE.  0 WARNING(S),  0 ERROR(S)

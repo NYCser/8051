@@ -1,0 +1,110 @@
+BL51 BANKED LINKER/LOCATER V6.22.2.0                                                    12/31/2025  09:50:44  PAGE 1
+
+
+BL51 BANKED LINKER/LOCATER V6.22.2.0, INVOKED BY:
+C:\KEIL_V5\C51\BIN\BL51.EXE .\Objects\main.obj TO .\Objects\CT3 PRINT (.\Listings\CT3.m51) RAMSIZE (256)
+
+
+MEMORY MODEL: SMALL
+
+
+INPUT MODULES INCLUDED:
+  .\Objects\main.obj (MAIN)
+  C:\KEIL_V5\C51\LIB\C51S.LIB (?C_STARTUP)
+
+
+LINK MAP OF MODULE:  .\Objects\CT3 (MAIN)
+
+
+            TYPE    BASE      LENGTH    RELOCATION   SEGMENT NAME
+            -----------------------------------------------------
+
+            * * * * * * *   D A T A   M E M O R Y   * * * * * * *
+            REG     0000H     0008H     ABSOLUTE     "REG BANK 0"
+            IDATA   0008H     0001H     UNIT         ?STACK
+
+            * * * * * * *   C O D E   M E M O R Y   * * * * * * *
+            CODE    0000H     0003H     ABSOLUTE     
+                    0003H     07FDH                  *** GAP ***
+            CODE    0800H     0060H     UNIT         ?PR?MAIN?MAIN
+            CODE    0860H     000EH     UNIT         ?PR?_DELAY_US?MAIN
+            CODE    086EH     000CH     UNIT         ?C_C51STARTUP
+
+
+
+OVERLAY MAP OF MODULE:   .\Objects\CT3 (MAIN)
+
+
+SEGMENT
+  +--> CALLED SEGMENT
+---------------------
+?C_C51STARTUP
+  +--> ?PR?MAIN?MAIN
+
+?PR?MAIN?MAIN
+  +--> ?PR?_DELAY_US?MAIN
+
+
+
+SYMBOL TABLE OF MODULE:  .\Objects\CT3 (MAIN)
+
+  VALUE           TYPE          NAME
+  ----------------------------------
+
+  -------         MODULE        MAIN
+  C:0000H         SYMBOL        _ICE_DUMMY_
+  D:00A0H         PUBLIC        P2
+  C:0800H         PUBLIC        main
+  B:00A0H.2       PUBLIC        LED
+  C:0860H         PUBLIC        _delay_us
+  -------         PROC          _DELAY_US
+  D:0006H         SYMBOL        us
+BL51 BANKED LINKER/LOCATER V6.22.2.0                                                  12/31/2025  09:50:44  PAGE 2
+
+
+  C:0860H         LINE#         6
+  C:0860H         LINE#         7
+  C:0860H         LINE#         8
+  C:086AH         LINE#         9
+  C:086AH         LINE#         10
+  C:086BH         LINE#         11
+  C:086DH         LINE#         12
+  -------         ENDPROC       _DELAY_US
+  -------         PROC          MAIN
+  -------         DO            
+  D:0005H         SYMBOL        i
+  D:0003H         SYMBOL        duty_cycle
+  -------         ENDDO         
+  C:0800H         LINE#         14
+  C:0800H         LINE#         15
+  C:0800H         LINE#         17
+  C:0800H         LINE#         18
+  C:0800H         LINE#         19
+  C:080CH         LINE#         20
+  C:080CH         LINE#         21
+  C:0818H         LINE#         22
+  C:0818H         LINE#         23
+  C:081DH         LINE#         24
+  C:0821H         LINE#         26
+  C:0823H         LINE#         27
+  C:082AH         LINE#         28
+  C:082DH         LINE#         29
+  C:0830H         LINE#         30
+  C:083CH         LINE#         31
+  C:083CH         LINE#         32
+  C:0848H         LINE#         33
+  C:0848H         LINE#         34
+  C:084DH         LINE#         35
+  C:0851H         LINE#         37
+  C:0853H         LINE#         38
+  C:085AH         LINE#         39
+  C:085DH         LINE#         40
+  -------         ENDPROC       MAIN
+  -------         ENDMOD        MAIN
+
+******************************************************************************
+* RESTRICTED VERSION WITH 0800H BYTE CODE SIZE LIMIT; USED: 006EH BYTE ( 5%) *
+******************************************************************************
+
+Program Size: data=9.0 xdata=0 code=125
+LINK/LOCATE RUN COMPLETE.  0 WARNING(S),  0 ERROR(S)

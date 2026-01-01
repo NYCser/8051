@@ -1,0 +1,159 @@
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                    11/27/2025  10:26:08  PAGE 1
+
+
+BL51 BANKED LINKER/LOCATER V6.22.4.0, INVOKED BY:
+C:\USERS\MINHN\APPDATA\LOCAL\KEIL_V5\C51\BIN\BL51.EXE .\Objects\kt.obj TO .\Objects\kt PRINT (.\Listings\kt.m51) RAMSIZE
+>>  (256)
+
+
+INPUT MODULES INCLUDED:
+  .\Objects\kt.obj (KT)
+
+
+LINK MAP OF MODULE:  .\Objects\kt (KT)
+
+
+            TYPE    BASE      LENGTH    RELOCATION   SEGMENT NAME
+            -----------------------------------------------------
+
+            * * * * * * *   D A T A   M E M O R Y   * * * * * * *
+            REG     0000H     0008H     ABSOLUTE     "REG BANK 0"
+
+            * * * * * * *   C O D E   M E M O R Y   * * * * * * *
+            CODE    0000H     00CAH     ABSOLUTE     
+
+
+
+SYMBOL TABLE OF MODULE:  .\Objects\kt (KT)
+
+  VALUE           TYPE          NAME
+  ----------------------------------
+
+  -------         MODULE        KT
+  C:00C6H         SYMBOL        CHECK_7_DOAN_0
+  C:00C2H         SYMBOL        CHECK_7_DOAN_1
+  C:00BEH         SYMBOL        CHECK_7_DOAN_2
+  C:00BAH         SYMBOL        CHECK_7_DOAN_3
+  C:00B6H         SYMBOL        CHECK_7_DOAN_4
+  C:00B0H         SYMBOL        CHECK_NUT_C
+  C:0072H         SYMBOL        CONTINUE
+  C:009BH         SYMBOL        DELAY1S
+  C:00A2H         SYMBOL        DELAY200MS
+  B:00A8H.7       SYMBOL        EA
+  B:00A8H.0       SYMBOL        EX0
+  B:00A8H.2       SYMBOL        EX1
+  C:00B5H         SYMBOL        EXIT_C
+  C:007DH         SYMBOL        EXIT_NUTA
+  C:0088H         SYMBOL        EXIT_NUTB
+  B:0088H.0       SYMBOL        IT0
+  B:0088H.2       SYMBOL        IT1
+  C:00A6H         SYMBOL        LAP1
+  C:00A4H         SYMBOL        LAP2
+  C:0045H         SYMBOL        LOOP
+  C:0030H         SYMBOL        MAIN
+  C:0074H         SYMBOL        NUT_A
+  C:007EH         SYMBOL        NUT_B
+  C:0089H         SYMBOL        NUT_C
+  C:0099H         SYMBOL        NUT_D
+  D:0080H         SYMBOL        P0
+  D:00A0H         SYMBOL        P2
+  D:00B0H         SYMBOL        P3
+  C:009DH         SYMBOL        S1BACK
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  11/27/2025  10:26:08  PAGE 2
+
+
+  D:0080H         SYMBOL        SEGMENT_PORT
+  N:0030H         SYMBOL        TMP
+  C:0094H         SYMBOL        WAIT
+  C:0000H         LINE#         7
+  C:0003H         LINE#         10
+  C:0013H         LINE#         13
+  C:0030H         LINE#         19
+  C:0032H         LINE#         21
+  C:0035H         LINE#         24
+  C:0037H         LINE#         27
+  C:0039H         LINE#         28
+  C:003BH         LINE#         30
+  C:003DH         LINE#         31
+  C:003FH         LINE#         33
+  C:0041H         LINE#         36
+  C:0043H         LINE#         37
+  C:0045H         LINE#         41
+  C:0047H         LINE#         43
+  C:004AH         LINE#         44
+  C:004CH         LINE#         45
+  C:004EH         LINE#         47
+  C:0051H         LINE#         48
+  C:0053H         LINE#         49
+  C:0055H         LINE#         51
+  C:0058H         LINE#         52
+  C:005AH         LINE#         53
+  C:005CH         LINE#         55
+  C:005FH         LINE#         56
+  C:0061H         LINE#         57
+  C:0063H         LINE#         59
+  C:0066H         LINE#         60
+  C:0068H         LINE#         61
+  C:006AH         LINE#         64
+  C:006DH         LINE#         67
+  C:0070H         LINE#         68
+  C:0072H         LINE#         71
+  C:0074H         LINE#         74
+  C:0075H         LINE#         75
+  C:0077H         LINE#         76
+  C:0078H         LINE#         77
+  C:007BH         LINE#         78
+  C:007DH         LINE#         80
+  C:007EH         LINE#         83
+  C:007FH         LINE#         84
+  C:0080H         LINE#         85
+  C:0082H         LINE#         86
+  C:0083H         LINE#         87
+  C:0086H         LINE#         88
+  C:0088H         LINE#         90
+  C:0089H         LINE#         93
+  C:008BH         LINE#         94
+  C:008EH         LINE#         95
+  C:0090H         LINE#         96
+  C:0093H         LINE#         97
+  C:0094H         LINE#         99
+  C:0097H         LINE#         100
+  C:0099H         LINE#         103
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  11/27/2025  10:26:08  PAGE 3
+
+
+  C:009BH         LINE#         106
+  C:009CH         LINE#         107
+  C:009DH         LINE#         109
+  C:009FH         LINE#         110
+  C:00A1H         LINE#         111
+  C:00A2H         LINE#         114
+  C:00A4H         LINE#         116
+  C:00A6H         LINE#         118
+  C:00A7H         LINE#         119
+  C:00A8H         LINE#         120
+  C:00A9H         LINE#         121
+  C:00ABH         LINE#         122
+  C:00ADH         LINE#         123
+  C:00AFH         LINE#         124
+  C:00B0H         LINE#         127
+  C:00B3H         LINE#         128
+  C:00B5H         LINE#         130
+  C:00B6H         LINE#         133
+  C:00B9H         LINE#         134
+  C:00BAH         LINE#         137
+  C:00BDH         LINE#         138
+  C:00BEH         LINE#         141
+  C:00C1H         LINE#         142
+  C:00C2H         LINE#         145
+  C:00C5H         LINE#         146
+  C:00C6H         LINE#         149
+  C:00C9H         LINE#         150
+  -------         ENDMOD        KT
+
+******************************************************************************
+* RESTRICTED VERSION WITH 0800H BYTE CODE SIZE LIMIT; USED: 00A0H BYTE ( 7%) *
+******************************************************************************
+
+Program Size: data=8.0 xdata=0 code=202
+LINK/LOCATE RUN COMPLETE.  0 WARNING(S),  0 ERROR(S)

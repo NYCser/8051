@@ -1,0 +1,173 @@
+BL51 BANKED LINKER/LOCATER V6.22.2.0                                                    12/31/2025  13:28:54  PAGE 1
+
+
+BL51 BANKED LINKER/LOCATER V6.22.2.0, INVOKED BY:
+C:\KEIL_V5\C51\BIN\BL51.EXE .\Objects\main.obj TO .\Objects\CT2 PRINT (.\Listings\CT2.m51) RAMSIZE (256)
+
+
+MEMORY MODEL: SMALL
+
+
+INPUT MODULES INCLUDED:
+  .\Objects\main.obj (MAIN)
+  C:\KEIL_V5\C51\LIB\C51S.LIB (?C_STARTUP)
+  C:\KEIL_V5\C51\LIB\C51S.LIB (?C?CLDPTR)
+  C:\KEIL_V5\C51\LIB\C51S.LIB (?C_INIT)
+
+
+LINK MAP OF MODULE:  .\Objects\CT2 (MAIN)
+
+
+            TYPE    BASE      LENGTH    RELOCATION   SEGMENT NAME
+            -----------------------------------------------------
+
+            * * * * * * *   D A T A   M E M O R Y   * * * * * * *
+            REG     0000H     0008H     ABSOLUTE     "REG BANK 0"
+            DATA    0008H     0001H     UNIT         ?DT?MAIN
+                    0009H     0017H                  *** GAP ***
+            BIT     0020H.0   0000H.1   UNIT         ?BI?MAIN
+                    0020H.1   0000H.7                *** GAP ***
+            IDATA   0021H     0001H     UNIT         ?STACK
+
+            * * * * * * *   C O D E   M E M O R Y   * * * * * * *
+            CODE    0000H     0003H     ABSOLUTE     
+                    0003H     0020H                  *** GAP ***
+            CODE    0023H     0003H     ABSOLUTE     
+                    0026H     07DAH                  *** GAP ***
+            CODE    0800H     008CH     UNIT         ?C_C51STARTUP
+            CODE    088CH     0023H     UNIT         ?PR?MAIN?MAIN
+            CODE    08AFH     0019H     UNIT         ?C?LIB_CODE
+            CODE    08C8H     0013H     UNIT         ?PR?_UART_SENDSTRING?MAIN
+            CODE    08DBH     0011H     UNIT         ?PR?UART_INIT?MAIN
+            CODE    08ECH     000BH     UNIT         ?PR?UART_ISR?MAIN
+            CODE    08F7H     0008H     UNIT         ?PR?_UART_SENDCHAR?MAIN
+            CODE    08FFH     0006H     UNIT         ?CO?MAIN
+            CODE    0905H     0005H     UNIT         ?PR?UART_ENABLEINTERRUPT?MAIN
+            CODE    090AH     0003H     UNIT         ?C_INITSEG
+
+
+
+OVERLAY MAP OF MODULE:   .\Objects\CT2 (MAIN)
+
+
+SEGMENT
+  +--> CALLED SEGMENT
+---------------------
+?C_C51STARTUP
+  +--> ?PR?MAIN?MAIN
+  +--> ?C_INITSEG
+
+?PR?MAIN?MAIN
+  +--> ?PR?UART_INIT?MAIN
+BL51 BANKED LINKER/LOCATER V6.22.2.0                                                  12/31/2025  13:28:54  PAGE 2
+
+
+  +--> ?PR?UART_ENABLEINTERRUPT?MAIN
+  +--> ?CO?MAIN
+  +--> ?PR?_UART_SENDSTRING?MAIN
+
+?PR?_UART_SENDSTRING?MAIN
+  +--> ?PR?_UART_SENDCHAR?MAIN
+
+
+
+SYMBOL TABLE OF MODULE:  .\Objects\CT2 (MAIN)
+
+  VALUE           TYPE          NAME
+  ----------------------------------
+
+  -------         MODULE        MAIN
+  C:0000H         SYMBOL        _ICE_DUMMY_
+  D:00A0H         PUBLIC        P2
+  B:00A8H.7       PUBLIC        EA
+  C:08ECH         PUBLIC        UART_ISR
+  B:00A8H.4       PUBLIC        ES
+  B:0098H.0       PUBLIC        RI
+  B:0020H.0       PUBLIC        flag
+  B:0098H.1       PUBLIC        TI
+  C:08C8H         PUBLIC        _UART_SendString
+  C:088CH         PUBLIC        main
+  C:08F7H         PUBLIC        _UART_SendChar
+  D:0008H         PUBLIC        recvData
+  D:0099H         PUBLIC        SBUF
+  C:08DBH         PUBLIC        UART_Init
+  D:0098H         PUBLIC        SCON
+  D:0089H         PUBLIC        TMOD
+  C:0905H         PUBLIC        UART_EnableInterrupt
+  D:008DH         PUBLIC        TH1
+  B:00A0H.0       PUBLIC        LED
+  B:0088H.6       PUBLIC        TR1
+  -------         PROC          UART_INIT
+  C:08DBH         LINE#         9
+  C:08DBH         LINE#         10
+  C:08DEH         LINE#         11
+  C:08E1H         LINE#         12
+  C:08E4H         LINE#         13
+  C:08E7H         LINE#         14
+  C:08E9H         LINE#         15
+  C:08EBH         LINE#         16
+  -------         ENDPROC       UART_INIT
+  -------         PROC          _UART_SENDCHAR
+  D:0007H         SYMBOL        c
+  C:08F7H         LINE#         18
+  C:08F7H         LINE#         19
+  C:08F9H         LINE#         20
+  C:08FCH         LINE#         21
+  C:08FEH         LINE#         22
+  -------         ENDPROC       _UART_SENDCHAR
+  -------         PROC          _UART_SENDSTRING
+  D:0001H         SYMBOL        str
+  C:08C8H         LINE#         24
+  C:08C8H         LINE#         25
+BL51 BANKED LINKER/LOCATER V6.22.2.0                                                  12/31/2025  13:28:54  PAGE 3
+
+
+  C:08CEH         LINE#         26
+  C:08D1H         LINE#         27
+  C:08D8H         LINE#         28
+  C:08DAH         LINE#         29
+  -------         ENDPROC       _UART_SENDSTRING
+  -------         PROC          UART_ENABLEINTERRUPT
+  C:0905H         LINE#         31
+  C:0905H         LINE#         32
+  C:0907H         LINE#         33
+  C:0909H         LINE#         34
+  -------         ENDPROC       UART_ENABLEINTERRUPT
+  -------         PROC          UART_ISR
+  C:08ECH         LINE#         36
+  C:08ECH         LINE#         37
+  C:08EFH         LINE#         38
+  C:08F1H         LINE#         39
+  C:08F4H         LINE#         40
+  C:08F6H         LINE#         41
+  C:08F6H         LINE#         42
+  -------         ENDPROC       UART_ISR
+  -------         PROC          MAIN
+  C:088CH         LINE#         44
+  C:088CH         LINE#         45
+  C:088EH         LINE#         46
+  C:0891H         LINE#         47
+  C:0894H         LINE#         49
+  C:0894H         LINE#         50
+  C:0897H         LINE#         51
+  C:089CH         LINE#         52
+  C:089EH         LINE#         53
+  C:08A0H         LINE#         54
+  C:08A2H         LINE#         55
+  C:08A2H         LINE#         56
+  C:08ABH         LINE#         57
+  C:08ADH         LINE#         58
+  C:08ADH         LINE#         59
+  -------         ENDPROC       MAIN
+  -------         ENDMOD        MAIN
+
+  -------         MODULE        ?C?CLDPTR
+  C:08AFH         PUBLIC        ?C?CLDPTR
+  -------         ENDMOD        ?C?CLDPTR
+
+******************************************************************************
+* RESTRICTED VERSION WITH 0800H BYTE CODE SIZE LIMIT; USED: 006AH BYTE ( 5%) *
+******************************************************************************
+
+Program Size: data=10.1 xdata=0 code=275
+LINK/LOCATE RUN COMPLETE.  0 WARNING(S),  0 ERROR(S)

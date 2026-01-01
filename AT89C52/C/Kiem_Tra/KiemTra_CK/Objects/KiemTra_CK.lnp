@@ -1,0 +1,3 @@
+".\Objects\main.obj" 
+TO ".\Objects\KiemTra_CK" 
+PRINT(".\Listings\KiemTra_CK.m51") RAMSIZE(256) 

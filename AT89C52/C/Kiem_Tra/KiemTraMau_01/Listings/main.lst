@@ -1,0 +1,426 @@
+C51 COMPILER V9.60.7.0   MAIN                                                              12/18/2025 10:32:27 PAGE 1   
+
+
+C51 COMPILER V9.60.7.0, COMPILATION OF MODULE MAIN
+OBJECT MODULE PLACED IN .\Objects\main.obj
+COMPILER INVOKED BY: C:\Users\minhn\AppData\Local\Keil_v5\C51\BIN\C51.EXE main.c OPTIMIZE(8,SPEED) BROWSE DEBUG OBJECTEX
+                    -TEND PRINT(.\Listings\main.lst) TABS(2) OBJECT(.\Objects\main.obj)
+
+line level    source
+
+   1          #include <REGX51.H>
+   2          #include <stdio.h>
+   3          #include <string.h>
+   4          #include <stdlib.h>
+   5          
+   6          #define SEGMENT_PORT P0
+   7          #define SELECT_PORT P2
+   8          #define SO_LED_7_HIEN_THI 8
+   9          
+  10          #define LED_PORT P1
+  11          
+  12          /* Private variables */
+  13          unsigned char digit_patterns[] = {
+  14              0x3F, 0x06, 0x5B, 0x4F, 0x66, 
+  15              0x6D, 0x7D, 0x07, 0x7F, 0x6F, 0x00
+  16          };
+  17          
+  18          unsigned char gia_tri_hien_thi[SO_LED_7_HIEN_THI] = {
+  19            10, 10, 10, 10,
+  20            10, 10, 10 ,10
+  21          };
+  22          
+  23          unsigned char vi_tri_hien_thi = 0;
+  24          
+  25          unsigned int digit0, digit1, digit2, digit3, digit4, digit5, digit6, digit7;
+  26          
+  27          unsigned int dem100_ms = 0;
+  28          
+  29          unsigned int count_led_1 = 0;
+  30          
+  31          unsigned int t_led_1 = 20;
+  32          
+  33          unsigned int count_led_2 = 0;
+  34          
+  35          unsigned int t_led_2 = 10;
+  36          
+  37          volatile bit flag_led_1 = 0;
+  38          
+  39          volatile bit flag_led_2 = 0;
+  40          
+  41          // ==================== UART =======================
+  42          
+  43          #define MAX_BUFFER 5
+  44          
+  45          volatile unsigned char recvData;
+  46          
+  47          volatile unsigned char buffer_index = 0;
+  48          
+  49          volatile char string_buffer[MAX_BUFFER];
+  50          
+  51          void UART_Init(void);
+  52          
+  53          void UART_EnableInterrupt(void);
+  54          
+C51 COMPILER V9.60.7.0   MAIN                                                              12/18/2025 10:32:27 PAGE 2   
+
+  55          void UART_SendChar(char c);
+  56          
+  57          void UART_SendString(char *str);
+  58          
+  59          char UART_GetChar(void);
+  60          
+  61          void UART_GetString(char *buffer, unsigned int max_length, char end_char);
+  62          
+  63          volatile bit flag_rx;
+  64          
+  65          void uart_handler(void);
+  66          
+  67          // ==================================================
+  68          
+  69          void setup_isr(void);
+  70          
+  71          void hien_thi_7_doan(unsigned char vi_tri, unsigned char so);
+  72          
+  73          void cap_nhat_hien_thi(void);
+  74          
+  75          void led_1_handler(void);
+  76          
+  77          void led_2_handler(void);
+  78          
+  79          void main(void)
+  80          {
+  81   1        LED_PORT = 0xFF;
+  82   1        
+  83   1        setup_isr();
+  84   1        
+  85   1        UART_Init();
+  86   1        
+  87   1        UART_EnableInterrupt();
+  88   1        
+  89   1        while (1)
+  90   1        {
+  91   2          if (flag_led_1)
+  92   2          {
+  93   3            flag_led_1 = 0;
+  94   3            
+  95   3            led_1_handler();
+  96   3          }
+  97   2          
+  98   2          if (flag_led_2)
+  99   2          {
+ 100   3            flag_led_2 = 0;
+ 101   3            
+ 102   3            led_2_handler();
+ 103   3          }
+ 104   2          
+ 105   2          if (flag_rx)
+ 106   2          {
+ 107   3            flag_rx = 0;
+ 108   3            
+ 109   3            uart_handler();
+ 110   3          }
+ 111   2        }
+ 112   1      }
+ 113          
+ 114          void led_1_handler(void)
+ 115          {
+ 116   1        P1_0 = !P1_0;
+C51 COMPILER V9.60.7.0   MAIN                                                              12/18/2025 10:32:27 PAGE 3   
+
+ 117   1      }
+ 118          
+ 119          void led_2_handler(void)
+ 120          {
+ 121   1        P1_1 = !P1_1;
+ 122   1      }
+ 123          
+ 124          void uart_handler(void)
+ 125          {
+ 126   1        
+ 127   1        unsigned int value;
+ 128   1        value = atoi(string_buffer);
+ 129   1        
+ 130   1        if (string_buffer[0] == '1')
+ 131   1        {
+ 132   2          UART_SendString("CONTROL LED 1\r\n");
+ 133   2          value = value % 10000;
+ 134   2          t_led_1 = value / 100;
+ 135   2        }
+ 136   1            
+ 137   1        else if (string_buffer[0] == '2')
+ 138   1        {
+ 139   2          UART_SendString("CONTROL LED 2\r\n");
+ 140   2          value = value % 10000;
+ 141   2          t_led_2 = value / 100;
+ 142   2        }
+ 143   1            
+ 144   1        else
+ 145   1        {
+ 146   2          UART_SendString("WRONG LED\r\n");
+ 147   2        }
+ 148   1      }
+ 149          
+ 150          void hien_thi_7_doan(unsigned char vi_tri, unsigned char so)
+ 151          {
+ 152   1        
+ 153   1        SEGMENT_PORT = 0x00;
+ 154   1        SELECT_PORT = (SELECT_PORT & 0xE3) | (vi_tri << 2);
+ 155   1        SEGMENT_PORT = digit_patterns[so];
+ 156   1      }
+ 157          
+ 158          void setup_isr(void)
+ 159          {
+ 160   1        // Init timer0_isr
+ 161   1        TMOD = 0x01;
+ 162   1        
+ 163   1        //2ms
+ 164   1        TH0 = 0xF8;
+ 165   1        TL0 = 0x30;
+ 166   1        ET0 = 1;
+ 167   1        
+ 168   1        // Init button0_isr
+ 169   1        EX0 = 1;
+ 170   1        IT0 = 1;
+ 171   1        P3_2 = 1;
+ 172   1        
+ 173   1        // Init button0_isr
+ 174   1        EX1 = 1;
+ 175   1        IT1 = 1;
+ 176   1        P3_3 = 1;
+ 177   1        
+ 178   1        // Cho phep tat ca
+C51 COMPILER V9.60.7.0   MAIN                                                              12/18/2025 10:32:27 PAGE 4   
+
+ 179   1        EA = 1;
+ 180   1        
+ 181   1        // Start timer
+ 182   1        TR0 = 1;
+ 183   1      }
+ 184          
+ 185          // ======================= UART ==============================
+ 186          
+ 187          void UART_ISR(void) interrupt 4
+ 188          {
+ 189   1        if (RI)
+ 190   1        {
+ 191   2          RI = 0;
+ 192   2          recvData = SBUF;
+ 193   2              
+ 194   2          if (recvData == '\n' || recvData == '\r')
+ 195   2          {
+ 196   3            string_buffer[buffer_index] = '\0';
+ 197   3            flag_rx = 1;
+ 198   3            buffer_index = 0;
+ 199   3          }
+ 200   2          else if (buffer_index < MAX_BUFFER)
+ 201   2          {
+ 202   3            string_buffer[buffer_index++] = recvData;
+ 203   3          }
+ 204   2          else
+ 205   2          {
+ 206   3            memset(string_buffer, 0, MAX_BUFFER - 1);
+ 207   3            string_buffer[MAX_BUFFER] = '\0';
+ 208   3            UART_SendString("\r\nERROR\r\n");
+ 209   3          }
+ 210   2        }
+ 211   1      }
+ 212          
+ 213          void UART_Init(void)
+ 214          {
+ 215   1        SCON = 0x50;
+ 216   1          
+ 217   1        TMOD &= 0x0F;
+ 218   1        TMOD |= 0x20;
+ 219   1          
+ 220   1        TH1 = 0xFD;
+ 221   1        TL1 = 0xFD;
+ 222   1        TR1 = 1;
+ 223   1          
+ 224   1        TI = 1;
+ 225   1          
+ 226   1        flag_rx = 0;
+ 227   1      }
+ 228          
+ 229          void UART_EnableInterrupt(void)
+ 230          {
+ 231   1        ES = 1;
+ 232   1        EA = 1;
+ 233   1      }
+ 234          
+ 235          void UART_SendChar(char c)
+ 236          {
+ 237   1        while (!TI);
+ 238   1        TI = 0;
+ 239   1        SBUF = c;
+ 240   1      }
+C51 COMPILER V9.60.7.0   MAIN                                                              12/18/2025 10:32:27 PAGE 5   
+
+ 241          
+ 242          void UART_SendString(char *str)
+ 243          {
+ 244   1        while (*str)
+ 245   1        {
+ 246   2          UART_SendChar(*str);
+ 247   2          str++;
+ 248   2        }
+ 249   1      }
+ 250          
+ 251          char UART_GetChar(void)
+ 252          {
+ 253   1        while (!RI);
+ 254   1        RI = 0;
+ 255   1        return SBUF;
+ 256   1      }
+ 257          
+ 258          void UART_GetString(char *buffer, unsigned int max_length, char end_char)
+ 259          {
+ 260   1        unsigned int i = 0;
+ 261   1        char c;
+ 262   1          
+ 263   1        do
+ 264   1        {
+ 265   2          c = UART_GetChar();
+ 266   2          if (c == end_char) 
+ 267   2          {
+ 268   3            buffer[i] = '\0';
+ 269   3            break;
+ 270   3          } 
+ 271   2          else 
+ 272   2          {
+ 273   3            buffer[i++] = c;
+ 274   3          }
+ 275   2        } while (i < max_length - 1);
+ 276   1          
+ 277   1        if (i == max_length - 1) 
+ 278   1        {
+ 279   2          buffer[i] = '\0';
+ 280   2        }
+ 281   1      }
+ 282          
+ 283          // ==========================================================
+ 284          
+ 285          void cap_nhat_hien_thi(void)
+ 286          {
+ 287   1        unsigned int tmp_t_led_1 = t_led_1 *100;
+ 288   1        unsigned int tmp_t_led_2 = t_led_2 *100;
+ 289   1        
+ 290   1        // LED 1
+ 291   1        
+ 292   1        digit0 = (tmp_t_led_1 / 1000) % 10; 
+ 293   1        digit1 = (tmp_t_led_1 / 100) % 10;
+ 294   1        digit2 = (tmp_t_led_1 / 10) % 10;
+ 295   1        digit3 = (tmp_t_led_1 / 1) % 10;
+ 296   1        
+ 297   1        gia_tri_hien_thi[7] = digit0;
+ 298   1        gia_tri_hien_thi[6] = digit1;
+ 299   1        gia_tri_hien_thi[5] = digit2;
+ 300   1        gia_tri_hien_thi[4] = digit3;
+ 301   1        
+ 302   1        // LED 2
+C51 COMPILER V9.60.7.0   MAIN                                                              12/18/2025 10:32:27 PAGE 6   
+
+ 303   1        
+ 304   1        digit4 = (tmp_t_led_2 / 1000) % 10; 
+ 305   1        digit5 = (tmp_t_led_2 / 100) % 10;
+ 306   1        digit6 = (tmp_t_led_2 / 10) % 10;
+ 307   1        digit7 = (tmp_t_led_2 / 1) % 10;
+ 308   1        
+ 309   1        gia_tri_hien_thi[3] = digit4;
+ 310   1        gia_tri_hien_thi[2] = digit5;
+ 311   1        gia_tri_hien_thi[1] = digit6;
+ 312   1        gia_tri_hien_thi[0] = digit7;
+ 313   1      }
+ 314          
+ 315          void timer0_isr(void) interrupt 1
+ 316          {
+ 317   1        // 2ms
+ 318   1        TH0 = 0xF8;
+ 319   1        TL0 = 0x30;
+ 320   1       
+ 321   1        cap_nhat_hien_thi();
+ 322   1        
+ 323   1        hien_thi_7_doan(vi_tri_hien_thi, gia_tri_hien_thi[vi_tri_hien_thi]);
+ 324   1          
+ 325   1        vi_tri_hien_thi++;
+ 326   1        
+ 327   1        if (vi_tri_hien_thi >= SO_LED_7_HIEN_THI)
+ 328   1        {
+ 329   2          vi_tri_hien_thi = 0;
+ 330   2        }
+ 331   1        
+ 332   1        dem100_ms++;
+ 333   1        if (dem100_ms > 25) // 50ms
+ 334   1        {
+ 335   2          dem100_ms = 0;
+ 336   2          
+ 337   2          count_led_1++;
+ 338   2          count_led_2++;
+ 339   2          
+ 340   2          if (count_led_1 >= t_led_1 + 1)
+ 341   2          {
+ 342   3            count_led_1 = 0;
+ 343   3            
+ 344   3            flag_led_1 = 1;
+ 345   3          }
+ 346   2          
+ 347   2          if (count_led_2 >= t_led_2 + 1)
+ 348   2          {
+ 349   3            count_led_2 = 0;
+ 350   3            
+ 351   3            flag_led_2 = 1;
+ 352   3          }
+ 353   2          
+ 354   2        }
+ 355   1      }
+ 356          
+ 357          void button0_isr(void) interrupt 0
+ 358          {
+ 359   1        t_led_1 += 5;
+ 360   1        t_led_2 += 5;
+ 361   1        
+ 362   1        if (t_led_1 >= 55)
+ 363   1        {
+ 364   2          t_led_1 = 20;
+C51 COMPILER V9.60.7.0   MAIN                                                              12/18/2025 10:32:27 PAGE 7   
+
+ 365   2        }
+ 366   1        
+ 367   1        if (t_led_2 >= 55)
+ 368   1        {
+ 369   2          t_led_2 = 10;
+ 370   2        }
+ 371   1        
+ 372   1        count_led_1 = 0;
+ 373   1        count_led_2 = 0;
+ 374   1      }
+ 375          
+ 376          void button1_isr(void) interrupt 2
+ 377          {
+ 378   1        t_led_1 -= 5;
+ 379   1        t_led_2 -= 5;
+ 380   1        
+ 381   1        if (t_led_1 <= 15)
+ 382   1        {
+ 383   2          t_led_1 = 50;
+ 384   2        }
+ 385   1        
+ 386   1        if (t_led_2 <= 5)
+ 387   1        {
+ 388   2          t_led_2 = 50;
+ 389   2        }
+ 390   1      }
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =   1054    ----
+   CONSTANT SIZE    =     54    ----
+   XDATA SIZE       =   ----    ----
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =     53       9
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =      3    ----
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)

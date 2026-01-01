@@ -1,0 +1,3 @@
+".\Objects\main.obj" 
+TO ".\Objects\KiemTra_UART" 
+PRINT(".\Listings\KiemTra_UART.m51") RAMSIZE(256) 

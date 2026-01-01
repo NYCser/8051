@@ -1,0 +1,27 @@
+ORG 00H
+BEGIN_ENTRY:
+    MOV A, #00000000b  
+    MOV R1, #10   
+MAIN_LOOP:
+    DJNZ R1, OFFLED
+    MOV P1, #11111111b
+    JMP BEGIN_ENTRY
+OFFLED:
+   MOV P1, A           
+    CALL DELAY200MS
+    RL A               
+    ORL A, #00000001b 
+    JMP MAIN_LOOP
+DELAY200MS:
+    MOV R2, #200
+LAP2:
+    MOV R3, #200
+LAP1:
+    NOP
+    NOP
+    NOP
+    DJNZ R3, LAP1
+    DJNZ R2, LAP2
+    RET
+
+END

@@ -1,0 +1,3 @@
+".\Objects\BAI10CT2.obj" 
+TO ".\Objects\BAI10CT2" 
+PRINT(".\Listings\BAI10CT2.m51")

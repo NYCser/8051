@@ -1,0 +1,100 @@
+A51 MACRO ASSEMBLER  CAU3                                                                 12/31/2025 06:22:31 PAGE     1
+
+
+MACRO ASSEMBLER A51 V8.2.7.0
+OBJECT MODULE PLACED IN .\Objects\cau3.obj
+ASSEMBLER INVOKED BY: C:\Keil_v5\C51\BIN\A51.EXE cau3.asm SET(SMALL) DEBUG PRINT(.\Listings\cau3.lst) OBJECT(.\Objects\c
+                      au3.obj) EP
+
+LOC  OBJ            LINE     SOURCE
+
+                       1     ; Dinh nghia cac port
+  0080                 2     SEGMENT_PORT EQU P0     ; Port dieu khien cac doan LED
+  00A0                 3     SELECT_PORT  EQU P2     ; Port chon LED
+                       4     
+                       5     ; Tao 2 bien trong RAM noi
+  0030                 6     LED7SEG      DATA 30h   ; Dia chi o nho chua vi tri cua led 7 doan muon hien thi
+  0031                 7     VALUE        DATA 31h   ; Dia chi o nho chua gia tri muon hien thi
+                       8     
+0000                   9     ORG 0000h               ; Diem bat dau cua chuong trinh
+0000 802E             10         JMP MAIN            ; Nhay den chuong trinh chinh
+                      11     
+0030                  12     ORG 0030h               ; Bat dau tu dia chi 0030h
+0030                  13     MAIN:
+                      14         ; Khoi tao
+0030 753000           15         MOV LED7SEG, #0     ; Chon led thu 0
+0033 753100           16         MOV VALUE, #0       ; Chon gia tri hien thi la 0
+                      17     
+                      18     ; Vong lap vo han
+0036                  19     LOOP:
+                      20         ; Chon Led7seg muon hien thi (Buoc 1)
+0036 E530             21         MOV A, LED7SEG      ; Chon led 7seg muon hien thi
+0038 23               22         RL  A               ; Shift left 2 lan (n << 2)
+0039 23               23         RL  A
+003A F5A0             24         MOV SELECT_PORT, A  ; Chon LED dau tien (bit thap nhat = 0)
+                      25     
+                      26         ; Chon ma tuong ung gia tri muon hien thi (Buoc 2)
+003C 900061           27         MOV DPTR, #DIGIT_PATTERNS ; Tro den bang ma
+003F E531             28         MOV A, VALUE
+0041 93               29         MOVC A, @A+DPTR     ; Lay ma tuong ung
+0042 F580             30         MOV SEGMENT_PORT, A ; Xuat ra port doan LED
+0044 1158             31         CALL DELAY_2MS      ; Delay 2ms de luu hien thi
+                      32     
+                      33         ; Cap nhat vi tri Led hien thi va gia tri hien thi
+0046 0530             34         INC LED7SEG         ; Tang vi tri led7seg muon hien thi
+0048 E530             35         MOV A, LED7SEG
+004A 5407             36         ANL A, #07h         ; Gioi han gia tri tu 0 den 7
+004C F530             37         MOV LED7SEG, A      ; Luu lai gia tri moi
+                      38     
+004E 0531             39         INC VALUE           ; Tang gia tri muon hien thi
+0050 E531             40         MOV A, VALUE
+0052 5407             41         ANL A, #07h         ; Gioi han gia tri tu 0 den 7
+0054 F531             42         MOV VALUE, A        ; Luu lai gia tri moi
+                      43     
+0056 80DE             44         JMP LOOP            ; Vong lap de giu hien thi
+                      45     
+                      46     ; Delay khoang 2ms @12MHz
+0058                  47     DELAY_2MS:
+0058 7A04             48         MOV R2, #4          ; So lan lap ngoai
+005A                  49     D2_OUTER:
+005A 79FA             50         MOV R1, #250        ; So lan lap trong
+005C                  51     D2_INNER:
+005C D9FE             52         DJNZ R1, D2_INNER
+005E DAFA             53         DJNZ R2, D2_OUTER
+0060 22               54         RET
+                      55     
+                      56     ; Bang ma cho cac chu so (LED Cathode chung)
+0061                  57     DIGIT_PATTERNS:
+A51 MACRO ASSEMBLER  CAU3                                                                 12/31/2025 06:22:31 PAGE     2
+
+0061 3F065B4F         58         DB 03Fh, 006h, 05Bh, 04Fh, 066h, 06Dh, 07Dh, 007h, 07Fh, 06Fh
+0065 666D7D07                
+0069 7F6F                    
+                      59     
+                      60     END                     ; Ket thuc chuong trinh
+A51 MACRO ASSEMBLER  CAU3                                                                 12/31/2025 06:22:31 PAGE     3
+
+SYMBOL TABLE LISTING
+------ ----- -------
+
+
+N A M E             T Y P E  V A L U E   ATTRIBUTES
+
+D2_INNER . . . . .  C ADDR   005CH   A   
+D2_OUTER . . . . .  C ADDR   005AH   A   
+DELAY_2MS. . . . .  C ADDR   0058H   A   
+DIGIT_PATTERNS . .  C ADDR   0061H   A   
+LED7SEG. . . . . .  D ADDR   0030H   A   
+LOOP . . . . . . .  C ADDR   0036H   A   
+MAIN . . . . . . .  C ADDR   0030H   A   
+P0 . . . . . . . .  D ADDR   0080H   A   
+P2 . . . . . . . .  D ADDR   00A0H   A   
+SEGMENT_PORT . . .  D ADDR   0080H   A   
+SELECT_PORT. . . .  D ADDR   00A0H   A   
+VALUE. . . . . . .  D ADDR   0031H   A   
+
+
+REGISTER BANK(S) USED: 0 
+
+
+ASSEMBLY COMPLETE.  0 WARNING(S), 0 ERROR(S)

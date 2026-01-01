@@ -1,0 +1,3 @@
+".\Objects\main.obj" 
+TO ".\Objects\Kiem_Tra_Week7" 
+PRINT(".\Listings\Kiem_Tra_Week7.m51") RAMSIZE(256) 

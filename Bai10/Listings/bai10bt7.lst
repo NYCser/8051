@@ -1,0 +1,88 @@
+A51 MACRO ASSEMBLER  BAI10BT7                                                             12/31/2025 09:08:55 PAGE     1
+
+
+MACRO ASSEMBLER A51 V8.2.7.0
+OBJECT MODULE PLACED IN .\Objects\bai10bt7.obj
+ASSEMBLER INVOKED BY: C:\Keil_v5\C51\BIN\A51.EXE bai10bt7.asm SET(SMALL) DEBUG PRINT(.\Listings\bai10bt7.lst) OBJECT(.\O
+                      bjects\bai10bt7.obj) EP
+
+LOC  OBJ            LINE     SOURCE
+
+                       1     
+0000                   2                 ORG     0000H
+0000 02001E            3                 LJMP    MAIN          
+                       4     
+                       5     
+001B                   6                 ORG     001BH         
+001B 020035            7                 LJMP    TIMER1_ISR   
+                       8     
+                       9     
+001E                  10     MAIN:
+                      11                 
+001E 75A0FF           12                 MOV     P2, #0FFH        
+0021 C2A0             13                 CLR     P2.0            
+                      14     
+                      15               
+0023 7F00             16                 MOV     R7, #0
+                      17     
+                      18                 
+0025 758910           19                 MOV     TMOD, #10H      
+                      20     
+                      21                
+0028 758D3C           22                 MOV     TH1, #0x3C
+002B 758BB0           23                 MOV     TL1, #0xB0
+                      24     
+                      25                 
+002E 75A888           26                 MOV     IE, #88H        
+                      27              
+0031 D28E             28                 SETB    TR1
+                      29     
+0033                  30     MAIN_LOOP:
+0033 80FE             31                 SJMP    MAIN_LOOP       
+                      32     
+                      33     
+0035                  34     TIMER1_ISR:
+                      35                 
+0035 758D3C           36                 MOV     TH1, #0x3C
+0038 758BB0           37                 MOV     TL1, #0xB0
+                      38     
+                      39               
+003B 0F               40                 INC     R7
+                      41     
+                      42                 
+003C EF               43                 MOV     A, R7
+003D B43C04           44                 CJNE    A, #60, SKIP_LED
+                      45     
+                      46            
+0040 B2A0             47                 CPL     P2.0
+                      48                
+0042 7F00             49                 MOV     R7, #0
+                      50     
+0044                  51     SKIP_LED:
+0044 32               52                 RETI                    
+                      53     
+                      54                 END
+A51 MACRO ASSEMBLER  BAI10BT7                                                             12/31/2025 09:08:55 PAGE     2
+
+SYMBOL TABLE LISTING
+------ ----- -------
+
+
+N A M E             T Y P E  V A L U E   ATTRIBUTES
+
+IE . . . . . . . .  D ADDR   00A8H   A   
+MAIN . . . . . . .  C ADDR   001EH   A   
+MAIN_LOOP. . . . .  C ADDR   0033H   A   
+P2 . . . . . . . .  D ADDR   00A0H   A   
+SKIP_LED . . . . .  C ADDR   0044H   A   
+TH1. . . . . . . .  D ADDR   008DH   A   
+TIMER1_ISR . . . .  C ADDR   0035H   A   
+TL1. . . . . . . .  D ADDR   008BH   A   
+TMOD . . . . . . .  D ADDR   0089H   A   
+TR1. . . . . . . .  B ADDR   0088H.6 A   
+
+
+REGISTER BANK(S) USED: 0 
+
+
+ASSEMBLY COMPLETE.  0 WARNING(S), 0 ERROR(S)

@@ -1,0 +1,71 @@
+A51 MACRO ASSEMBLER  CAU5                                                                 12/31/2025 08:12:46 PAGE     1
+
+
+MACRO ASSEMBLER A51 V8.2.7.0
+OBJECT MODULE PLACED IN .\Objects\cau5.obj
+ASSEMBLER INVOKED BY: C:\Keil_v5\C51\BIN\A51.EXE cau5.asm SET(SMALL) DEBUG PRINT(.\Listings\cau5.lst) OBJECT(.\Objects\c
+                      au5.obj) EP
+
+LOC  OBJ            LINE     SOURCE
+
+                       1     ; CHUONG TRINH NHAP NHAY LED P1.0 T=500ms DUNG TIMER 1
+                       2     ; Thach anh su dung: 12MHz => 1 chu ky may = 1us
+                       3     
+0000                   4         ORG 0000h
+0000 020030            5         LJMP MAIN
+                       6     
+0030                   7         ORG 0030h
+0030                   8     MAIN:
+                       9         ; Khoi tao ban dau
+0030 D290             10         SETB P1.0           ; Tat LED ban dau (neu LED noi Anode chung)
+                      11     
+0032                  12     LOOP:
+0032 B290             13         CPL P1.0            ; Dao trang thai LED tai chan P1.0
+0034 1138             14         ACALL DELAY_250MS   ; Goi ham tre 250ms
+0036 80FA             15         SJMP LOOP           ; Lap lai vong lap vo han
+                      16     
+                      17     ; --- Chuong trinh con Delay 250ms dung Timer 1 ---
+                      18     ; Su dung Timer 1 o Che do 1 (16-bit)
+                      19     ; De co 250ms, ta can lap 5 lan moi lan 50ms (5 * 50ms = 250ms)
+0038                  20     DELAY_250MS:
+0038 7F05             21         MOV R7, #5          ; Su dung R7 de lap 5 lan
+003A                  22     AGAIN:
+003A 758910           23         MOV TMOD, #10h      ; Timer 1, Che do 1 (16-bit)
+                      24         ; Nap gia tri cho 50ms (50000 xung): 65536 - 50000 = 15536 = 3CB0h
+003D 758D3C           25         MOV TH1, #3Ch
+0040 758BB0           26         MOV TL1, #0B0h
+0043 D28E             27         SETB TR1            ; Khoi dong Timer 1
+                      28     
+0045                  29     WAIT:
+0045 308FFD           30         JNB TF1, WAIT       ; Cho cho den khi Timer 1 tran (TF1=1)
+0048 C28E             31         CLR TR1             ; Dung Timer 1
+004A C28F             32         CLR TF1             ; Xoa co tran
+004C DFEC             33         DJNZ R7, AGAIN      ; Lap lai cho den khi du 5 lan (250ms)
+004E 22               34         RET
+                      35     
+                      36         END                 ; Ket thuc chuong trinh
+A51 MACRO ASSEMBLER  CAU5                                                                 12/31/2025 08:12:46 PAGE     2
+
+SYMBOL TABLE LISTING
+------ ----- -------
+
+
+N A M E             T Y P E  V A L U E   ATTRIBUTES
+
+AGAIN. . . . . . .  C ADDR   003AH   A   
+DELAY_250MS. . . .  C ADDR   0038H   A   
+LOOP . . . . . . .  C ADDR   0032H   A   
+MAIN . . . . . . .  C ADDR   0030H   A   
+P1 . . . . . . . .  D ADDR   0090H   A   
+TF1. . . . . . . .  B ADDR   0088H.7 A   
+TH1. . . . . . . .  D ADDR   008DH   A   
+TL1. . . . . . . .  D ADDR   008BH   A   
+TMOD . . . . . . .  D ADDR   0089H   A   
+TR1. . . . . . . .  B ADDR   0088H.6 A   
+WAIT . . . . . . .  C ADDR   0045H   A   
+
+
+REGISTER BANK(S) USED: 0 
+
+
+ASSEMBLY COMPLETE.  0 WARNING(S), 0 ERROR(S)

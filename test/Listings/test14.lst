@@ -1,0 +1,139 @@
+C51 COMPILER V9.60.0.0   TEST14                                                            12/18/2025 08:57:23 PAGE 1   
+
+
+C51 COMPILER V9.60.0.0, COMPILATION OF MODULE TEST14
+OBJECT MODULE PLACED IN .\Objects\test14.obj
+COMPILER INVOKED BY: C:\Keil_v5\C51\BIN\C51.EXE test14.c OPTIMIZE(8,SPEED) BROWSE DEBUG OBJECTEXTEND PRINT(.\Listings\te
+                    -st14.lst) TABS(2) OBJECT(.\Objects\test14.obj)
+
+line level    source
+
+   1          #include <REGX51.H>
+   2          #include <string.h>
+   3          
+   4          // Mã LED 7 do?n: 1, 2, 3, 4, H (index 4)
+   5          unsigned char seg_code[] = {0x06, 0x5B, 0x4F, 0x66, 0x76}; 
+   6          
+   7          unsigned char speed_lv = 0;       // 0-3 (tuong ?ng S1-S4)
+   8          unsigned int speed_vals[] = {800, 400, 200, 50}; 
+   9          bit display_mode = 0;             // 0: Tích luy, 1: Ðon di?m
+  10          bit system_run = 1;               // Tr?ng thái ch?y/d?ng
+  11          unsigned char step = 0;           // Bu?c hi?n t?i (0-7)
+  12          unsigned int ms_count = 0;
+  13          char rx_buf[10];
+  14          unsigned char rx_idx = 0;
+  15          
+  16          sbit BTN_ALARM = P3^4;
+  17          
+  18          // --- UART ---
+  19          void uart_init() {
+  20   1          SCON = 0x50; TMOD &= 0x0F; TMOD |= 0x20; 
+  21   1          TH1 = 0xFD; TR1 = 1; TI = 1;
+  22   1      }
+  23          
+  24          void send_str(char *s) {
+  25   1          while(*s) { while(!TI); TI = 0; SBUF = *s++; }
+  26   1      }
+  27          
+  28          void select_7seg(unsigned char pos) {
+  29   1          P2 = (P2 & 0xF0) | (pos << 1) | 0x01;
+  30   1      }
+  31          
+  32          // --- Ng?t Ngoài 0: Ð?i ch? d? LED (Tích luy / Ðon di?m) ---
+  33          void ext0_ISR(void) interrupt 0 {
+  34   1          display_mode = !display_mode;
+  35   1          send_str("Mode Switched\r\n");
+  36   1      }
+  37          
+  38          // --- Ng?t Ngoài 1: Ð?i t?c d? (INT1) ---
+  39          void ext1_ISR(void) interrupt 2 {
+  40   1          if (++speed_lv > 3) speed_lv = 0;
+  41   1          send_str("Speed Updated\r\n");
+  42   1      }
+  43          
+  44          // --- Ng?t Timer 0: Qu?n lý nh?p dây chuy?n ---
+  45          void timer0_ISR(void) interrupt 1 {
+  46   1          TH0 = 0xFC; TL0 = 0x18; // 1ms
+  47   1          
+  48   1          if (system_run) {
+  49   2              ms_count++;
+  50   2              if (ms_count >= speed_vals[speed_lv]) {
+  51   3                  ms_count = 0;
+  52   3                  if (++step > 7) step = 0;
+  53   3              }
+  54   2      
+C51 COMPILER V9.60.0.0   TEST14                                                            12/18/2025 08:57:23 PAGE 2   
+
+  55   2              // Hi?n th? LED don P1
+  56   2              if (display_mode == 0) 
+  57   2                  P1 = ~(0xFF >> (7 - step)); // Sáng tích luy (t? P1.0)
+  58   2              else 
+  59   2                  P1 = ~(1 << step);          // Sáng don di?m
+  60   2                  
+  61   2              // Hi?n th? 7 do?n
+  62   2              P0 = 0x00; 
+  63   2              select_7seg(1);
+  64   2              P0 = seg_code[speed_lv];
+  65   2          } else {
+  66   2              // Tr?ng thái STOP
+  67   2              P1 = 0xFF; // T?t h?t LED don
+  68   2              P0 = 0x00;
+  69   2              select_7seg(1);
+  70   2              P0 = seg_code[4]; // Hi?n ch? H
+  71   2          }
+  72   1      }
+  73          
+  74          // --- X? lý l?nh UART ph?c t?p ---
+  75          void handle_uart() {
+  76   1          if (strncmp(rx_buf, "set", 3) == 0) {
+  77   2              unsigned char val = rx_buf[4] - '1'; // L?y s? sau ch? 'set '
+  78   2              if (val <= 3) speed_lv = val;
+  79   2              system_run = 1;
+  80   2              send_str("Command Executed\r\n");
+  81   2          } else if (strcmp(rx_buf, "stop") == 0) {
+  82   2              system_run = 0;
+  83   2              send_str("System Halted\r\n");
+  84   2          }
+  85   1          memset(rx_buf, 0, 10); rx_idx = 0;
+  86   1      }
+  87          
+  88          void main(void) {
+  89   1          TMOD |= 0x01; ET0 = 1;
+  90   1          EX0 = 1; IT0 = 1; EX1 = 1; IT1 = 1;
+  91   1          uart_init();
+  92   1          EA = 1; TR0 = 1;
+  93   1      
+  94   1          while(1) {
+  95   2              // Nút Alarm (P3.4) - D?ng/Ch?y th? công
+  96   2              if (BTN_ALARM == 0) {
+  97   3                  unsigned int i; for(i=0; i<1000; i++);
+  98   3                  if (BTN_ALARM == 0) {
+  99   4                      system_run = !system_run;
+ 100   4                      while(BTN_ALARM == 0);
+ 101   4                  }
+ 102   3              }
+ 103   2      
+ 104   2              // Nh?n UART
+ 105   2              if (RI) {
+ 106   3                  char c = SBUF; RI = 0;
+ 107   3                  if (c == '\r' || c == '\n') handle_uart();
+ 108   3                  else if (rx_idx < 9) rx_buf[rx_idx++] = c;
+ 109   3              }
+ 110   2          }
+ 111   1      }
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =    538    ----
+   CONSTANT SIZE    =     76    ----
+C51 COMPILER V9.60.0.0   TEST14                                                            12/18/2025 08:57:23 PAGE 3   
+
+   XDATA SIZE       =   ----    ----
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =     28       6
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =      2    ----
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)

@@ -1,0 +1,221 @@
+A51 MACRO ASSEMBLER  BTCKNHAPNHAYLEDSAU3STIMER1                                           11/26/2025 22:50:33 PAGE     1
+
+
+MACRO ASSEMBLER A51 V8.2.7.0
+NO OBJECT MODULE REQUESTED
+ASSEMBLER INVOKED BY: C:\Keil_v5\C51\BIN\A51.EXE BTcknhapnhayledsau3stimer1.asm SET(SMALL) DEBUG PRINT(.\Listings\BTcknh
+                      apnhayledsau3stimer1.lst) OBJECT(.\Objects\BTcknhapnhayledsau3stimer1.obj) EP
+
+LOC  OBJ            LINE     SOURCE
+
+                       1     ;=============================================
+                       2     ; 8051 ASM: 2 LED + 2 7-segment + 4 button
+                       3     ;=============================================
+                       4     
+0000                   5                 ORG 0000H
+0000 020200            6                 LJMP MAIN
+                       7     
+                       8     ;---------------- VECTOR NGAT ------------------
+0003                   9                 ORG 0003H  ; INT0
+0003 02021F           10                 LJMP INT0_ISR
+0013                  11                 ORG 0013H  ; INT1
+0013 020225           12                 LJMP INT1_ISR
+0023                  13                 ORG 0023H  ; INT2
+0023 02022B           14                 LJMP INT2_ISR
+0033                  15                 ORG 0033H  ; INT3
+0033 020231           16                 LJMP INT3_ISR
+001B                  17                 ORG 001BH ; Timer1
+001B 020237           18                 LJMP TIMER1_ISR
+                      19     
+                      20     ;---------------- VAR ------------------------
+0030                  21                 ORG 0030H
+                      22     LED1_time   DS 1
+*** _________________________^
+*** ERROR #A9 IN 22 (BTcknhapnhayledsau3stimer1.asm, LINE 22): SYNTAX ERROR
+                      23     LED2_time   DS 1
+*** _________________________^
+*** ERROR #A9 IN 23 (BTcknhapnhayledsau3stimer1.asm, LINE 23): SYNTAX ERROR
+                      24     
+                      25     ;---------------- 7-SEG TABLE ------------------
+                      26     SEG_TABLE   ORG 0100H
+*** _________________________^
+*** ERROR #A9 IN 26 (BTcknhapnhayledsau3stimer1.asm, LINE 26): SYNTAX ERROR
+0030 3F065B4F         27                 DB 3FH,06H,5BH,4FH   ; 0,1,2,3
+                      28     
+                      29     ;---------------- MAIN ------------------------
+0200                  30                 ORG 0200H
+0200                  31     MAIN:
+0200 C2A0             32                 CLR P2.0
+0202 C2A1             33                 CLR P2.1
+0204 759000           34                 MOV P1,#00H
+                      35     
+                      36                 ; Timer1 mode1
+0207 758910           37                 MOV TMOD,#00010000B
+020A 758D3C           38                 MOV TH1,#3CH
+020D                  39                 MOV TL1,#B0H
+*** ______________________________________________^
+*** ERROR #A45 IN 39 (BTcknhapnhayledsau3stimer1.asm, LINE 39): UNDEFINED SYMBOL (PASS-2)
+                      40     
+                      41                 ; Enable interrupt EA=1, EX0-EX3=1, ET1=1
+0210 75A8EF           42                 MOV IE,#11101111B
+                      43     
+                      44                 ; Interrupt on falling edge
+0213 D288             45                 SETB IT0
+0215 D28A             46                 SETB IT1
+0217                  47                 SETB IT2
+*** __________________________________________^
+*** ERROR #A45 IN 47 (BTcknhapnhayledsau3stimer1.asm, LINE 47): UNDEFINED SYMBOL (PASS-2)
+A51 MACRO ASSEMBLER  BTCKNHAPNHAYLEDSAU3STIMER1                                           11/26/2025 22:50:33 PAGE     2
+
+0219                  48                 SETB IT3
+*** __________________________________________^
+*** ERROR #A45 IN 48 (BTcknhapnhayledsau3stimer1.asm, LINE 48): UNDEFINED SYMBOL (PASS-2)
+                      49     
+021B D28E             50                 SETB TR1
+                      51     
+021D                  52     MAIN_LOOP:
+021D 80FE             53                 SJMP MAIN_LOOP
+                      54     
+                      55     ;=============================================
+                      56     ; BUTTON INTERRUPT
+                      57     ;=============================================
+021F                  58     INT0_ISR:
+021F                  59                 MOV LED1_time,#30
+*** _________________________________________^
+*** ERROR #A45 IN 59 (BTcknhapnhayledsau3stimer1.asm, LINE 59): UNDEFINED SYMBOL (PASS-2)
+0222 D2A0             60                 SETB P2.0
+0224 32               61                 RETI
+                      62     
+0225                  63     INT1_ISR:
+0225                  64                 MOV LED1_time,#0
+*** _________________________________________^
+*** ERROR #A45 IN 64 (BTcknhapnhayledsau3stimer1.asm, LINE 64): UNDEFINED SYMBOL (PASS-2)
+0228 C2A0             65                 CLR P2.0
+022A 32               66                 RETI
+                      67     
+022B                  68     INT2_ISR:
+022B                  69                 MOV LED2_time,#30
+*** _________________________________________^
+*** ERROR #A45 IN 69 (BTcknhapnhayledsau3stimer1.asm, LINE 69): UNDEFINED SYMBOL (PASS-2)
+022E D2A1             70                 SETB P2.1
+0230 32               71                 RETI
+                      72     
+0231                  73     INT3_ISR:
+0231                  74                 MOV LED2_time,#0
+*** _________________________________________^
+*** ERROR #A45 IN 74 (BTcknhapnhayledsau3stimer1.asm, LINE 74): UNDEFINED SYMBOL (PASS-2)
+0234 C2A1             75                 CLR P2.1
+0236 32               76                 RETI
+                      77     
+                      78     ;=============================================
+                      79     ; TIMER1 ISR
+                      80     ;=============================================
+0237                  81     TIMER1_ISR:
+                      82                 ; reload timer 50ms
+0237 758D3C           83                 MOV TH1,#3CH
+023A                  84                 MOV TL1,#B0H
+*** ______________________________________________^
+*** ERROR #A45 IN 84 (BTcknhapnhayledsau3stimer1.asm, LINE 84): UNDEFINED SYMBOL (PASS-2)
+                      85     
+                      86                 ; LED1
+023D                  87                 MOV A,LED1_time
+*** ___________________________________________^
+*** ERROR #A45 IN 87 (BTcknhapnhayledsau3stimer1.asm, LINE 87): UNDEFINED SYMBOL (PASS-2)
+023F 6006             88                 JZ LED1_OFF
+0241                  89                 DEC LED1_time
+*** _________________________________________^
+*** ERROR #A45 IN 89 (BTcknhapnhayledsau3stimer1.asm, LINE 89): UNDEFINED SYMBOL (PASS-2)
+0243 D2A0             90                 SETB P2.0
+0245 8002             91                 SJMP LED1_DONE
+0247                  92     LED1_OFF:
+0247 C2A0             93                 CLR P2.0
+0249                  94     LED1_DONE:
+                      95     
+                      96                 ; LED2
+0249                  97                 MOV A,LED2_time
+A51 MACRO ASSEMBLER  BTCKNHAPNHAYLEDSAU3STIMER1                                           11/26/2025 22:50:33 PAGE     3
+
+*** ___________________________________________^
+*** ERROR #A45 IN 97 (BTcknhapnhayledsau3stimer1.asm, LINE 97): UNDEFINED SYMBOL (PASS-2)
+024B 6006             98                 JZ LED2_OFF
+024D                  99                 DEC LED2_time
+*** _________________________________________^
+*** ERROR #A45 IN 99 (BTcknhapnhayledsau3stimer1.asm, LINE 99): UNDEFINED SYMBOL (PASS-2)
+024F D2A1            100                 SETB P2.1
+0251 8002            101                 SJMP LED2_DONE
+0253                 102     LED2_OFF:
+0253 C2A1            103                 CLR P2.1
+0255                 104     LED2_DONE:
+                     105     
+                     106                 ; update 7-segment LED1
+0255 5158            107                 ACALL UPDATE_7SEG
+                     108     
+0257 32              109                 RETI
+                     110     
+                     111     ;=============================================
+                     112     ; UPDATE 7-SEGMENT
+                     113     ;=============================================
+0258                 114     UPDATE_7SEG:
+0258                 115                 MOV A,LED1_time
+*** ___________________________________________^
+*** ERROR #A45 IN 115 (BTcknhapnhayledsau3stimer1.asm, LINE 115): UNDEFINED SYMBOL (PASS-2)
+025A B40004          116                 CJNE A,#0,UPDATE1_NUM
+025D 7400            117                 MOV A,#0
+025F 8002            118                 SJMP UPDATE1_SHOW
+0261                 119     UPDATE1_NUM:
+0261                 120                 MOV A,LED1_time
+*** ___________________________________________^
+*** ERROR #A45 IN 120 (BTcknhapnhayledsau3stimer1.asm, LINE 120): UNDEFINED SYMBOL (PASS-2)
+0263                 121     UPDATE1_SHOW:
+0263 F8              122                 MOV R0,A
+0264                 123                 MOV DPTR,#SEG_TABLE
+*** _______________________________________________^
+*** ERROR #A45 IN 123 (BTcknhapnhayledsau3stimer1.asm, LINE 123): UNDEFINED SYMBOL (PASS-2)
+0267 93              124                 MOVC A,@A+DPTR
+0268 F590            125                 MOV P1,A
+026A 22              126                 RET
+                     127     
+                     128     END
+A51 MACRO ASSEMBLER  BTCKNHAPNHAYLEDSAU3STIMER1                                           11/26/2025 22:50:33 PAGE     4
+
+SYMBOL TABLE LISTING
+------ ----- -------
+
+
+N A M E             T Y P E  V A L U E   ATTRIBUTES
+
+B0H. . . . . . . .    ----   -----       
+IE . . . . . . . .  D ADDR   00A8H   A   
+INT0_ISR . . . . .  C ADDR   021FH   A   
+INT1_ISR . . . . .  C ADDR   0225H   A   
+INT2_ISR . . . . .  C ADDR   022BH   A   
+INT3_ISR . . . . .  C ADDR   0231H   A   
+IT0. . . . . . . .  B ADDR   0088H.0 A   
+IT1. . . . . . . .  B ADDR   0088H.2 A   
+IT2. . . . . . . .    ----   -----       
+IT3. . . . . . . .    ----   -----       
+LED1_DONE. . . . .  C ADDR   0249H   A   
+LED1_OFF . . . . .  C ADDR   0247H   A   
+LED1_TIME. . . . .    ----   -----       
+LED2_DONE. . . . .  C ADDR   0255H   A   
+LED2_OFF . . . . .  C ADDR   0253H   A   
+LED2_TIME. . . . .    ----   -----       
+MAIN . . . . . . .  C ADDR   0200H   A   
+MAIN_LOOP. . . . .  C ADDR   021DH   A   
+P1 . . . . . . . .  D ADDR   0090H   A   
+P2 . . . . . . . .  D ADDR   00A0H   A   
+SEG_TABLE. . . . .    ----   -----       
+TH1. . . . . . . .  D ADDR   008DH   A   
+TIMER1_ISR . . . .  C ADDR   0237H   A   
+TL1. . . . . . . .  D ADDR   008BH   A   
+TMOD . . . . . . .  D ADDR   0089H   A   
+TR1. . . . . . . .  B ADDR   0088H.6 A   
+UPDATE1_NUM. . . .  C ADDR   0261H   A   
+UPDATE1_SHOW . . .  C ADDR   0263H   A   
+UPDATE_7SEG. . . .  C ADDR   0258H   A   
+
+
+REGISTER BANK(S) USED: 0 
+
+
+ASSEMBLY COMPLETE.  0 WARNING(S), 18 ERROR(S)

@@ -1,0 +1,164 @@
+C51 COMPILER V9.60.0.0   TEST02                                                            12/17/2025 16:54:16 PAGE 1   
+
+
+C51 COMPILER V9.60.0.0, COMPILATION OF MODULE TEST02
+OBJECT MODULE PLACED IN .\Objects\test02.obj
+COMPILER INVOKED BY: C:\Keil_v5\C51\BIN\C51.EXE test02.c OPTIMIZE(8,SPEED) BROWSE DEBUG OBJECTEXTEND PRINT(.\Listings\te
+                    -st02.lst) TABS(2) OBJECT(.\Objects\test02.obj)
+
+line level    source
+
+   1          #include <REGX51.H>
+   2          
+   3          // M?ng mã LED 7 do?n (Cathode chung)
+   4          unsigned char seg_code[10] = {0x3F, 0x06, 0x5B, 0x4F, 0x66, 0x6D, 0x7D, 0x07, 0x7F, 0x6F};
+   5          
+   6          // M?ng di?u khi?n LED don (Active Low)
+   7          unsigned char led_pattern[10] = {
+   8              0xFF, // 0 LED sáng
+   9              0xFE, // 1 LED sáng
+  10              0xFC, // 2 LED sáng
+  11              0xF8, // 3 LED sáng
+  12              0xF0, // 4 LED sáng
+  13              0xE0, // 5 LED sáng
+  14              0xC0, // 6 LED sáng
+  15              0x80, // 7 LED sáng
+  16              0x00, // 8 LED sáng
+  17              0x00  // 9 LED sáng (h?t Port 1)
+  18          };
+  19          
+  20          // Bi?n di?u khi?n
+  21          unsigned char led_digit = 0;   // Giá tr? con s? hi?n th?
+  22          unsigned int ms_tick = 0;      // Bi?n d?m mili giây
+  23          bit is_running = 0;            // Tr?ng thái h? th?ng (1: dang d?m, 0: ch?)
+  24          bit blink_state = 1;           // Tr?ng thái nh?p nháy khi k?t thúc
+  25          
+  26          // --- HÀM CH?N V? TRÍ LED (74HC138) ---
+  27          void select_led(unsigned char index) {
+  28   1          unsigned char pos;
+  29   1          // Theo d? bài: S? 8 ? v? trí 8, S? 1 ? v? trí 1.
+  30   1          // N?u so d? quét ngu?c, dùng (8-index). N?u xuôi, dùng (index-1).
+  31   1          // ? dây dùng (index-1) d? index 1 ?ng v?i Y0 c?a 74138.
+  32   1          pos = (index > 0) ? (index - 1) : 0; 
+  33   1          P2 = (P2 & 0xF0) | (pos << 1) | 0x01; // P2.0 là E3 (Enable)
+  34   1      }
+  35          
+  36          // --- UART FUNCTIONS ---
+  37          void uart_init(void) {
+  38   1          SCON = 0x50; 
+  39   1          TMOD &= 0x0F; TMOD |= 0x20; 
+  40   1          TH1 = 0xFD; TL1 = 0xFD; // 9600 baud
+  41   1          TR1 = 1; TI = 1;
+  42   1      }
+  43          
+  44          void uart_send_string(char *str) {
+  45   1          while(*str) {
+  46   2              while(!TI); TI = 0;
+  47   2              SBUF = *str++;
+  48   2          }
+  49   1      }
+  50          
+  51          char uart_get_char(void) {
+  52   1          while(!RI); RI = 0;
+  53   1          return SBUF;
+  54   1      }
+C51 COMPILER V9.60.0.0   TEST02                                                            12/17/2025 16:54:16 PAGE 2   
+
+  55          
+  56          // --- TIMER 0 ISR (QUÉT LED M?I 1MS) ---
+  57          void timer0_ISR(void) interrupt 1 {
+  58   1          TH0 = 0xFC; TL0 = 0x18; // N?p l?i giá tr? 1ms
+  59   1          
+  60   1          // Tang bi?n d?m th?i gian n?u dang trong ch? d? ch?y
+  61   1          if (is_running) ms_tick++;
+  62   1      
+  63   1          // Quét LED 7 do?n
+  64   1          P0 = 0x00; // Ch?ng lem
+  65   1          if (blink_state) {
+  66   2              select_led(led_digit);
+  67   2              P0 = seg_code[led_digit];
+  68   2          }
+  69   1      }
+  70          
+  71          void timer0_init(void) {
+  72   1          TMOD |= 0x01;
+  73   1          TH0 = 0xFC; TL0 = 0x18;
+  74   1          ET0 = 1; EA = 1; TR0 = 1;
+  75   1      }
+  76          
+  77          // --- HÀM NH?P NHÁY KHI K?T THÚC ---
+  78          void alarm_blink() {
+  79   1          unsigned char i;
+  80   1          for(i = 0; i < 6; i++) { // 6 l?n d?o tr?ng thái = 3 l?n nháy
+  81   2              blink_state = !blink_state;
+  82   2              // Dùng vòng l?p delay nh? ch? cho hi?u ?ng k?t thúc
+  83   2              {
+  84   3                  unsigned int d;
+  85   3                  for(d = 0; d < 30000; d++); 
+  86   3              }
+  87   2          }
+  88   1          blink_state = 1; // Ð?m b?o cu?i cùng LED v?n hi?n
+  89   1      }
+  90          
+  91          // --- CHUONG TRÌNH CHÍNH ---
+  92          void main(void) {
+  93   1          unsigned char i;
+  94   1          timer0_init();
+  95   1          uart_init();
+  96   1          
+  97   1          // Kh?i t?o tr?ng thái Idle: hi?n s? 0 t?i v? trí 1
+  98   1          led_digit = 0;
+  99   1          P1 = 0xFF; // T?t h?t LED don
+ 100   1      
+ 101   1          uart_send_string("SYSTEM READY. SEND 1-9 TO START.\r\n");
+ 102   1      
+ 103   1          while(1) {
+ 104   2              // 1. CH? Ð? CH?: Nh?n l?nh t? UART
+ 105   2              if (RI && !is_running) {
+ 106   3                  char c = uart_get_char();
+ 107   3                  if (c > '0' && c <= '9') {
+ 108   4                      led_digit = c - '0';
+ 109   4                      P1 = led_pattern[led_digit];
+ 110   4                      is_running = 1;
+ 111   4                      ms_tick = 0;
+ 112   4                      uart_send_string("COUNTDOWN STARTED...\r\n");
+ 113   4                  } else {
+ 114   4                      uart_send_string("INVALID INPUT!\r\n");
+ 115   4                  }
+ 116   3              }
+C51 COMPILER V9.60.0.0   TEST02                                                            12/17/2025 16:54:16 PAGE 3   
+
+ 117   2      
+ 118   2              // 2. CH? Ð? CH?Y: X? lý d?m ngu?c 1 giây
+ 119   2              if (is_running && ms_tick >= 1000) {
+ 120   3                  ms_tick = 0; // Reset d?m ms
+ 121   3                  
+ 122   3                  if (led_digit > 0) {
+ 123   4                      led_digit--; // Gi?m giá tr?
+ 124   4                      P1 = led_pattern[led_digit]; // C?p nh?t LED don
+ 125   4                  }
+ 126   3      
+ 127   3                  // 3. K?T THÚC: Khi v? 0
+ 128   3                  if (led_digit == 0) {
+ 129   4                      is_running = 0;
+ 130   4                      uart_send_string("ALARM: FINISHED\r\n");
+ 131   4                      alarm_blink(); // Hi?u ?ng nh?p nháy
+ 132   4                  }
+ 133   3              }
+ 134   2          }
+ 135   1      }
+*** WARNING C280 IN LINE 93 OF test02.c: 'i': unreferenced local variable
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =    372    ----
+   CONSTANT SIZE    =     93    ----
+   XDATA SIZE       =   ----    ----
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =     23       7
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =      2    ----
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  1 WARNING(S),  0 ERROR(S)

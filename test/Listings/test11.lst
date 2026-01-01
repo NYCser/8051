@@ -1,0 +1,143 @@
+C51 COMPILER V9.60.0.0   TEST11                                                            12/18/2025 08:23:36 PAGE 1   
+
+
+C51 COMPILER V9.60.0.0, COMPILATION OF MODULE TEST11
+OBJECT MODULE PLACED IN .\Objects\test11.obj
+COMPILER INVOKED BY: C:\Keil_v5\C51\BIN\C51.EXE test11.c OPTIMIZE(8,SPEED) BROWSE DEBUG OBJECTEXTEND PRINT(.\Listings\te
+                    -st11.lst) TABS(2) OBJECT(.\Objects\test11.obj)
+
+line level    source
+
+   1          #include <REGX51.H>
+   2          
+   3          // Mã LED 7 do?n 0-9
+   4          unsigned char seg_code[] = {0x3F, 0x06, 0x5B, 0x4F, 0x66, 0x6D, 0x7D, 0x07, 0x7F, 0x6F};
+   5          
+   6          // C?u hình mã khóa bí m?t: 1 - 2 - 3 - 4
+   7          unsigned char secret_code[4] = {1, 2, 3, 4};
+   8          unsigned char user_input[4];
+   9          unsigned char input_idx = 0;   // V? trí s? dang nh?p (0-3)
+  10          unsigned char current_num = 0; // Con s? dang ch?n (0-9)
+  11          
+  12          bit is_unlocked = 0;
+  13          bit is_error = 0;
+  14          unsigned int timer_count = 0;
+  15          unsigned char blink_count = 0;
+  16          
+  17          sbit BTN_RESET = P3^4;
+  18          
+  19          // --- Hàm ch?n v? trí LED ---
+  20          void select_led(unsigned char pos) {
+  21   1          // pos 0-3 tuong ?ng v?i v? trí LED trên thanh
+  22   1          P2 = (P2 & 0xF0) | ((pos + 1) << 1) | 0x01;
+  23   1      }
+  24          
+  25          void uart_init() {
+  26   1          SCON = 0x50; TMOD &= 0x0F; TMOD |= 0x20; 
+  27   1          TH1 = 0xFD; TR1 = 1; TI = 1;
+  28   1      }
+  29          
+  30          void send_str(char *s) {
+  31   1          while(*s) { while(!TI); TI = 0; SBUF = *s++; }
+  32   1      }
+  33          
+  34          // --- Ng?t Ngoài 0: Ch?n s? (0-9) ---
+  35          void ext0_ISR(void) interrupt 0 {
+  36   1          if (++current_num > 9) current_num = 0;
+  37   1      }
+  38          
+  39          // --- Ng?t Ngoài 1: Xác nh?n s? (Enter) ---
+  40          void ext1_ISR(void) interrupt 2 {
+  41   1          if (input_idx < 4) {
+  42   2              user_input[input_idx] = current_num;
+  43   2              input_idx++;
+  44   2              current_num = 0; // Reset s? v? 0 cho v? trí ti?p theo
+  45   2              
+  46   2              if (input_idx == 4) { // Ðã nh?p d? 4 s?, ti?n hành ki?m tra
+  47   3                  unsigned char i;
+  48   3                  bit match = 1;
+  49   3                  for(i=0; i<4; i++) {
+  50   4                      if (user_input[i] != secret_code[i]) match = 0;
+  51   4                  }
+  52   3                  
+  53   3                  if (match) {
+  54   4                      is_unlocked = 1;
+C51 COMPILER V9.60.0.0   TEST11                                                            12/18/2025 08:23:36 PAGE 2   
+
+  55   4                      send_str("ACCESS GRANTED\r\n");
+  56   4                  } else {
+  57   4                      is_error = 1;
+  58   4                      blink_count = 0;
+  59   4                      send_str("WRONG CODE - TRY AGAIN\r\n");
+  60   4                  }
+  61   3              }
+  62   2          }
+  63   1      }
+  64          
+  65          // --- Ng?t Timer 0: Quét LED và Hi?u ?ng ---
+  66          void timer0_ISR(void) interrupt 1 {
+  67   1          TH0 = 0xFC; TL0 = 0x18;
+  68   1          timer_count++;
+  69   1      
+  70   1          // Hi?n th? LED 7 do?n: Hi?n s? dang ch?n t?i v? trí dang nh?p
+  71   1          P0 = 0x00;
+  72   1          if (input_idx < 4) {
+  73   2              select_led(input_idx);
+  74   2              P0 = seg_code[current_num];
+  75   2          }
+  76   1      
+  77   1          // Ði?u khi?n LED don Port 1
+  78   1          if (is_unlocked) {
+  79   2              P1 = 0x00; // Sáng h?t (Active Low)
+  80   2          } else if (is_error) {
+  81   2              if (timer_count % 200 == 0) { // Ch?p t?t m?i 200ms
+  82   3                  P1 = ~P1;
+  83   3                  if (++blink_count > 6) { is_error = 0; input_idx = 0; P1 = 0xFF; }
+  84   3              }
+  85   2          } else {
+  86   2              // Sáng s? lu?ng LED tuong ?ng v?i s? ký t? dã nh?p
+  87   2              unsigned char pattern = 0xFF;
+  88   2              unsigned char i;
+  89   2              for(i=0; i<input_idx; i++) pattern <<= 1;
+  90   2              P1 = pattern;
+  91   2          }
+  92   1      }
+  93          
+  94          void main(void) {
+  95   1          TMOD |= 0x01; ET0 = 1;
+  96   1          EX0 = 1; IT0 = 1; EX1 = 1; IT1 = 1;
+  97   1          uart_init();
+  98   1          EA = 1; TR0 = 1;
+  99   1      
+ 100   1          send_str("SYSTEM LOCKED. ENTER 4-DIGIT CODE.\r\n");
+ 101   1      
+ 102   1          while(1) {
+ 103   2              if (BTN_RESET == 0) {
+ 104   3                  unsigned int d;
+ 105   3                  for(d=0; d<1000; d++);
+ 106   3                  if (BTN_RESET == 0) {
+ 107   4                      input_idx = 0; current_num = 0;
+ 108   4                      is_unlocked = 0; is_error = 0;
+ 109   4                      P1 = 0xFF;
+ 110   4                      send_str("RESET DONE\r\n");
+ 111   4                      while(BTN_RESET == 0);
+ 112   4                  }
+ 113   3              }
+ 114   2          }
+ 115   1      }
+
+C51 COMPILER V9.60.0.0   TEST11                                                            12/18/2025 08:23:36 PAGE 3   
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =    471    ----
+   CONSTANT SIZE    =     92    ----
+   XDATA SIZE       =   ----    ----
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =     23       8
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =      2       1
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)

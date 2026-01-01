@@ -1,0 +1,89 @@
+C51 COMPILER V9.60.7.0   MAIN                                                              12/11/2025 01:23:24 PAGE 1   
+
+
+C51 COMPILER V9.60.7.0, COMPILATION OF MODULE MAIN
+OBJECT MODULE PLACED IN .\Objects\main.obj
+COMPILER INVOKED BY: C:\Users\minhn\AppData\Local\Keil_v5\C51\BIN\C51.EXE main.c OPTIMIZE(8,SPEED) BROWSE DEBUG OBJECTEX
+                    -TEND PRINT(.\Listings\main.lst) TABS(2) OBJECT(.\Objects\main.obj)
+
+line level    source
+
+   1          #include <REGX51.H>   // Led7seg definition
+   2          
+   3          #define SEGMENT_PORT P0   // Connect Led7seg
+   4          #define SELECT_PORT  P2   // Choosing Led7seg
+   5          
+   6          // Led7seg (Cathode chung)
+   7          unsigned char digit_patterns[] = {
+   8              0x3F, // 0
+   9              0x06, // 1
+  10              0x5B, // 2
+  11              0x4F, // 3
+  12              0x66, // 4
+  13              0x6D, // 5
+  14              0x7D, // 6
+  15              0x07, // 7
+  16              0x7F, // 8
+  17              0x6F  // 9
+  18          };
+  19          
+  20          // 8 values of led7seg
+  21          unsigned char led7seg[8] = {0,1,2,3,4,5,6,7};
+  22          unsigned char index = 0;
+  23          
+  24          void delay_ms(unsigned int ms) {
+  25   1          unsigned int i, j;
+  26   1          for (i = 0; i < ms; i++)
+  27   1              for (j = 0; j < 123; j++); // delay ~1ms
+  28   1      }
+  29          
+  30          void ISR_Timer0() interrupt 1 {
+  31   1          // Auto clear Timer0 flag (TF0)
+  32   1          TH0 = 0xF8;   // Reload for ~2ms overflow
+  33   1          TL0 = 0x30;
+  34   1      
+  35   1          // Update 1 LED
+  36   1          SELECT_PORT = (index << 2);
+  37   1          SEGMENT_PORT = digit_patterns[led7seg[index]];
+  38   1      
+  39   1          index++;
+  40   1          index &= 0x07;  // index = index % 8
+  41   1      }
+  42          
+  43          void setup_led7seg_timer0_2ms(void) {
+  44   1          SEGMENT_PORT = 0x00;
+  45   1          index = 0;
+  46   1      
+  47   1          TMOD = 0x01;  // Mode 1: 16-bit timer
+  48   1          TH0 = 0xF8;
+  49   1          TL0 = 0x30;
+  50   1      
+  51   1          IE  = 0x82;   // Enable global + Timer0 interrupt
+  52   1          TR0 = 1;      // Start Timer0
+  53   1      }
+  54          
+C51 COMPILER V9.60.7.0   MAIN                                                              12/11/2025 01:23:24 PAGE 2   
+
+  55          void main(void) {
+  56   1          setup_led7seg_timer0_2ms();
+  57   1      
+  58   1          while (1) {
+  59   2              led7seg[0]++;
+  60   2              led7seg[0] = (led7seg[0] < 10) ? led7seg[0] : 0;
+  61   2              delay_ms(300);
+  62   2          }
+  63   1      }
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =    128    ----
+   CONSTANT SIZE    =   ----    ----
+   XDATA SIZE       =   ----    ----
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =     19    ----
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =   ----    ----
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)

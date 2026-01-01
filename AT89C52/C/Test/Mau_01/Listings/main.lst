@@ -1,0 +1,556 @@
+C51 COMPILER V9.60.7.0   MAIN                                                              12/25/2025 01:24:28 PAGE 1   
+
+
+C51 COMPILER V9.60.7.0, COMPILATION OF MODULE MAIN
+OBJECT MODULE PLACED IN .\Objects\main.obj
+COMPILER INVOKED BY: C:\Users\minhn\AppData\Local\Keil_v5\C51\BIN\C51.EXE main.c OPTIMIZE(8,SPEED) BROWSE DEBUG OBJECTEX
+                    -TEND PRINT(.\Listings\main.lst) TABS(2) OBJECT(.\Objects\main.obj)
+
+line level    source
+
+   1          #include <REGX51.H>
+   2          #include <stdio.h>
+   3          #include <string.h>
+   4          #include <stdlib.h>
+   5          #include <ctype.h>
+   6          
+   7          /* ========== LED BEGIN ========== */
+   8          
+   9          #define LED_PORT P1
+  10          
+  11          sbit led_1 = P1^0;
+  12          sbit led_2 = P1^1;
+  13          sbit led_3 = P1^2;
+  14          
+  15          /* ========== LED END ============ */
+  16          
+  17          /* ========== BUTTON BEGIN ========== */
+  18          
+  19          sbit btn_a = P3^4;
+  20          sbit btn_b = P3^5;
+  21          sbit btn_c = P3^6;
+  22          sbit btn_d = P3^7;
+  23          
+  24          bit flag_btn_a = 0;
+  25          bit flag_btn_b = 0;
+  26          bit flag_btn_c = 0;
+  27          bit flag_btn_d = 0;
+  28          
+  29          void btn_polling_init(void);
+  30          void btn_polling_handle(void);
+  31          
+  32          void btn_a_handler(void);
+  33          void btn_b_handler(void);
+  34          void btn_c_handler(void);
+  35          void btn_d_handler(void);
+  36          
+  37          /* ========== BUTTON END ========== */
+  38          
+  39          /* ========== LED 7 SEG BEGIN ========== */
+  40          
+  41          #define SEGMENT_PORT P0
+  42          #define SELECT_PORT P2
+  43          
+  44          #define SO_LED_7_HIEN_THI 8
+  45          
+  46          unsigned char digit_patterns[] = {
+  47              0x3F, 0x06, 0x5B, 0x4F, 0x66, 
+  48              0x6D, 0x7D, 0x07, 0x7F, 0x6F, 0x00
+  49          };
+  50          
+  51          unsigned char gia_tri_hien_thi[SO_LED_7_HIEN_THI] = {
+  52            10, 10, 10, 10,
+  53            10, 10, 10, 10
+  54          };
+C51 COMPILER V9.60.7.0   MAIN                                                              12/25/2025 01:24:28 PAGE 2   
+
+  55          
+  56          unsigned int digit0;
+  57          unsigned char vi_tri_hien_thi = 0;
+  58          
+  59          void hien_thi_7_doan(unsigned char vi_tri, unsigned char so);
+  60          void cap_nhat_gia_tri(void);
+  61          void cap_nhat_7_doan(void);
+  62          
+  63          /* ========== LED 7 SEG END ========== */
+  64          
+  65          /* ========== UART BEGIN ========== */
+  66          
+  67          #define MAX_BUFFER 16
+  68          
+  69          volatile unsigned char recvData;
+  70          
+  71          volatile unsigned char buffer_index = 0;
+  72          
+  73          volatile char string_buffer[MAX_BUFFER];
+  74          
+  75          void UART_Init(void);
+  76          
+  77          void UART_EnableInterrupt(void);
+  78          
+  79          void UART_SendChar(char c);
+  80          
+  81          void UART_SendString(char *str);
+  82          
+  83          char UART_GetChar(void);
+  84          
+  85          void UART_GetString(char *buffer, unsigned int max_length, char end_char);
+  86          
+  87          volatile bit flag_rx;
+  88          
+  89          void uart_handler_rx(void);
+  90          
+  91          void uart_handler_tx(void);
+  92          
+  93          /* ========== UART END ========== */
+  94          
+  95          /* ======== CONTROL BEGIN ======= */
+  96          
+  97          bit flag_ctrl = 0;
+  98          
+  99          bit flag_retain = 0;
+ 100          
+ 101          bit flag_off_led = 0;
+ 102          
+ 103          unsigned int time_ms;
+ 104          
+ 105          unsigned int count_ms;
+ 106          
+ 107          /* ======== CONTROL END ========= */
+ 108          
+ 109          void isr_init(void);
+ 110          
+ 111          unsigned char dem_bit_0(unsigned char byte_value);
+ 112          
+ 113          /* ========== MAIN =================== */
+ 114          
+ 115          void main(void)
+ 116          {
+C51 COMPILER V9.60.7.0   MAIN                                                              12/25/2025 01:24:28 PAGE 3   
+
+ 117   1        LED_PORT = 0xFF;
+ 118   1        
+ 119   1        btn_polling_init();
+ 120   1        
+ 121   1        isr_init();
+ 122   1        
+ 123   1        UART_Init();
+ 124   1        UART_EnableInterrupt();
+ 125   1        
+ 126   1        
+ 127   1        while (1)
+ 128   1        {
+ 129   2          
+ 130   2          if (flag_ctrl)
+ 131   2          {
+ 132   3            LED_PORT = 0xFF;
+ 133   3          }
+ 134   2          else
+ 135   2          {
+ 136   3            btn_polling_handle();
+ 137   3          
+ 138   3            if(flag_btn_a)
+ 139   3            {
+ 140   4              flag_btn_a = 0;
+ 141   4              btn_a_handler();
+ 142   4              uart_handler_tx();
+ 143   4            }
+ 144   3          
+ 145   3            if(flag_btn_b)
+ 146   3            {
+ 147   4              flag_btn_b = 0;
+ 148   4              btn_b_handler();
+ 149   4              uart_handler_tx();
+ 150   4            }
+ 151   3          
+ 152   3            if(flag_btn_c)
+ 153   3            {
+ 154   4              flag_btn_c = 0;
+ 155   4              btn_c_handler();
+ 156   4              uart_handler_tx();
+ 157   4            }
+ 158   3          
+ 159   3            if(flag_btn_d)
+ 160   3            {
+ 161   4              flag_btn_d = 0;
+ 162   4              btn_d_handler();
+ 163   4              uart_handler_tx();
+ 164   4            }
+ 165   3            
+ 166   3            if(flag_off_led)
+ 167   3            {
+ 168   4              flag_off_led = 0;
+ 169   4              LED_PORT = 0xFF;
+ 170   4              
+ 171   4              // Send Menu
+ 172   4              uart_handler_tx();
+ 173   4            }
+ 174   3          }
+ 175   2          
+ 176   2          // UART Rx Handler
+ 177   2          if (flag_rx)
+ 178   2          {
+C51 COMPILER V9.60.7.0   MAIN                                                              12/25/2025 01:24:28 PAGE 4   
+
+ 179   3            flag_rx = 0;
+ 180   3            uart_handler_rx();
+ 181   3            if (flag_ctrl == 0)
+ 182   3            {
+ 183   4              if(flag_off_led)
+ 184   4              {
+ 185   5                // ...
+ 186   5              }
+ 187   4              else
+ 188   4              {
+ 189   5                uart_handler_tx();
+ 190   5              }
+ 191   4            }
+ 192   3            else
+ 193   3            {
+ 194   4              UART_SendString("Blocking\r\n");
+ 195   4            }
+ 196   3          }
+ 197   2        }
+ 198   1      }
+ 199          
+ 200          /* ============= INIT ================ */
+ 201          
+ 202          void isr_init(void)
+ 203          {
+ 204   1        // Init timer0_isr
+ 205   1        TMOD = 0x01;
+ 206   1        
+ 207   1        // 2ms
+ 208   1        TH0 = 0xF8;
+ 209   1        TL0 = 0x30;
+ 210   1        ET0 = 1;
+ 211   1        
+ 212   1        // Enable All 
+ 213   1        EA = 1;
+ 214   1        
+ 215   1        // Start timer
+ 216   1        TR0 = 1;
+ 217   1      }
+ 218          
+ 219          void timer0_isr(void) interrupt 1
+ 220          {
+ 221   1        // 2ms
+ 222   1        TH0 = 0xF8;
+ 223   1        TL0 = 0x30;
+ 224   1        
+ 225   1        cap_nhat_gia_tri();
+ 226   1        cap_nhat_7_doan();
+ 227   1        
+ 228   1        if (flag_retain)
+ 229   1        {
+ 230   2          count_ms++;
+ 231   2        
+ 232   2          if (count_ms >= (time_ms/2))
+ 233   2          {
+ 234   3            count_ms = 0;
+ 235   3            
+ 236   3            flag_retain = 0;
+ 237   3            flag_off_led = 1;
+ 238   3          }
+ 239   2        }
+ 240   1      
+C51 COMPILER V9.60.7.0   MAIN                                                              12/25/2025 01:24:28 PAGE 5   
+
+ 241   1      }
+ 242          
+ 243          /* ========== BUTTON FUNCTIONS ========== */
+ 244          
+ 245          void btn_polling_init(void)
+ 246          {
+ 247   1        btn_a = 1;
+ 248   1        btn_b = 1;
+ 249   1        btn_c = 1;
+ 250   1        btn_d = 1;
+ 251   1      }
+ 252          
+ 253          void btn_polling_handle(void)
+ 254          {
+ 255   1        if (btn_a == 0)
+ 256   1        {
+ 257   2          flag_btn_a = 1;
+ 258   2          while(btn_a == 0);
+ 259   2        }
+ 260   1      
+ 261   1        if (btn_b == 0)
+ 262   1        {
+ 263   2          flag_btn_b = 1;
+ 264   2          while(btn_b == 0);
+ 265   2        }
+ 266   1      
+ 267   1        if (btn_c == 0)
+ 268   1        {
+ 269   2          flag_btn_c = 1;
+ 270   2          while(btn_c == 0);
+ 271   2        }
+ 272   1      
+ 273   1        if (btn_d == 0)
+ 274   1        {
+ 275   2          flag_btn_d = 1;
+ 276   2          while(btn_d == 0);
+ 277   2        }
+ 278   1      }
+ 279          
+ 280          void btn_a_handler(void)
+ 281          {
+ 282   1        led_1 = !led_1;
+ 283   1      }
+ 284          
+ 285          void btn_b_handler(void)
+ 286          {
+ 287   1        led_2 = !led_2;
+ 288   1      }
+ 289          
+ 290          void btn_c_handler(void)
+ 291          {
+ 292   1        led_3 = 0;
+ 293   1      }
+ 294          
+ 295          void btn_d_handler(void)
+ 296          {
+ 297   1        led_3 = 1;
+ 298   1      }
+ 299          
+ 300          /* ========== LED 7 SEGMENT FUNCTIONS ========== */
+ 301          
+ 302          void hien_thi_7_doan(unsigned char vi_tri, unsigned char so)
+C51 COMPILER V9.60.7.0   MAIN                                                              12/25/2025 01:24:28 PAGE 6   
+
+ 303          {
+ 304   1        SELECT_PORT = (SELECT_PORT & 0xE3) | (vi_tri << 2);
+ 305   1        SEGMENT_PORT = digit_patterns[so];
+ 306   1      }
+ 307          
+ 308          void cap_nhat_gia_tri(void)
+ 309          {
+ 310   1        digit0 = dem_bit_0(LED_PORT); 
+ 311   1        
+ 312   1        gia_tri_hien_thi[7] = digit0;
+ 313   1        gia_tri_hien_thi[6] = !led_1;
+ 314   1        gia_tri_hien_thi[5] = !led_2;
+ 315   1        gia_tri_hien_thi[4] = !led_3;
+ 316   1      }
+ 317          
+ 318          void cap_nhat_7_doan(void)
+ 319          {
+ 320   1        hien_thi_7_doan(vi_tri_hien_thi, gia_tri_hien_thi[vi_tri_hien_thi]);
+ 321   1        
+ 322   1        vi_tri_hien_thi++;
+ 323   1        
+ 324   1        if (vi_tri_hien_thi >= SO_LED_7_HIEN_THI)
+ 325   1        {
+ 326   2          vi_tri_hien_thi = 0;
+ 327   2        }
+ 328   1      }
+ 329          
+ 330          /* ========== UART FUNCTIONS ========== */
+ 331          
+ 332          void uart_handler_tx(void)
+ 333          {
+ 334   1        char tmp_buffer[20];
+ 335   1        UART_SendString("==== Menu ====\r\n");
+ 336   1        
+ 337   1        // Led 0
+ 338   1        sprintf(tmp_buffer, "Led 1: %s\r\n", led_1 == 0 ? "on" : "off");
+ 339   1        UART_SendString(tmp_buffer);
+ 340   1        
+ 341   1        // Led 1
+ 342   1        sprintf(tmp_buffer, "Led 2: %s\r\n", led_2 == 0 ? "on" : "off");
+ 343   1        UART_SendString(tmp_buffer);
+ 344   1        
+ 345   1        // Led 2
+ 346   1        sprintf(tmp_buffer, "Led 3: %s\r\n", led_3 == 0 ? "on" : "off");
+ 347   1        UART_SendString(tmp_buffer);
+ 348   1      }
+ 349          
+ 350          void uart_handler_rx(void)
+ 351          {
+ 352   1        // Next buffer
+ 353   1        if (strlen(string_buffer) == 0)
+ 354   1        {
+ 355   2          return;
+ 356   2        }
+ 357   1        
+ 358   1        if (string_buffer[0] == 'T' && strlen(string_buffer) > 2 && isdigit(string_buffer[1]))
+ 359   1        {
+ 360   2          time_ms = atoi(string_buffer + 1);
+ 361   2          flag_retain = 1;
+ 362   2        }
+ 363   1        
+ 364   1        if(strcmp(string_buffer, "T1") == 0)
+C51 COMPILER V9.60.7.0   MAIN                                                              12/25/2025 01:24:28 PAGE 7   
+
+ 365   1        {
+ 366   2          flag_ctrl = 0;
+ 367   2        }
+ 368   1        
+ 369   1        if (strcmp(string_buffer, "T0") == 0)
+ 370   1        {
+ 371   2          flag_ctrl = 1;
+ 372   2        }
+ 373   1        
+ 374   1        // Control Led
+ 375   1        if (flag_ctrl == 0)
+ 376   1        {
+ 377   2            if (strcmp(string_buffer, "On1") == 0)
+ 378   2          {
+ 379   3            led_1 = 0;
+ 380   3          }
+ 381   2          if (strcmp(string_buffer, "Off1") == 0)
+ 382   2          {
+ 383   3            led_1 = 1;
+ 384   3          }
+ 385   2        
+ 386   2          if (strcmp(string_buffer, "On2") == 0)
+ 387   2          {
+ 388   3            led_2 = 0;
+ 389   3          }
+ 390   2          if (strcmp(string_buffer, "Off2") == 0)
+ 391   2          {
+ 392   3            led_2 = 1;
+ 393   3          }
+ 394   2        
+ 395   2          if (strcmp(string_buffer, "On3") == 0)
+ 396   2          {
+ 397   3            led_3 = 0;
+ 398   3          }
+ 399   2          if (strcmp(string_buffer, "Off3") == 0)
+ 400   2          {
+ 401   3            led_3 = 1;
+ 402   3          }
+ 403   2        }
+ 404   1      }
+ 405          
+ 406          void UART_ISR(void) interrupt 4
+ 407          {
+ 408   1        if (RI)
+ 409   1        {
+ 410   2          RI = 0;
+ 411   2          recvData = SBUF;
+ 412   2              
+ 413   2          if (recvData == '\n' || recvData == '\r')
+ 414   2          {
+ 415   3            string_buffer[buffer_index] = '\0';
+ 416   3            flag_rx = 1;
+ 417   3            buffer_index = 0;
+ 418   3          }
+ 419   2          else if (buffer_index < MAX_BUFFER - 1)
+ 420   2          {
+ 421   3            string_buffer[buffer_index++] = recvData;
+ 422   3          }
+ 423   2          else
+ 424   2          {
+ 425   3            buffer_index = 0;
+ 426   3            string_buffer[0] = '\0';
+C51 COMPILER V9.60.7.0   MAIN                                                              12/25/2025 01:24:28 PAGE 8   
+
+ 427   3          }
+ 428   2        }
+ 429   1      }
+ 430          
+ 431          void UART_Init(void)
+ 432          {
+ 433   1        SCON = 0x50;
+ 434   1          
+ 435   1        TMOD &= 0x0F;
+ 436   1        TMOD |= 0x20;
+ 437   1          
+ 438   1        TH1 = 0xFD;
+ 439   1        TL1 = 0xFD;
+ 440   1        TR1 = 1;
+ 441   1          
+ 442   1        TI = 1;
+ 443   1          
+ 444   1        flag_rx = 0;
+ 445   1      }
+ 446          
+ 447          void UART_EnableInterrupt(void)
+ 448          {
+ 449   1        ES = 1;
+ 450   1        EA = 1;
+ 451   1      }
+ 452          
+ 453          void UART_SendChar(char c)
+ 454          {
+ 455   1        while (!TI);
+ 456   1        TI = 0;
+ 457   1        SBUF = c;
+ 458   1      }
+ 459          
+ 460          void UART_SendString(char *str)
+ 461          {
+ 462   1        while (*str)
+ 463   1        {
+ 464   2          UART_SendChar(*str);
+ 465   2          str++;
+ 466   2        }
+ 467   1      }
+ 468          
+ 469          char UART_GetChar(void)
+ 470          {
+ 471   1        while (!RI);
+ 472   1        RI = 0;
+ 473   1        return SBUF;
+ 474   1      }
+ 475          
+ 476          void UART_GetString(char *buffer, unsigned int max_length, char end_char)
+ 477          {
+ 478   1        unsigned int i = 0;
+ 479   1        char c;
+ 480   1          
+ 481   1        do
+ 482   1        {
+ 483   2          c = UART_GetChar();
+ 484   2          if (c == end_char) 
+ 485   2          {
+ 486   3            buffer[i] = '\0';
+ 487   3            break;
+ 488   3          } 
+C51 COMPILER V9.60.7.0   MAIN                                                              12/25/2025 01:24:28 PAGE 9   
+
+ 489   2          else 
+ 490   2          {
+ 491   3            buffer[i++] = c;
+ 492   3          }
+ 493   2        } while (i < max_length - 1);
+ 494   1          
+ 495   1        if (i == max_length - 1) 
+ 496   1        {
+ 497   2          buffer[i] = '\0';
+ 498   2        }
+ 499   1      }
+ 500          
+ 501          /* ========== HELPER FUNCTIONS ========== */
+ 502          
+ 503          unsigned char dem_bit_0(unsigned char byte_value)
+ 504          {
+ 505   1        unsigned char count = 0;
+ 506   1          
+ 507   1        //byte_value &= 0xE3;  // 0xE3 = 1110 0011
+ 508   1        
+ 509   1        while (byte_value)
+ 510   1        {
+ 511   2          byte_value &= (byte_value - 1);  
+ 512   2          count++;
+ 513   2        }
+ 514   1          
+ 515   1        return (8 - count);
+ 516   1      }
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =   1027    ----
+   CONSTANT SIZE    =    104    ----
+   XDATA SIZE       =   ----    ----
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =     44      27
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =      8    ----
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)

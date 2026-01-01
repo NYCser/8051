@@ -1,0 +1,207 @@
+BL51 BANKED LINKER/LOCATER V6.22.2.0                                                    11/27/2025  16:04:47  PAGE 1
+
+
+BL51 BANKED LINKER/LOCATER V6.22.2.0, INVOKED BY:
+C:\KEIL_V5\C51\BIN\BL51.EXE .\Objects\bai11.obj, .\Objects\interrupt.obj, .\Objects\timer.obj TO .\Objects\BAI11 PRINT (
+>> .\Listings\BAI11.m51)
+
+
+MEMORY MODEL: SMALL
+
+
+INPUT MODULES INCLUDED:
+  .\Objects\bai11.obj (BAI11)
+  .\Objects\interrupt.obj (INTERRUPT)
+  .\Objects\timer.obj (TIMER)
+  C:\KEIL_V5\C51\LIB\C51S.LIB (?C_STARTUP)
+
+
+LINK MAP OF MODULE:  .\Objects\BAI11 (BAI11)
+
+
+            TYPE    BASE      LENGTH    RELOCATION   SEGMENT NAME
+            -----------------------------------------------------
+
+            * * * * * * *   D A T A   M E M O R Y   * * * * * * *
+            REG     0000H     0008H     ABSOLUTE     "REG BANK 0"
+            IDATA   0008H     0001H     UNIT         ?STACK
+
+            * * * * * * *   C O D E   M E M O R Y   * * * * * * *
+            CODE    0000H     0003H     ABSOLUTE     
+            CODE    0003H     0003H     ABSOLUTE     
+                    0006H     0005H                  *** GAP ***
+            CODE    000BH     0003H     ABSOLUTE     
+                    000EH     07F2H                  *** GAP ***
+            CODE    0800H     0011H     UNIT         ?PR?MAIN?INTERRUPT
+            CODE    0811H     000FH     UNIT         ?PR?TIMER0_200US?TIMER
+            CODE    0820H     000CH     UNIT         ?PR?MAIN?BAI11
+            CODE    082CH     000CH     UNIT         ?C_C51STARTUP
+            CODE    0838H     0007H     UNIT         ?PR?SETUPINT_INT0?INTERRUPT
+            CODE    083FH     0007H     UNIT         ?PR?MAIN?TIMER
+            CODE    0846H     0003H     UNIT         ?PR?INT0_HANDLE?INTERRUPT
+            CODE    0849H     0003H     UNIT         ?PR?ISR_TIMER?TIMER
+
+
+
+OVERLAY MAP OF MODULE:   .\Objects\BAI11 (BAI11)
+
+
+SEGMENT
+  +--> CALLED SEGMENT
+---------------------
+?C_C51STARTUP
+  +--> ?PR?MAIN?BAI11
+
+
+
+UNRESOLVED EXTERNAL SYMBOLS:
+   SETUPINT_INT
+
+
+
+BL51 BANKED LINKER/LOCATER V6.22.2.0                                                  11/27/2025  16:04:47  PAGE 2
+
+
+IGNORED SYMBOLS:
+   MAIN
+
+
+
+SYMBOL TABLE OF MODULE:  .\Objects\BAI11 (BAI11)
+
+  VALUE           TYPE          NAME
+  ----------------------------------
+
+  -------         MODULE        BAI11
+  C:0000H         SYMBOL        _ICE_DUMMY_
+  D:00B0H         PUBLIC        P3
+  B:00B0H.4       PUBLIC        led01
+  C:0820H         PUBLIC        main
+  B:00B0H.3       PUBLIC        btn01
+  -------         PROC          MAIN
+  C:0820H         LINE#         8
+  C:0820H         LINE#         9
+  C:0820H         LINE#         10
+  C:0822H         LINE#         12
+  C:0822H         LINE#         13
+  C:0822H         LINE#         14
+  C:0825H         LINE#         15
+  C:0827H         LINE#         16
+  -------         ENDPROC       MAIN
+  -------         ENDMOD        BAI11
+
+  -------         MODULE        INTERRUPT
+  C:0000H         SYMBOL        _ICE_DUMMY_
+  D:0090H         PUBLIC        P1
+  D:00B0H         PUBLIC        P3
+  B:00A8H.7       PUBLIC        EA
+  B:0090H.1       PUBLIC        led01
+  C:0800H         PUBLIC        main
+  B:00B0H.2       PUBLIC        btn01
+  C:0846H         PUBLIC        INT0_HANDLE
+  C:0838H         PUBLIC        setupInt_int0
+  B:00A8H.0       PUBLIC        EX0
+  B:0088H.0       PUBLIC        IT0
+  -------         PROC          SETUPINT_INT0
+  C:0838H         LINE#         6
+  C:0838H         LINE#         7
+  C:0838H         LINE#         8
+  C:083AH         LINE#         9
+  C:083CH         LINE#         10
+  C:083EH         LINE#         11
+  -------         ENDPROC       SETUPINT_INT0
+  -------         PROC          INT0_HANDLE
+  C:0846H         LINE#         13
+  C:0846H         LINE#         15
+  C:0848H         LINE#         16
+  -------         ENDPROC       INT0_HANDLE
+  -------         PROC          MAIN
+  C:0800H         LINE#         17
+  C:0800H         LINE#         18
+  C:0800H         LINE#         19
+BL51 BANKED LINKER/LOCATER V6.22.2.0                                                  11/27/2025  16:04:47  PAGE 3
+
+
+  C:0802H         LINE#         20
+  C:0804H         LINE#         22
+  C:0807H         LINE#         24
+  C:0807H         LINE#         25
+  C:0807H         LINE#         26
+  C:080AH         LINE#         27
+  C:080CH         LINE#         28
+  -------         ENDPROC       MAIN
+  -------         ENDMOD        INTERRUPT
+
+  -------         MODULE        TIMER
+  C:0000H         SYMBOL        _ICE_DUMMY_
+  D:0090H         PUBLIC        P1
+  D:00A8H         PUBLIC        IE
+  C:083FH         PUBLIC        main
+  C:0811H         PUBLIC        timer0_200us
+  D:0089H         PUBLIC        TMOD
+  B:0090H.1       PUBLIC        led
+  D:008CH         PUBLIC        TH0
+  D:008AH         PUBLIC        TL0
+  C:0849H         PUBLIC        ISR_Timer
+  B:0088H.4       PUBLIC        TR0
+  -------         PROC          ISR_TIMER
+  C:0849H         LINE#         6
+  C:0849H         LINE#         9
+  C:084BH         LINE#         10
+  -------         ENDPROC       ISR_TIMER
+  -------         PROC          TIMER0_200US
+  C:0811H         LINE#         12
+  C:0811H         LINE#         13
+  C:0811H         LINE#         14
+  C:0814H         LINE#         15
+  C:0817H         LINE#         16
+  C:081AH         LINE#         17
+  C:081DH         LINE#         18
+  C:081FH         LINE#         19
+  -------         ENDPROC       TIMER0_200US
+  -------         PROC          MAIN
+  C:083FH         LINE#         21
+  C:083FH         LINE#         22
+  C:083FH         LINE#         24
+  C:0841H         LINE#         25
+  C:0844H         LINE#         26
+  C:0844H         LINE#         27
+  C:0844H         LINE#         28
+  -------         ENDPROC       MAIN
+  -------         ENDMOD        TIMER
+
+*** ERROR L104: MULTIPLE PUBLIC DEFINITIONS
+    SYMBOL:  MAIN
+    MODULE:  .\Objects\interrupt.obj (INTERRUPT)
+
+*** ERROR L104: MULTIPLE PUBLIC DEFINITIONS
+    SYMBOL:  MAIN
+    MODULE:  .\Objects\timer.obj (TIMER)
+
+*** WARNING L16: UNCALLED SEGMENT, IGNORED FOR OVERLAY PROCESS
+BL51 BANKED LINKER/LOCATER V6.22.2.0                                                  11/27/2025  16:04:47  PAGE 4
+
+
+    SEGMENT: ?PR?SETUPINT_INT0?INTERRUPT
+
+*** WARNING L16: UNCALLED SEGMENT, IGNORED FOR OVERLAY PROCESS
+    SEGMENT: ?PR?MAIN?INTERRUPT
+
+*** WARNING L16: UNCALLED SEGMENT, IGNORED FOR OVERLAY PROCESS
+    SEGMENT: ?PR?MAIN?TIMER
+
+*** WARNING L1: UNRESOLVED EXTERNAL SYMBOL
+    SYMBOL:  SETUPINT_INT
+    MODULE:  .\Objects\interrupt.obj (INTERRUPT)
+
+*** WARNING L2: REFERENCE MADE TO UNRESOLVED EXTERNAL
+    SYMBOL:  SETUPINT_INT
+    MODULE:  .\Objects\interrupt.obj (INTERRUPT)
+    ADDRESS: 0805H
+
+******************************************************************************
+* RESTRICTED VERSION WITH 0800H BYTE CODE SIZE LIMIT; USED: 0046H BYTE ( 3%) *
+******************************************************************************
+
+Program Size: data=9.0 xdata=0 code=85
+LINK/LOCATE RUN COMPLETE.  5 WARNING(S),  2 ERROR(S)

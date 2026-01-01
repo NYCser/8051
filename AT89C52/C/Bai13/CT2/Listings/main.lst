@@ -1,0 +1,86 @@
+C51 COMPILER V9.60.0.0   MAIN                                                              12/31/2025 13:28:54 PAGE 1   
+
+
+C51 COMPILER V9.60.0.0, COMPILATION OF MODULE MAIN
+OBJECT MODULE PLACED IN .\Objects\main.obj
+COMPILER INVOKED BY: C:\Keil_v5\C51\BIN\C51.EXE main.c OPTIMIZE(8,SPEED) BROWSE DEBUG OBJECTEXTEND PRINT(.\Listings\main
+                    -.lst) TABS(2) OBJECT(.\Objects\main.obj)
+
+line level    source
+
+   1          #include <REGX51.H>
+   2          
+   3          sbit LED = P2^0; 
+   4          
+   5          volatile bit flag = 0; 
+   6          volatile unsigned char recvData; 
+   7          
+   8          // Khoi tao UART mode 1, baudrate 9600 (Quartz 11.0592MHz)
+   9          void UART_Init(void) {
+  10   1          SCON = 0x50;    // Mode 1: 8-bit UART, cho phep nhan (REN=1)
+  11   1          TMOD &= 0x0F;   // Xoa bit Timer 1
+  12   1          TMOD |= 0x20;   // Timer 1: Mode 2 (8-bit Auto Reload)
+  13   1          TH1 = 0xFD;     // Baudrate 9600
+  14   1          TR1 = 1;        // Bat Timer 1
+  15   1          TI = 0;         // San sang gui
+  16   1      }
+  17          
+  18          void UART_SendChar(char c) {
+  19   1          SBUF = c;       // Ghi du lieu vao buffer
+  20   1          while (TI == 0); // Doi cho den khi gui xong
+  21   1          TI = 0;         // Xoa co TI
+  22   1      }
+  23          
+  24          void UART_SendString(char *str) {
+  25   1          while (*str) { 
+  26   2              UART_SendChar(*str); 
+  27   2              str++; 
+  28   2          }
+  29   1      }
+  30          
+  31          void UART_EnableInterrupt(void) {
+  32   1          ES = 1; // Cho phep ngat UART
+  33   1          EA = 1; // Cho phep ngat toan cuc
+  34   1      }
+  35          
+  36          void UART_ISR(void) interrupt 4 {
+  37   1          if (RI) { 
+  38   2              RI = 0;         // Xoa co nhan
+  39   2              recvData = SBUF; // Lay du lieu tu buffer
+  40   2              flag = 1;       // Bat co bao da nhan du lieu
+  41   2          }
+  42   1      }
+  43          
+  44          void main(void) {
+  45   1          LED = 1;        // Mac dinh tat LED (logic duong)
+  46   1          UART_Init(); 
+  47   1          UART_EnableInterrupt();
+  48   1          
+  49   1          while(1) {
+  50   2              if(flag == 1) {
+  51   3                  if(recvData == '1') {
+  52   4                      LED = 0; // Sang LED
+  53   4                  } else {
+  54   4                      LED = 1; // Tat LED
+C51 COMPILER V9.60.0.0   MAIN                                                              12/31/2025 13:28:54 PAGE 2   
+
+  55   4                  }
+  56   3                  UART_SendString("\rOK\r\n"); // Phan hoi lai Terminal
+  57   3                  flag = 0; // Xoa co flag sau khi xu ly xong
+  58   3              }
+  59   2          }
+  60   1      }
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =     95    ----
+   CONSTANT SIZE    =      6    ----
+   XDATA SIZE       =   ----    ----
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =      1    ----
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =      1    ----
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)

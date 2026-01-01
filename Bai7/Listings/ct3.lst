@@ -1,0 +1,49 @@
+A51 MACRO ASSEMBLER  CT3                                                                  12/30/2025 23:47:57 PAGE     1
+
+
+MACRO ASSEMBLER A51 V8.2.7.0
+OBJECT MODULE PLACED IN .\Objects\ct3.obj
+ASSEMBLER INVOKED BY: C:\Keil_v5\C51\BIN\A51.EXE ct3.asm SET(SMALL) DEBUG PRINT(.\Listings\ct3.lst) OBJECT(.\Objects\ct3
+                      .obj) EP
+
+LOC  OBJ            LINE     SOURCE
+
+0000                   1             ORG 0000H           ; Dia chi bat dau chuong trinh
+                       2     
+0000 753005            3         MOV 30H, #05H       ; Nap gia tri bat dau (n=5) vao o nho 30H
+                       4         
+                       5         ; --- KHOI TAO ---
+0003 A930              6         MOV R1, 30H         ; Dung R1 lam bien dem vong lap (R1 = 5)
+0005 7A00              7         MOV R2, #00H        ; Dung R2 de luu tru tong tich luy (R2 = 0)
+0007 E4                8         CLR A               ; Xoa thanh ghi A ve 0
+                       9     
+0008                  10     LOOP: 
+0008 E9               11         MOV A, R1           ; Dua gia tri bien dem vao A
+0009 2A               12         ADD A, R2           ; Cong gia tri tich luy hien tai vao A
+000A FA               13         MOV R2, A           ; Cap nhat lai tong vao R2
+000B D9FB             14         DJNZ R1, LOOP       ; Giam R1 di 1, neu R1 khac 0 thi quay lai LOOP
+                      15         
+                      16         ; --- SAU KHI CONG XONG (Ket qua R2 = 0Fh hoac 15 thap phan) ---
+                      17         
+000D 8A40             18         MOV 40H, R2         ; Luu ket qua cuoi cung vao o nho 40H
+000F 8A90             19         MOV P1, R2          ; Xuat ket qua ra Port 1 de hien thi LED
+                      20     
+0011 80FE             21         JMP $               ; Dung chuong trinh tai day
+                      22             
+                      23         END                 ; Ket thuc tap ma nguon
+A51 MACRO ASSEMBLER  CT3                                                                  12/30/2025 23:47:57 PAGE     2
+
+SYMBOL TABLE LISTING
+------ ----- -------
+
+
+N A M E             T Y P E  V A L U E   ATTRIBUTES
+
+LOOP . . . . . . .  C ADDR   0008H   A   
+P1 . . . . . . . .  D ADDR   0090H   A   
+
+
+REGISTER BANK(S) USED: 0 
+
+
+ASSEMBLY COMPLETE.  0 WARNING(S), 0 ERROR(S)

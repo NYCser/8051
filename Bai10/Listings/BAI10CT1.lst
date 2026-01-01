@@ -1,0 +1,53 @@
+A51 MACRO ASSEMBLER  BAI10CT1                                                             11/20/2025 14:12:17 PAGE     1
+
+
+MACRO ASSEMBLER A51 V8.2.7.0
+OBJECT MODULE PLACED IN .\Objects\BAI10CT1.obj
+ASSEMBLER INVOKED BY: C:\Keil_v5\C51\BIN\A51.EXE BAI10CT1.asm SET(SMALL) DEBUG PRINT(.\Listings\BAI10CT1.lst) OBJECT(.\O
+                      bjects\BAI10CT1.obj) EP
+
+LOC  OBJ            LINE     SOURCE
+
+0000                   1     ORG 0000H
+0000 802E              2             JMP MAIN
+                       3             
+0003                   4     ORG 0003H
+0003 8035              5             JMP INT0_ISR
+                       6             
+0030                   7     ORG 0030H
+0030                   8     MAIN:
+0030 D288              9             SETB IT0
+0032 D2A8             10             SETB EX0
+0034 D2AF             11             SETB  EA
+                      12             
+0036 D2A7             13             SETB P2.7
+0038                  14     LOOP:
+                      15             ; CHUONG TRINH CHINH CO THE LAM VIEC KHAC
+0038 80FE             16             JMP LOOP
+003A                  17     INT0_ISR:
+003A B2A7             18             CPL P2.7
+003C 32               19             RETI
+                      20             
+                      21             END
+                                     
+A51 MACRO ASSEMBLER  BAI10CT1                                                             11/20/2025 14:12:17 PAGE     2
+
+SYMBOL TABLE LISTING
+------ ----- -------
+
+
+N A M E             T Y P E  V A L U E   ATTRIBUTES
+
+EA . . . . . . . .  B ADDR   00A8H.7 A   
+EX0. . . . . . . .  B ADDR   00A8H.0 A   
+INT0_ISR . . . . .  C ADDR   003AH   A   
+IT0. . . . . . . .  B ADDR   0088H.0 A   
+LOOP . . . . . . .  C ADDR   0038H   A   
+MAIN . . . . . . .  C ADDR   0030H   A   
+P2 . . . . . . . .  D ADDR   00A0H   A   
+
+
+REGISTER BANK(S) USED: 0 
+
+
+ASSEMBLY COMPLETE.  0 WARNING(S), 0 ERROR(S)

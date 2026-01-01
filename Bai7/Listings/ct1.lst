@@ -1,0 +1,55 @@
+A51 MACRO ASSEMBLER  CT1                                                                  12/30/2025 23:20:13 PAGE     1
+
+
+MACRO ASSEMBLER A51 V8.2.7.0
+OBJECT MODULE PLACED IN .\Objects\ct1.obj
+ASSEMBLER INVOKED BY: C:\Keil_v5\C51\BIN\A51.EXE ct1.asm SET(SMALL) DEBUG PRINT(.\Listings\ct1.lst) OBJECT(.\Objects\ct1
+                      .obj) EP
+
+LOC  OBJ            LINE     SOURCE
+
+                       1     
+                       2     
+0000                   3         ORG 0000H           ; Ð?a ch? b?t d?u chuong trình
+0000 780A              4         MOV R0, #0AH        ; R0 = 10 (th?p phân)
+0002 7905              5         MOV R1, #05H        ; R1 = 5  (th?p phân)
+                       6     
+0004 E8                7         MOV A, R0           ; Chuy?n giá tr? R0 vào thanh ghi A
+0005 29                8         ADD A, R1           ; A = A + R1 = 10 + 5 = 15 (0Fh)
+0006 F580              9         MOV P0, A           ; Xu?t k?t qu? t?ng ra Port 0
+                      10     
+                      11     
+0008 E8               12         MOV A, R0           ; Ðua R0 tr? l?i thanh ghi A
+0009 C3               13         CLR C               ; Xóa c? mu?n (d?m b?o phép tr? chính xác)
+000A 99               14         SUBB A, R1          ; A = A - R1 - C = 10 - 5 = 5 (05h)
+000B F590             15         MOV P1, A           ; Xu?t k?t qu? hi?u ra Port 1
+                      16     
+                      17        
+000D E8               18         MOV A, R0           ; A = 10 (0Ah)
+000E 89F0             19         MOV B, R1           ; B = 5  (05h)
+0010 A4               20         MUL AB              ; Nhân A v?i B (10 * 5 = 50, t?c 32h)
+0011 F5A0             21         MOV P2, A           ; P2 nh?n 8-bit th?p c?a tích (32h)
+0013 85F0B0           22         MOV P3, B           ; P3 nh?n 8-bit cao c?a tích (00h)
+                      23     
+                      24         
+0016 80FE             25         SJMP $              ; Vòng l?p vô h?n t?i ch? d? d?ng chuong trình
+                      26         END                 ; K?t thúc t?p mã ngu?n
+A51 MACRO ASSEMBLER  CT1                                                                  12/30/2025 23:20:13 PAGE     2
+
+SYMBOL TABLE LISTING
+------ ----- -------
+
+
+N A M E             T Y P E  V A L U E   ATTRIBUTES
+
+B. . . . . . . . .  D ADDR   00F0H   A   
+P0 . . . . . . . .  D ADDR   0080H   A   
+P1 . . . . . . . .  D ADDR   0090H   A   
+P2 . . . . . . . .  D ADDR   00A0H   A   
+P3 . . . . . . . .  D ADDR   00B0H   A   
+
+
+REGISTER BANK(S) USED: 0 
+
+
+ASSEMBLY COMPLETE.  0 WARNING(S), 0 ERROR(S)

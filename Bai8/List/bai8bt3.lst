@@ -1,0 +1,100 @@
+A51 MACRO ASSEMBLER  BAI8BT3                                                              11/27/2025 02:27:56 PAGE     1
+
+
+MACRO ASSEMBLER A51 V8.2.7.0
+OBJECT MODULE PLACED IN .\Objects\bai8bt3.obj
+ASSEMBLER INVOKED BY: C:\Keil_v5\C51\BIN\A51.EXE bai8bt3.asm SET(SMALL) DEBUG PRINT(.\Listings\bai8bt3.lst) OBJECT(.\Obj
+                      ects\bai8bt3.obj) EP
+
+LOC  OBJ            LINE     SOURCE
+
+                       1     ; Ð?nh nghia các port
+  0080                 2     SEGMENT_PORT EQU P0     ; Port di?u khi?n các do?n LED
+  00A0                 3     SELECT_PORT EQU P2     ; Port ch?n LED
+                       4     ; T?o 2 bi?n trong RAM n?i
+  0030                 5     LED7SEG DATA 30H       ; Ð?a ch? ô nh? ch?a v? trí c?a
+                       6                            ; do?n mu?n hi?n th?
+  0031                 7     VALUE DATA 31H         ; Ð?a ch? ô nh? ch?a giá tr? mu?n hi?n th?
+                       8     
+0000                   9     ORG 0000H              ; Ði?m b?t d?u c?a chuong trình
+0000 802E             10     JMP MAIN               ; Nh?y d?n chuong trình chính
+                      11     
+0030                  12     ORG 0030H              ; B?t d?u t? d?a ch? 0030h
+0030                  13     MAIN:
+0030 753000           14     MOV LED7SEG, #0        ; kh?i t?o ; Ch?n led th? 0
+0033 753100           15     MOV VALUE, #0          ; Ch?n giá tr? hi?n th? là 0
+0036                  16     LOOP:
+                      17     ; Ch?n Led7SEG mu?n hi?n th? (Bu?c 1)
+0036 E530             18     MOV A, LED7SEG         ; Ch?n led 7seg mu?n hi?n th?
+0038 23               19     RL A                   ; Shift left 2 l?n (n << 2)
+0039 23               20     RL A
+003A F5A0             21     MOV SELECT_PORT, A     ; Ch?n LED d?u tiên(bit th?p nh?t = 0)
+                      22     
+                      23     ; Ch?n mã tuong ?ng giá tr? mu?n hi?n th? (Bu?c 2)
+003C 900061           24     MOV DPTR, #DIGIT_PATTERNS
+003F E531             25     MOV A, VALUE
+0041 93               26     MOVC A, @A+DPTR        ; L?y mã tuong ?ng
+0042 F580             27     MOV SEGMENT_PORT, A    ; Xu?t ra port do?n LED
+0044 1158             28     CALL DELAY_2MS         ; Delay 2ms d? luu hi?n th?
+                      29     
+                      30     ; C?p nh?t v? trí led hi?n th? và giá tr?
+0046 0530             31     INC LED7SEG            ; Tang v? trí led7seg mu?n
+                      32                            ; hi?n th?
+0048 E530             33     MOV A, LED7SEG
+004A 5407             34     ANL A, #07H            ; Gi?i h?n giá tr? t? 0 d?n 7
+004C F530             35     MOV LED7SEG, A         ; Luu l?i giá tr? m?i
+                      36     
+004E 0531             37     INC VALUE              ; Tang giá tr? mu?n hi?n th?
+0050 E531             38     MOV A, VALUE
+0052 5407             39     ANL A, #07H            ; Gi?i h?n giá tr? t? 0 d?n 7
+0054 F531             40     MOV VALUE, A           ; Luu l?i giá tr? m?i
+                      41     
+0056 80DE             42     JMP LOOP               ; Vòng l?p d? gi? hi?n th?
+                      43     
+                      44     ; Delay kho?ng 2ms @12MHZ
+0058                  45     DELAY_2MS:
+0058 7A04             46     MOV R2, #4             ; S? l?n l?p ngoài
+005A                  47     D2_OUTER:
+005A 79FA             48     MOV R1, #250           ; S? l?n l?p trong
+005C                  49     D2_INNER:
+005C D9FE             50     DJNZ R1, D2_INNER
+005E DAFA             51     DJNZ R2, D2_OUTER
+0060 22               52     RET
+                      53     
+0061                  54     DIGIT_PATTERNS:
+0061 3F065B4F         55             DB 03Fh, 006h, 05Bh, 04Fh, 066h, 06Dh, 07Dh, 007h, 07Fh, 06Fh
+0065 666D7D07                
+0069 7F6F                    
+A51 MACRO ASSEMBLER  BAI8BT3                                                              11/27/2025 02:27:56 PAGE     2
+
+                      56              END
+                                      
+                             
+                             ; *Luu *: Ðo?n mã này thi?u b?ng mã LED 7 do?n (DIGIT_PATTERNS)
+                             ; d? có th? biên d?ch và ch?y thành công.
+A51 MACRO ASSEMBLER  BAI8BT3                                                              11/27/2025 02:27:56 PAGE     3
+
+SYMBOL TABLE LISTING
+------ ----- -------
+
+
+N A M E             T Y P E  V A L U E   ATTRIBUTES
+
+D2_INNER . . . . .  C ADDR   005CH   A   
+D2_OUTER . . . . .  C ADDR   005AH   A   
+DELAY_2MS. . . . .  C ADDR   0058H   A   
+DIGIT_PATTERNS . .  C ADDR   0061H   A   
+LED7SEG. . . . . .  D ADDR   0030H   A   
+LOOP . . . . . . .  C ADDR   0036H   A   
+MAIN . . . . . . .  C ADDR   0030H   A   
+P0 . . . . . . . .  D ADDR   0080H   A   
+P2 . . . . . . . .  D ADDR   00A0H   A   
+SEGMENT_PORT . . .  D ADDR   0080H   A   
+SELECT_PORT. . . .  D ADDR   00A0H   A   
+VALUE. . . . . . .  D ADDR   0031H   A   
+
+
+REGISTER BANK(S) USED: 0 
+
+
+ASSEMBLY COMPLETE.  0 WARNING(S), 0 ERROR(S)

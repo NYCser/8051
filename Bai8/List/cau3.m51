@@ -1,0 +1,80 @@
+BL51 BANKED LINKER/LOCATER V6.22.2.0                                                    12/31/2025  06:22:31  PAGE 1
+
+
+BL51 BANKED LINKER/LOCATER V6.22.2.0, INVOKED BY:
+C:\KEIL_V5\C51\BIN\BL51.EXE .\Objects\cau3.obj TO .\Objects\cau3 PRINT (.\Listings\cau3.m51)
+
+
+INPUT MODULES INCLUDED:
+  .\Objects\cau3.obj (CAU3)
+
+
+LINK MAP OF MODULE:  .\Objects\cau3 (CAU3)
+
+
+            TYPE    BASE      LENGTH    RELOCATION   SEGMENT NAME
+            -----------------------------------------------------
+
+            * * * * * * *   D A T A   M E M O R Y   * * * * * * *
+            REG     0000H     0008H     ABSOLUTE     "REG BANK 0"
+
+            * * * * * * *   C O D E   M E M O R Y   * * * * * * *
+            CODE    0000H     006BH     ABSOLUTE     
+
+
+
+SYMBOL TABLE OF MODULE:  .\Objects\cau3 (CAU3)
+
+  VALUE           TYPE          NAME
+  ----------------------------------
+
+  -------         MODULE        CAU3
+  C:005CH         SYMBOL        D2_INNER
+  C:005AH         SYMBOL        D2_OUTER
+  C:0058H         SYMBOL        DELAY_2MS
+  C:0061H         SYMBOL        DIGIT_PATTERNS
+  D:0030H         SYMBOL        LED7SEG
+  C:0036H         SYMBOL        LOOP
+  C:0030H         SYMBOL        MAIN
+  D:0080H         SYMBOL        P0
+  D:00A0H         SYMBOL        P2
+  D:0080H         SYMBOL        SEGMENT_PORT
+  D:00A0H         SYMBOL        SELECT_PORT
+  D:0031H         SYMBOL        VALUE
+  C:0000H         LINE#         10
+  C:0030H         LINE#         15
+  C:0033H         LINE#         16
+  C:0036H         LINE#         21
+  C:0038H         LINE#         22
+  C:0039H         LINE#         23
+  C:003AH         LINE#         24
+  C:003CH         LINE#         27
+  C:003FH         LINE#         28
+  C:0041H         LINE#         29
+  C:0042H         LINE#         30
+  C:0044H         LINE#         31
+  C:0046H         LINE#         34
+  C:0048H         LINE#         35
+  C:004AH         LINE#         36
+  C:004CH         LINE#         37
+  C:004EH         LINE#         39
+  C:0050H         LINE#         40
+BL51 BANKED LINKER/LOCATER V6.22.2.0                                                  12/31/2025  06:22:31  PAGE 2
+
+
+  C:0052H         LINE#         41
+  C:0054H         LINE#         42
+  C:0056H         LINE#         44
+  C:0058H         LINE#         48
+  C:005AH         LINE#         50
+  C:005CH         LINE#         52
+  C:005EH         LINE#         53
+  C:0060H         LINE#         54
+  -------         ENDMOD        CAU3
+
+******************************************************************************
+* RESTRICTED VERSION WITH 0800H BYTE CODE SIZE LIMIT; USED: 003DH BYTE ( 2%) *
+******************************************************************************
+
+Program Size: data=8.0 xdata=0 code=107
+LINK/LOCATE RUN COMPLETE.  0 WARNING(S),  0 ERROR(S)

@@ -1,0 +1,76 @@
+A51 MACRO ASSEMBLER  CT5                                                                  12/31/2025 00:45:57 PAGE     1
+
+
+MACRO ASSEMBLER A51 V8.2.7.0
+OBJECT MODULE PLACED IN .\Objects\ct5.obj
+ASSEMBLER INVOKED BY: C:\Keil_v5\C51\BIN\A51.EXE ct5.asm SET(SMALL) DEBUG PRINT(.\Listings\ct5.lst) OBJECT(.\Objects\ct5
+                      .obj) EP
+
+LOC  OBJ            LINE     SOURCE
+
+0000                   1         ORG 00H             ; Dia chi bat dau chuong trinh
+                       2     
+0000                   3     MAIN:
+                       4         ; --- BUOC 1: GHI 8 BYTE DU LIEU VAO RAM NGOAI ---
+  7FFA                 5         RAMLOC EQU 7FFAH    ; Dinh nghia dia chi bat dau cua SRAM ngoai
+  0008                 6         COUNT  EQU 8        ; So luong byte can xu ly
+                       7     
+0000 907FFA            8         MOV DPTR, #RAMLOC   ; Tro DPTR vao dia chi SRAM ngoai
+0003 7B08              9         MOV R3, #COUNT      ; Bien dem so lan lap (8 lan)
+0005 7401             10         MOV A, #01H         ; Gia tri khoi dau: 0000 0001 (nhi phan)
+                      11     
+0007                  12     REP1: 
+0007 F0               13         MOVX @DPTR, A       ; Ghi gia tri trong A vao SRAM tai dia chi DPTR
+0008 23               14         RL A                ; Xoay trai thanh ghi A (tao hieu ung LED chay)
+0009 A3               15         INC DPTR            ; Tang dia chi SRAM len 1
+000A DBFB             16         DJNZ R3, REP1       ; Lap lai cho den khi ghi du 8 byte
+                      17     
+                      18         ; --- BUOC 2: DOC DU LIEU TU SRAM VA HIEN THI QUA P1 ---
+000C 907FFA           19         MOV DPTR, #RAMLOC   ; Dat lai DPTR ve dia chi bat dau
+000F 7B08             20         MOV R3, #COUNT      ; Dat lai bien dem
+                      21     
+0011                  22     REP2:
+0011 E0               23         MOVX A, @DPTR       ; Doc du lieu tu SRAM tai dia chi DPTR vao A
+0012 F590             24         MOV P1, A           ; Xuat gia tri vua doc ra Port 1 de hien thi
+0014 111B             25         CALL DELAY          ; Goi ham tre de kip quan sat LED
+0016 A3               26         INC DPTR            ; Tang dia chi SRAM len 1
+0017 DBF8             27         DJNZ R3, REP2       ; Lap lai cho den khi doc het 8 byte
+                      28     
+0019 80E5             29         JMP MAIN            ; Quay lai bat dau (vong lap vo tan)
+                      30     
+                      31     
+001B                  32     DELAY:
+001B 79C8             33         MOV R1, #200        ; Vong lap ngoai
+001D                  34     LAP1: 
+001D 78C8             35         MOV R0, #200        ; Vong lap trong
+001F                  36     LAP:
+001F 00               37         NOP                 ; Khong lam gi (ton thoi gian)
+0020 00               38         NOP
+0021 D8FC             39         DJNZ R0, LAP        ; Giam R0 den 0
+0023 D9F8             40         DJNZ R1, LAP1       ; Giam R1 den 0
+0025 22               41         RET                 ; Quay tro ve noi goi ham
+                      42         
+                      43         END                 ; Ket thuc chuong trinh
+A51 MACRO ASSEMBLER  CT5                                                                  12/31/2025 00:45:57 PAGE     2
+
+SYMBOL TABLE LISTING
+------ ----- -------
+
+
+N A M E             T Y P E  V A L U E   ATTRIBUTES
+
+COUNT. . . . . . .  N NUMB   0008H   A   
+DELAY. . . . . . .  C ADDR   001BH   A   
+LAP. . . . . . . .  C ADDR   001FH   A   
+LAP1 . . . . . . .  C ADDR   001DH   A   
+MAIN . . . . . . .  C ADDR   0000H   A   
+P1 . . . . . . . .  D ADDR   0090H   A   
+RAMLOC . . . . . .  N NUMB   7FFAH   A   
+REP1 . . . . . . .  C ADDR   0007H   A   
+REP2 . . . . . . .  C ADDR   0011H   A   
+
+
+REGISTER BANK(S) USED: 0 
+
+
+ASSEMBLY COMPLETE.  0 WARNING(S), 0 ERROR(S)

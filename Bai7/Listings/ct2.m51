@@ -1,0 +1,53 @@
+BL51 BANKED LINKER/LOCATER V6.22.2.0                                                    12/30/2025  23:33:50  PAGE 1
+
+
+BL51 BANKED LINKER/LOCATER V6.22.2.0, INVOKED BY:
+C:\KEIL_V5\C51\BIN\BL51.EXE .\Objects\ct2.obj TO .\Objects\ct2 PRINT (.\Listings\ct2.m51)
+
+
+INPUT MODULES INCLUDED:
+  .\Objects\ct2.obj (CT2)
+
+
+LINK MAP OF MODULE:  .\Objects\ct2 (CT2)
+
+
+            TYPE    BASE      LENGTH    RELOCATION   SEGMENT NAME
+            -----------------------------------------------------
+
+            * * * * * * *   D A T A   M E M O R Y   * * * * * * *
+            REG     0000H     0008H     ABSOLUTE     "REG BANK 0"
+
+            * * * * * * *   C O D E   M E M O R Y   * * * * * * *
+            CODE    0000H     0102H     ABSOLUTE     
+
+
+
+SYMBOL TABLE OF MODULE:  .\Objects\ct2 (CT2)
+
+  VALUE           TYPE          NAME
+  ----------------------------------
+
+  -------         MODULE        CT2
+  D:0090H         SYMBOL        P1
+  C:0100H         SYMBOL        TABLE
+  C:0000H         LINE#         5
+  C:0003H         LINE#         8
+  C:0005H         LINE#         9
+  C:0006H         LINE#         10
+  C:0007H         LINE#         13
+  C:0009H         LINE#         14
+  C:000AH         LINE#         15
+  C:000BH         LINE#         18
+  C:000CH         LINE#         19
+  C:000DH         LINE#         20
+  C:000EH         LINE#         23
+  C:0010H         LINE#         25
+  -------         ENDMOD        CT2
+
+******************************************************************************
+* RESTRICTED VERSION WITH 0800H BYTE CODE SIZE LIMIT; USED: 0014H BYTE ( 0%) *
+******************************************************************************
+
+Program Size: data=8.0 xdata=0 code=258
+LINK/LOCATE RUN COMPLETE.  0 WARNING(S),  0 ERROR(S)

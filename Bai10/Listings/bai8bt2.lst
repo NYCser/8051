@@ -1,0 +1,524 @@
+A51 MACRO ASSEMBLER  BAI8BT2                                                              11/27/2025 03:55:05 PAGE     1
+
+
+MACRO ASSEMBLER A51 V8.2.7.0
+OBJECT MODULE PLACED IN .\Objects\bai8bt2.obj
+ASSEMBLER INVOKED BY: C:\Keil_v5\C51\BIN\A51.EXE ..\bai8\bai8bt2.asm SET(SMALL) DEBUG PRINT(.\Listings\bai8bt2.lst) OBJE
+                      CT(.\Objects\bai8bt2.obj) EP
+
+LOC  OBJ            LINE     SOURCE
+
+                       1     ;---------------------------------------------
+                       2     ; TH?I GIAN [MM:SS] TRÊN 4 LED 7 ÐO?N (CATHODE CHUNG)
+                       3     ; M?C TIÊU: T?i uu hi?n th? 4 LED quét (Scanning Display)
+                       4     ;---------------------------------------------
+                       5     
+                       6     ; Ð?nh nghia port
+  0080                 7     SEGMENT_PORT EQU P0     ; Port di?u khi?n các do?n LED (P0)
+  00A0                 8     SELECT_PORT  EQU P2     ; Port ch?n LED (P2.0 - P2.3)
+  0080                 9     DP_BIT       EQU 80H    ; Giá tr? c?a bit Decimal Point (bit 7)
+                      10     
+                      11     ; Bi?n RAM (Dùng vùng 30H-34H cho Ð?ng h?)
+  0030                12     MM           DATA 30H   ; Phút ch?c
+  0031                13     MN           DATA 31H   ; Phút don v?
+  0032                14     SS           DATA 32H   ; Giây ch?c
+  0033                15     SN           DATA 33H   ; Giây don v?
+  0034                16     TICK_COUNT   DATA 34H   ; Bi?n d?m d? t?o 1 giây
+                      17     
+                      18     ; Bi?n RAM T?M cho Hi?u ?ng LED (S? d?ng vùng 2AH-2DH, tránh Bank 3)
+  002A                19     TEMP_R6      DATA 2AH   ; Luu giá tr? R6 t?m th?i
+  002B                20     TEMP_R7      DATA 2BH   ; Luu giá tr? R7 t?m th?i
+  002C                21     TEMP_R4      DATA 2CH   ; Luu giá tr? R4 t?m th?i
+  002D                22     TEMP_R5      DATA 2DH   ; Luu giá tr? R5 t?m th?i (Dùng cho DELAY_1MS)
+                      23     
+                      24     ;---------------------------------------------
+0000                  25     ORG 0000H
+0000 020030           26     LJMP MAIN               
+000B                  27     ORG 000BH
+000B 0200A4           28     LJMP TIMER0_ISR         
+                      29     
+                      30     ; B?ng LED 7 do?n (CATHODE CHUNG, ACTIVE LOW - ON=0)
+                      31     ; Mã: P G F E D C B A DP=P0.7
+                      32     ; 0: 1100 0000B (0C0H)
+                      33     ; 1: 1111 1001B (0F9H)
+                      34     ; ...
+000E                  35     DIGIT_PATTERNS:
+000E C0F9A4B0         36         DB 0C0H, 0F9H, 0A4H, 0B0H, 099H, 092H, 082H, 0F8H, 080H, 090H ; M? s? t? 0 ??n 9
+0012 999282F8                
+0016 8090                    
+                      37     
+                      38     ;---------------------------------------------
+0030                  39     ORG 0030H
+0030                  40     MAIN:
+                      41         ; CHU?N: Chuy?n sang Bank 3 (RS1=1, RS0=1) d? b?o v? vùng RAM 30H-37H
+0030 D2D3             42         SETB PSW.3 ; RS0 = 1
+0032 D2D4             43         SETB PSW.4 ; RS1 = 1
+                      44         
+                      45         ; Kh?i t?o bi?n
+0034 753000           46         MOV MM, #0
+0037 753100           47         MOV MN, #0
+003A 753200           48         MOV SS, #0
+003D 753300           49         MOV SN, #0
+0040 753400           50         MOV TICK_COUNT, #0
+                      51     
+                      52         ; Setup Timer0: Dùng ng?t Timer0 d? t?o xung 1 giây (12MHz)
+                      53         ; TMOD = 01H: Timer0 Mode 1 (16-bit)
+                      54         ; 12MHz -> Xung máy là 1MHz (1/12 Tcy)
+                      55         ; 50ms = 50000 chu k? máy (1/1,000,000)
+A51 MACRO ASSEMBLER  BAI8BT2                                                              11/27/2025 03:55:05 PAGE     2
+
+                      56         ; Giá tr? n?p: 65536 - 50000 = 15536 (3CB0H)
+0043 758901           57         MOV TMOD, #01H      ; Timer0 mode1 (16-bit)
+0046 758C3C           58         MOV TH0, #03CH      ; Cao (3C)
+0049 758AB0           59         MOV TL0, #0B0H      ; Th?p (B0)
+                      60         
+004C D2A9             61         SETB ET0            ; B?t ng?t Timer0
+004E D2AF             62         SETB EA             ; B?t ng?t toàn c?c
+0050 D28C             63         SETB TR0            ; Ch?y Timer0
+                      64     
+0052                  65     MAIN_LOOP:
+0052 1156             66         ACALL DISPLAY_TIME  ; Liên t?c quét hi?n th? 4 LED
+                      67         
+                      68         ; * Có th? g?i các hi?u ?ng t?i dây d? test *
+                      69         ; ACALL EFFECT_LIGHT_IN
+                      70         ; ACALL EFFECT_FLASH
+                      71         ; ACALL EFFECT_SHIFT_LEFT
+                      72         ; ACALL EFFECT_DASH
+                      73         ; ACALL EFFECT_COUNT_UP
+                      74         
+0054 80FC             75         SJMP MAIN_LOOP
+                      76     
+                      77     ;================================================
+                      78     ; HÀM HI?N TH? VÀ DELAY
+                      79     ;================================================
+                      80     
+                      81     ;---------------------------------------------
+                      82     ; Quét hi?n th? 4 LED
+                      83     ;---------------------------------------------
+0056                  84     DISPLAY_TIME:
+0056 C0E0             85         PUSH ACC
+0058 C0D0             86         PUSH PSW
+                      87         
+                      88         ; T?t t?t c? LED tru?c khi quét (d? tránh Ghosting)
+005A 75A0FF           89         MOV SELECT_PORT, #0FFH
+                      90     
+                      91         ; 1. Digit 0: MM (Phút ch?c) - LED 0 (P2.0)
+005D E530             92         MOV A, MM
+005F 118C             93         ACALL DISPLAY_DIGIT_SCAN
+0061 75A0FE           94         MOV SELECT_PORT, #0FEH ; Select LED 0 (0FEH = 1111 1110)
+0064 119B             95         ACALL DELAY_1MS
+                      96     
+                      97         ; 2. Digit 1: MN (Phút don v?) - LED 1 (P2.1) (C?n thêm DP)
+0066 E531             98         MOV A, MN
+0068 118C             99         ACALL DISPLAY_DIGIT_SCAN
+                     100         ; Thêm DP vào mã do?n (A=80H, bit 7) d? t?o d?u hai ch?m (MM:SS)
+006A 438080          101         ORL SEGMENT_PORT, #80H 
+006D 75A0FD          102         MOV SELECT_PORT, #0FDH ; Select LED 1 (0FDH = 1111 1101)
+0070 119B            103         ACALL DELAY_1MS
+                     104     
+                     105         ; 3. Digit 2: SS (Giây ch?c) - LED 2 (P2.2)
+0072 E532            106         MOV A, SS
+0074 118C            107         ACALL DISPLAY_DIGIT_SCAN
+0076 75A0FB          108         MOV SELECT_PORT, #0FBH ; Select LED 2 (0FBH = 1111 1011)
+0079 119B            109         ACALL DELAY_1MS
+                     110     
+                     111         ; 4. Digit 3: SN (Giây don v?) - LED 3 (P2.3)
+007B E533            112         MOV A, SN
+007D 118C            113         ACALL DISPLAY_DIGIT_SCAN
+007F 75A0F7          114         MOV SELECT_PORT, #0F7H ; Select LED 3 (0F7H = 1111 0111)
+0082 119B            115         ACALL DELAY_1MS
+                     116     
+                     117         ; T?t t?t c? LED sau khi quét (0FFH an toàn)
+0084 75A0FF          118         MOV SELECT_PORT, #0FFH
+                     119     
+0087 D0D0            120         POP PSW
+0089 D0E0            121         POP ACC
+A51 MACRO ASSEMBLER  BAI8BT2                                                              11/27/2025 03:55:05 PAGE     3
+
+008B 22              122         RET
+                     123     
+                     124     ;---------------------------------------------
+                     125     ; Xu?t s? lên LED 7 do?n (A = giá tr? 0-9)
+                     126     ;---------------------------------------------
+008C                 127     DISPLAY_DIGIT_SCAN:
+008C C083            128         PUSH DPH
+008E C082            129         PUSH DPL
+                     130         
+0090 90000E          131         MOV DPTR, #DIGIT_PATTERNS
+0093 93              132         MOVC A, @A+DPTR
+0094 F580            133         MOV SEGMENT_PORT, A  ; Xu?t mã lên P0
+                     134         
+0096 D082            135         POP DPL
+0098 D083            136         POP DPH
+009A 22              137         RET
+                     138     
+                     139     ;---------------------------------------------
+                     140     ; Delay ~1ms (T?I UU HÓA: Gi?m R5 t? 120 xu?ng 100 ?? tang t?c ?? quét)
+                     141     ; Gi?m giá tr? d?m R5 giúp tang t?c d? quét, làm hi?n th? rõ nét hon
+                     142     ;---------------------------------------------
+009B                 143     DELAY_1MS:
+009B C02D            144         PUSH TEMP_R5        ; PUSH d?a ch? RAM 2DH
+                     145         
+009D 7D64            146         MOV R5, #100        ; Dùng R5 làm bi?n d?m (100 là giá tr? t?i uu)
+009F                 147     D1_LOOP:
+009F DDFE            148         DJNZ R5, D1_LOOP
+                     149         
+00A1 D02D            150         POP TEMP_R5         ; POP d?a ch? RAM 2DH
+00A3 22              151         RET
+                     152     
+                     153     ;================================================
+                     154     ; HÀM NG?T VÀ TH?I GIAN
+                     155     ;================================================
+                     156     
+                     157     ;---------------------------------------------
+                     158     ; Ng?t Timer0 (50ms)
+                     159     ;---------------------------------------------
+00A4                 160     TIMER0_ISR:
+00A4 C0E0            161         PUSH ACC
+00A6 C0D0            162         PUSH PSW
+                     163     
+                     164         ; Tái n?p giá tr? cho Timer0 (50ms)
+00A8 758C3C          165         MOV TH0, #03CH
+00AB 758AB0          166         MOV TL0, #0B0H
+                     167     
+00AE 0534            168         INC TICK_COUNT
+00B0 E534            169         MOV A, TICK_COUNT
+00B2 B41405          170         CJNE A, #20, END_TICK ; 20 * 50ms = 1000ms = 1s
+                     171         
+00B5 753400          172         MOV TICK_COUNT, #0
+00B8 11BF            173         ACALL INCREMENT_TIME  ; Tang th?i gian (giây/phút)
+                     174     
+00BA                 175     END_TICK:
+00BA D0D0            176         POP PSW
+00BC D0E0            177         POP ACC
+00BE 32              178         RETI
+                     179     
+                     180     ;---------------------------------------------
+                     181     ; Tang giây và phút
+                     182     ;---------------------------------------------
+00BF                 183     INCREMENT_TIME:
+00BF C0E0            184         PUSH ACC
+00C1 C0D0            185         PUSH PSW
+                     186     
+00C3 0533            187         INC SN
+A51 MACRO ASSEMBLER  BAI8BT2                                                              11/27/2025 03:55:05 PAGE     4
+
+00C5 E533            188         MOV A, SN
+00C7 B40A21          189         CJNE A, #10, END_INC ; SN (Giây don v?) d?t 10? -> Chuy?n sang SS
+00CA 753300          190         MOV SN, #0
+00CD 0532            191         INC SS
+00CF E532            192         MOV A, SS
+00D1 B40617          193         CJNE A, #6, END_INC  ; SS (Giây ch?c) d?t 6? -> Chuy?n sang MN
+00D4 753200          194         MOV SS, #0
+00D7 0531            195         INC MN
+00D9 E531            196         MOV A, MN
+00DB B40A0D          197         CJNE A, #10, END_INC ; MN (Phút don v?) d?t 10? -> Chuy?n sang MM
+00DE 753100          198         MOV MN, #0
+00E1 0530            199         INC MM
+00E3 E530            200         MOV A, MM
+00E5 B40603          201         CJNE A, #6, END_INC  ; MM (Phút ch?c) d?t 6? -> Reset v? 00:00
+00E8 753000          202         MOV MM, #0
+                     203     
+00EB                 204     END_INC:
+00EB D0D0            205         POP PSW
+00ED D0E0            206         POP ACC
+00EF 22              207         RET
+                     208     
+                     209     ;================================================
+                     210     ; HÀM PH? TR? CHO HI?U ?NG (ÐÃ S?A L?I A22)
+                     211     ;================================================
+                     212     
+                     213     ;-------------------------------------
+                     214     ; Delay ng?n (~50ms) - S? d?ng TEMP_R7 thay cho PUSH/POP R7 (FIXED A22)
+                     215     ;-------------------------------------
+00F0                 216     DELAY_SHORT:
+00F0 C02B            217         PUSH TEMP_R7        ; PUSH d?a ch? RAM 2BH thay vì PUSH R7
+                     218         
+00F2 7F32            219         MOV R7, #50  ; 50 l?n g?i DELAY_1MS (~50ms)
+00F4                 220     DS_INNER:
+00F4 119B            221         ACALL DELAY_1MS
+00F6 DFFC            222         DJNZ R7, DS_INNER
+                     223         
+00F8 D02B            224         POP TEMP_R7         ; POP d?a ch? RAM 2BH thay vì PUSH R7
+00FA 22              225         RET
+                     226     
+                     227     ;-------------------------------------
+                     228     ; Hàm con t?t t?t c? các LED (An toàn)
+                     229     ;-------------------------------------
+00FB                 230     TURN_OFF_ALL:
+00FB C0E0            231         PUSH ACC
+00FD E4              232         CLR A             ; A = 00H
+00FE F4              233         CPL A             ; A = FFH
+00FF F580            234         MOV SEGMENT_PORT, A ; T?t t?t c? các do?n (Active LOW)
+0101 F5A0            235         MOV SELECT_PORT, A  ; T?t t?t c? các LED (FFH)
+0103 D0E0            236         POP ACC
+0105 22              237         RET
+                     238     
+                     239     ;================================================
+                     240     ; 5 HI?U ?NG LED 7 ÐO?N (ÐÃ FIX L?I A22 VÀ A45)
+                     241     ;================================================
+                     242     
+                     243     ;-------------------------------------
+                     244     ; HI?U ?NG 1: Sáng d?n (t? a d?n g) trên LED 3
+                     245     ;-------------------------------------
+0106                 246     LIGHT_IN_PATTERNS:
+0106 FEFDFBF7        247         DB 0FEH, 0FDH, 0FBH, 0F7H, 0EFH, 0DFH, 0BFH, 07FH ; a -> a-g
+010A EFDFBF7F                
+                     248         
+010E                 249     EFFECT_LIGHT_IN:
+010E C02A            250         PUSH TEMP_R6          
+0110 C02B            251         PUSH TEMP_R7
+0112 C083            252         PUSH DPH
+A51 MACRO ASSEMBLER  BAI8BT2                                                              11/27/2025 03:55:05 PAGE     5
+
+0114 C082            253         PUSH DPL
+                     254         
+0116 7E02            255         MOV R6, #02H          ; R6: L?p 2 l?n
+                     256         
+0118                 257     OUTER_LIV:
+0118 900106          258         MOV DPTR, #LIGHT_IN_PATTERNS
+                     259         
+011B 7F08            260         MOV R7, #08H          ; R7: 8 bu?c
+                     261         
+011D                 262     LIV_LOOP:
+011D 11FB            263         ACALL TURN_OFF_ALL    ; T?t dèn tru?c
+                     264         
+                     265         ; Luu R7 vào RAM tru?c khi g?i MOVC A, @A+DPTR (d? A không b? ghi dè)
+011F 8F2B            266         MOV TEMP_R7, R7
+                     267         
+0121 7400            268         MOV A, #00H
+0123 93              269         MOVC A, @A+DPTR       ; A = segment pattern
+0124 F580            270         MOV SEGMENT_PORT, A   ; Xu?t ra P0
+                     271         
+0126 75A0F7          272         MOV SELECT_PORT, #0F7H ; Ch?n LED 3 (SN)
+0129 11F0            273         ACALL DELAY_SHORT
+                     274         
+012B A3              275         INC DPTR              ; Chuy?n sang mã ti?p theo
+                     276         
+012C AF2B            277         MOV R7, TEMP_R7       ; L?y R7 t? RAM
+012E DFED            278         DJNZ R7, LIV_LOOP
+                     279         
+0130 DEE6            280         DJNZ R6, OUTER_LIV
+                     281         
+0132 D082            282         POP DPL
+0134 D083            283         POP DPH
+0136 D02B            284         POP TEMP_R7
+0138 D02A            285         POP TEMP_R6
+013A 22              286         RET
+                     287     
+                     288     ;-------------------------------------
+                     289     ; HI?U ?NG 2: Ch?p t?t toàn b? 4 LED (Flash)
+                     290     ;-------------------------------------
+013B                 291     EFFECT_FLASH:
+013B C02A            292         PUSH TEMP_R6        
+013D C0E0            293         PUSH ACC
+                     294         
+013F 7E10            295         MOV R6, #10H        ; 16 l?n ch?p t?t
+                     296         
+0141                 297     FLASH_LOOP:
+                     298         ; 1. T?t h?t (Flash OFF)
+0141 11FB            299         ACALL TURN_OFF_ALL
+0143 11F0            300         ACALL DELAY_SHORT
+                     301         
+                     302         ; 2. Sáng h?t (Flash ON)
+0145 747F            303         MOV A, #07FH        ; Mã sáng h?t (a-g ON)
+0147 F580            304         MOV SEGMENT_PORT, A
+0149 75A000          305         MOV SELECT_PORT, #00H ; Sáng h?t 4 LED (0000)
+014C 11F0            306         ACALL DELAY_SHORT
+                     307         
+014E DEF1            308         DJNZ R6, FLASH_LOOP
+                     309         
+0150 D0E0            310         POP ACC
+0152 D02A            311         POP TEMP_R6
+0154 22              312         RET
+                     313     
+                     314     ;-------------------------------------
+                     315     ; HI?U ?NG 3: D?ch chuy?n s? 8 sang trái (Shift Left)
+                     316     ;-------------------------------------
+0155                 317     EFFECT_SHIFT_LEFT:
+0155 C02D            318         PUSH TEMP_R5        ; R5 (Outer)
+A51 MACRO ASSEMBLER  BAI8BT2                                                              11/27/2025 03:55:05 PAGE     6
+
+0157 C02B            319         PUSH TEMP_R7        ; R7 (Select Mask)
+0159 C0E0            320         PUSH ACC            
+015B C02C            321         PUSH TEMP_R4        ; R4 (Inner)
+                     322         
+015D 7D02            323         MOV R5, #02H        ; R5: L?p 2 l?n
+                     324         
+015F                 325     SHIFT_OUTER:
+                     326         ; Mã '8' (080H) 
+015F 7480            327         MOV A, #080H
+0161 F580            328         MOV SEGMENT_PORT, A
+                     329         
+0163 7FF7            330         MOV R7, #0F7H       ; R7: B?t d?u t? LED 3
+                     331         
+0165 7C04            332         MOV R4, #04H        ; R4: Ð?m 4 bu?c d?ch chuy?n
+                     333         
+0167                 334     SHIFT_INNER:
+0167 11FB            335         ACALL TURN_OFF_ALL    ; T?t LED tru?c
+                     336         
+0169 F580            337         MOV SEGMENT_PORT, A   ; Hi?n th? s? 8
+016B 8FA0            338         MOV SELECT_PORT, R7   ; Ch?n LED hi?n t?i
+016D 11F0            339         ACALL DELAY_SHORT
+                     340         
+                     341         ; D?ch Select Mask sang trái (F7 -> FB -> FD -> FE)
+016F EF              342         MOV A, R7
+0170 23              343         RL A
+0171 FF              344         MOV R7, A
+                     345         
+                     346         ; Inner Loop Control
+0172 DCF3            347         DJNZ R4, SHIFT_INNER ; L?p l?i
+                     348         
+                     349         ; Outer Loop Control
+0174 DDE9            350         DJNZ R5, SHIFT_OUTER ; L?p l?i
+                     351         
+0176 D02C            352         POP TEMP_R4
+0178 D0E0            353         POP ACC
+017A D02B            354         POP TEMP_R7
+017C D02D            355         POP TEMP_R5
+017E 22              356         RET
+                     357     
+                     358     ;-------------------------------------
+                     359     ; HI?U ?NG 4: Hi?n th? d?u g?ch ngang (-) và Quét
+                     360     ;-------------------------------------
+017F                 361     EFFECT_DASH:
+017F C02D            362         PUSH TEMP_R5        ; R5 (Outer)
+0181 C02B            363         PUSH TEMP_R7        ; R7 (Select Mask)
+0183 C0E0            364         PUSH ACC
+0185 C02C            365         PUSH TEMP_R4        ; R4 (Inner scan)
+                     366         
+0187 7D0A            367         MOV R5, #0AH        ; R5: L?p 10 l?n hi?u ?ng
+                     368         
+0189                 369     DASH_LOOP:
+                     370         ; Mã do?n ngang 'g' (0BFH: bit g=0)
+0189 74BF            371         MOV A, #0BFH
+                     372         
+018B 7FFE            373         MOV R7, #0FEH       ; R7: Select LED 0
+                     374         
+018D 7C04            375         MOV R4, #04H        ; R4: Ð?m 4 bu?c quét
+                     376         
+018F                 377     DASH_SCAN_LOOP:
+018F 11FB            378         ACALL TURN_OFF_ALL
+                     379         
+0191 F580            380         MOV SEGMENT_PORT, A ; Xu?t d?u g?ch ngang
+0193 8FA0            381         MOV SELECT_PORT, R7
+0195 119B            382         ACALL DELAY_1MS     
+                     383         
+                     384         ; D?ch Select Mask sang trái
+A51 MACRO ASSEMBLER  BAI8BT2                                                              11/27/2025 03:55:05 PAGE     7
+
+0197 EF              385         MOV A, R7
+0198 23              386         RL A
+0199 FF              387         MOV R7, A
+                     388         
+                     389         ; Inner Loop Control
+019A DCF3            390         DJNZ R4, DASH_SCAN_LOOP
+                     391         
+019C 11F0            392         ACALL DELAY_SHORT   
+                     393         
+                     394         ; Outer Loop Control
+019E DDE9            395         DJNZ R5, DASH_LOOP
+                     396         
+01A0 11FB            397         ACALL TURN_OFF_ALL
+                     398         
+01A2 D02C            399         POP TEMP_R4
+01A4 D0E0            400         POP ACC
+01A6 D02B            401         POP TEMP_R7
+01A8 D02D            402         POP TEMP_R5
+01AA 22              403         RET
+                     404         
+                     405     ;-------------------------------------
+                     406     ; HI?U ?NG 5: Ð?m nhanh t? 0000 d?n 9999 (Count Up)
+                     407     ;-------------------------------------
+01AB                 408     EFFECT_COUNT_UP:
+01AB C02A            409         PUSH TEMP_R6        ; R6: Outer loop counter
+01AD C0E0            410         PUSH ACC
+                     411         
+                     412         ; Kh?i t?o d?m v? 00:00
+01AF 753000          413         MOV MM, #0
+01B2 753100          414         MOV MN, #0
+01B5 753200          415         MOV SS, #0
+01B8 753300          416         MOV SN, #0
+                     417         
+01BB 7EA0            418         MOV R6, #0A0H       ; Ð?m kho?ng 160 bu?c (d? nó không ch?y quá lâu)
+                     419         
+01BD                 420     COUNT_LOOP:
+                     421         ; Tang gi? l?p
+01BD 11BF            422         ACALL INCREMENT_TIME 
+                     423         
+                     424         ; Hi?n th? (Display Time s? quét 4 LED)
+01BF 1156            425         ACALL DISPLAY_TIME
+                     426         
+01C1 DEFA            427         DJNZ R6, COUNT_LOOP
+                     428         
+01C3 D0E0            429         POP ACC
+01C5 D02A            430         POP TEMP_R6
+01C7 22              431         RET
+                     432     
+                     433     END
+A51 MACRO ASSEMBLER  BAI8BT2                                                              11/27/2025 03:55:05 PAGE     8
+
+SYMBOL TABLE LISTING
+------ ----- -------
+
+
+N A M E             T Y P E  V A L U E   ATTRIBUTES
+
+ACC. . . . . . . .  D ADDR   00E0H   A   
+COUNT_LOOP . . . .  C ADDR   01BDH   A   
+D1_LOOP. . . . . .  C ADDR   009FH   A   
+DASH_LOOP. . . . .  C ADDR   0189H   A   
+DASH_SCAN_LOOP . .  C ADDR   018FH   A   
+DELAY_1MS. . . . .  C ADDR   009BH   A   
+DELAY_SHORT. . . .  C ADDR   00F0H   A   
+DIGIT_PATTERNS . .  C ADDR   000EH   A   
+DISPLAY_DIGIT_SCAN  C ADDR   008CH   A   
+DISPLAY_TIME . . .  C ADDR   0056H   A   
+DPH. . . . . . . .  D ADDR   0083H   A   
+DPL. . . . . . . .  D ADDR   0082H   A   
+DP_BIT . . . . . .  N NUMB   0080H   A   
+DS_INNER . . . . .  C ADDR   00F4H   A   
+EA . . . . . . . .  B ADDR   00A8H.7 A   
+EFFECT_COUNT_UP. .  C ADDR   01ABH   A   
+EFFECT_DASH. . . .  C ADDR   017FH   A   
+EFFECT_FLASH . . .  C ADDR   013BH   A   
+EFFECT_LIGHT_IN. .  C ADDR   010EH   A   
+EFFECT_SHIFT_LEFT.  C ADDR   0155H   A   
+END_INC. . . . . .  C ADDR   00EBH   A   
+END_TICK . . . . .  C ADDR   00BAH   A   
+ET0. . . . . . . .  B ADDR   00A8H.1 A   
+FLASH_LOOP . . . .  C ADDR   0141H   A   
+INCREMENT_TIME . .  C ADDR   00BFH   A   
+LIGHT_IN_PATTERNS.  C ADDR   0106H   A   
+LIV_LOOP . . . . .  C ADDR   011DH   A   
+MAIN . . . . . . .  C ADDR   0030H   A   
+MAIN_LOOP. . . . .  C ADDR   0052H   A   
+MM . . . . . . . .  D ADDR   0030H   A   
+MN . . . . . . . .  D ADDR   0031H   A   
+OUTER_LIV. . . . .  C ADDR   0118H   A   
+P0 . . . . . . . .  D ADDR   0080H   A   
+P2 . . . . . . . .  D ADDR   00A0H   A   
+PSW. . . . . . . .  D ADDR   00D0H   A   
+SEGMENT_PORT . . .  D ADDR   0080H   A   
+SELECT_PORT. . . .  D ADDR   00A0H   A   
+SHIFT_INNER. . . .  C ADDR   0167H   A   
+SHIFT_OUTER. . . .  C ADDR   015FH   A   
+SN . . . . . . . .  D ADDR   0033H   A   
+SS . . . . . . . .  D ADDR   0032H   A   
+TEMP_R4. . . . . .  D ADDR   002CH   A   
+TEMP_R5. . . . . .  D ADDR   002DH   A   
+TEMP_R6. . . . . .  D ADDR   002AH   A   
+TEMP_R7. . . . . .  D ADDR   002BH   A   
+TH0. . . . . . . .  D ADDR   008CH   A   
+TICK_COUNT . . . .  D ADDR   0034H   A   
+TIMER0_ISR . . . .  C ADDR   00A4H   A   
+TL0. . . . . . . .  D ADDR   008AH   A   
+TMOD . . . . . . .  D ADDR   0089H   A   
+TR0. . . . . . . .  B ADDR   0088H.4 A   
+TURN_OFF_ALL . . .  C ADDR   00FBH   A   
+
+
+REGISTER BANK(S) USED: 0 
+
+
+ASSEMBLY COMPLETE.  0 WARNING(S), 0 ERROR(S)

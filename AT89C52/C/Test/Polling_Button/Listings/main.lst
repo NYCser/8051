@@ -1,0 +1,228 @@
+C51 COMPILER V9.60.7.0   MAIN                                                              12/24/2025 22:20:49 PAGE 1   
+
+
+C51 COMPILER V9.60.7.0, COMPILATION OF MODULE MAIN
+OBJECT MODULE PLACED IN .\Objects\main.obj
+COMPILER INVOKED BY: C:\Users\minhn\AppData\Local\Keil_v5\C51\BIN\C51.EXE main.c OPTIMIZE(8,SPEED) BROWSE DEBUG OBJECTEX
+                    -TEND PRINT(.\Listings\main.lst) TABS(2) OBJECT(.\Objects\main.obj)
+
+line level    source
+
+   1          #include <REGX51.H>
+   2          
+   3          #define LED_PORT P1
+   4          
+   5          /* ---------- BUTTON BEGIN ---------- */
+   6          
+   7          #define DEBOUNCE_TIME 5  // 5 x 2ms = 10ms
+   8          
+   9          sbit btn_a = P3^4;
+  10          sbit btn_b = P3^5;
+  11          sbit btn_c = P3^6;
+  12          sbit btn_d = P3^7;
+  13          
+  14          // Trạng thái nút trước đó
+  15          bit btn_a_prev = 1;
+  16          bit btn_b_prev = 1;
+  17          bit btn_c_prev = 1;
+  18          bit btn_d_prev = 1;
+  19          
+  20          // Trạng thái nút hiện tại (đã debounce)
+  21          bit btn_a_stable = 1;
+  22          bit btn_b_stable = 1;
+  23          bit btn_c_stable = 1;
+  24          bit btn_d_stable = 1;
+  25          
+  26          // Biến đếm cho mỗi nút
+  27          unsigned char cnt_a = 0;
+  28          unsigned char cnt_b = 0;
+  29          unsigned char cnt_c = 0;
+  30          unsigned char cnt_d = 0;
+  31          
+  32          void btn_init(void);
+  33          void btn_polling_handle(void);
+  34          
+  35          /* ----------- BUTTON END ----------- */
+  36          
+  37          void setup_isr(void);
+  38          
+  39          void main(void)
+  40          {
+  41   1        LED_PORT = 0xFF;
+  42   1        
+  43   1        btn_init();
+  44   1        setup_isr();
+  45   1          
+  46   1        while (1)
+  47   1        {
+  48   2          btn_polling_handle();
+  49   2        }
+  50   1      }
+  51          
+  52          void btn_init(void)
+  53          {
+  54   1        btn_a = 1;
+C51 COMPILER V9.60.7.0   MAIN                                                              12/24/2025 22:20:49 PAGE 2   
+
+  55   1        btn_b = 1;
+  56   1        btn_c = 1;
+  57   1        btn_d = 1;
+  58   1      }
+  59          
+  60          void btn_polling_handle(void)
+  61          {
+  62   1        // Phát hiện cạnh xuống (nhấn nút) - từ 1 xuống 0
+  63   1        if (btn_a_prev == 1 && btn_a_stable == 0)
+  64   1        {
+  65   2          P1_0 = !P1_0;
+  66   2        }
+  67   1        btn_a_prev = btn_a_stable;
+  68   1        
+  69   1        if (btn_b_prev == 1 && btn_b_stable == 0)
+  70   1        {
+  71   2        P1_1 = !P1_1;
+  72   2        }
+  73   1        btn_b_prev = btn_b_stable;
+  74   1        
+  75   1        if (btn_c_prev == 1 && btn_c_stable == 0)
+  76   1        {
+  77   2          P1_2 = !P1_2;
+  78   2        }
+  79   1        btn_c_prev = btn_c_stable;
+  80   1          
+  81   1        if (btn_d_prev == 1 && btn_d_stable == 0)
+  82   1        {
+  83   2          P1_3 = !P1_3;
+  84   2        }
+  85   1        btn_d_prev = btn_d_stable;
+  86   1      }
+  87          
+  88          void setup_isr(void)
+  89          {
+  90   1        TMOD = 0x01;
+  91   1        TH0 = 0xF8;
+  92   1        TL0 = 0x30;
+  93   1        ET0 = 1;
+  94   1        EA = 1;
+  95   1        TR0 = 1;
+  96   1      }
+  97          
+  98          void timer0_isr(void) interrupt 1
+  99          {
+ 100   1        TH0 = 0xF8;
+ 101   1        TL0 = 0x30;
+ 102   1          
+ 103   1        // Debounce cho button A
+ 104   1        if (btn_a == 0)  // Nút đang được nhấn
+ 105   1        {
+ 106   2          if (cnt_a < DEBOUNCE_TIME)
+ 107   2          {
+ 108   3            cnt_a++;
+ 109   3          }
+ 110   2          else
+ 111   2          {
+ 112   3            btn_a_stable = 0;  // Xác nhận nút được nhấn
+ 113   3          }
+ 114   2        }
+ 115   1        else  // Nút không được nhấn
+ 116   1        {
+C51 COMPILER V9.60.7.0   MAIN                                                              12/24/2025 22:20:49 PAGE 3   
+
+ 117   2          if (cnt_a > 0)
+ 118   2          {
+ 119   3            cnt_a--;
+ 120   3          }
+ 121   2          else
+ 122   2          {
+ 123   3            btn_a_stable = 1;  // Xác nhận nút được nhả
+ 124   3          }
+ 125   2        }
+ 126   1        
+ 127   1        // Debounce cho button B
+ 128   1        if (btn_b == 0)
+ 129   1        {
+ 130   2          if (cnt_b < DEBOUNCE_TIME)
+ 131   2          {
+ 132   3            cnt_b++;
+ 133   3          }
+ 134   2          else
+ 135   2          {
+ 136   3            btn_b_stable = 0;
+ 137   3          }
+ 138   2        }
+ 139   1        else
+ 140   1        {
+ 141   2          if (cnt_b > 0)
+ 142   2          {
+ 143   3            cnt_b--;
+ 144   3          }
+ 145   2          else
+ 146   2          {
+ 147   3            btn_b_stable = 1;
+ 148   3          }
+ 149   2        }
+ 150   1        
+ 151   1        // Debounce cho button C
+ 152   1        if (btn_c == 0)
+ 153   1        {
+ 154   2          if (cnt_c < DEBOUNCE_TIME)
+ 155   2          {
+ 156   3            cnt_c++;
+ 157   3          }
+ 158   2          else
+ 159   2          {
+ 160   3            btn_c_stable = 0;
+ 161   3          }
+ 162   2        }
+ 163   1        else
+ 164   1        {
+ 165   2          if (cnt_c > 0)
+ 166   2          {
+ 167   3            cnt_c--;
+ 168   3          }
+ 169   2          else
+ 170   2          {
+ 171   3            btn_c_stable = 1;
+ 172   3          }
+ 173   2        }
+ 174   1        
+ 175   1        // Debounce cho button D
+ 176   1        if (btn_d == 0)
+ 177   1        {
+ 178   2          if (cnt_d < DEBOUNCE_TIME)
+C51 COMPILER V9.60.7.0   MAIN                                                              12/24/2025 22:20:49 PAGE 4   
+
+ 179   2          {
+ 180   3            cnt_d++;
+ 181   3          }
+ 182   2          else
+ 183   2          {
+ 184   3            btn_d_stable = 0;
+ 185   3          }
+ 186   2        }
+ 187   1        else
+ 188   1        {
+ 189   2          if (cnt_d > 0)
+ 190   2          {
+ 191   3            cnt_d--;
+ 192   3          }
+ 193   2          else
+ 194   2          {
+ 195   3            btn_d_stable = 1;
+ 196   3          }
+ 197   2        }
+ 198   1      }
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =    227    ----
+   CONSTANT SIZE    =   ----    ----
+   XDATA SIZE       =   ----    ----
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =      4    ----
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =      8    ----
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)

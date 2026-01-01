@@ -1,0 +1,105 @@
+A51 MACRO ASSEMBLER  DON_LEFTT_RIGHT                                                      12/31/2025 02:06:38 PAGE     1
+
+
+MACRO ASSEMBLER A51 V8.2.7.0
+OBJECT MODULE PLACED IN .\Objects\don_leftt_right.obj
+ASSEMBLER INVOKED BY: C:\Keil_v5\C51\BIN\A51.EXE don_leftt_right.asm SET(SMALL) DEBUG PRINT(.\Listings\don_leftt_right.l
+                      st) OBJECT(.\Objects\don_leftt_right.obj) EP
+
+LOC  OBJ            LINE     SOURCE
+
+0000                   1     ORG 0000H
+                       2     
+0000                   3     BEGIN_ENTRY:
+0000 7800              4         MOV R0, #00H
+                       5         
+0002                   6     LOOP_PATTERN:
+0002 E8                7         MOV A, R0
+0003 90001F            8         MOV DPTR, #PATTERN_TABLE
+0006 93                9         MOVC A, @A+DPTR
+                      10         
+0007 F590             11         MOV P1, A
+0009 1113             12         CALL DELAY200ms
+                      13         
+000B 08               14         INC R0
+000C B826F3           15         CJNE R0, #38, LOOP_PATTERN  ; Gi? nguyên 38 bu?c nhu cu
+                      16         
+000F 7800             17         MOV R0, #00H
+0011 80EF             18         JMP LOOP_PATTERN
+                      19         
+0013                  20     DELAY200ms:
+0013 7AC8             21         MOV R2, #200
+0015                  22     LAP2:
+0015 79C8             23         MOV R1, #200
+0017                  24     LAP1:
+0017 00               25         NOP
+0018 00               26         NOP
+0019 00               27         NOP
+001A D9FB             28         DJNZ R1, LAP1
+001C DAF7             29         DJNZ R2, LAP2
+001E 22               30         RET
+                      31     
+001F                  32     PATTERN_TABLE:
+001F FF               33         DB 11111111B  ; 0: T?t h?t
+0020 FE               34         DB 11111110B  ; 1: B?t d?u t? bit th?p (P2.0)
+0021 FD               35         DB 11111101B  ; 2
+0022 FB               36         DB 11111011B  ; 3
+0023 F7               37         DB 11110111B  ; 4
+0024 EF               38         DB 11101111B  ; 5
+0025 DF               39         DB 11011111B  ; 6
+0026 BF               40         DB 10111111B  ; 7
+0027 7F               41         DB 01111111B  ; 8: Ch?m bit cao (P2.7)
+0028 7E               42         DB 01111110B  ; 9: D?n bit 0
+0029 7D               43         DB 01111101B  ; 10
+002A 7B               44         DB 01111011B  ; 11
+002B 77               45         DB 01110111B  ; 12
+002C 6F               46         DB 01101111B  ; 13
+002D 5F               47         DB 01011111B  ; 14
+002E 3F               48         DB 00111111B  ; 15: D?n du?c 2 LED bên trái
+002F 3E               49         DB 00111110B  ; 16
+0030 3D               50         DB 00111101B  ; 17
+0031 3B               51         DB 00111011B  ; 18
+0032 37               52         DB 00110111B  ; 19
+0033 2F               53         DB 00101111B  ; 20
+0034 1F               54         DB 00011111B  ; 21: D?n du?c 3 LED
+0035 1E               55         DB 00011110B  ; 22
+0036 1D               56         DB 00011101B  ; 23
+0037 1B               57         DB 00011011B  ; 24
+A51 MACRO ASSEMBLER  DON_LEFTT_RIGHT                                                      12/31/2025 02:06:38 PAGE     2
+
+0038 17               58         DB 00010111B  ; 25
+0039 0F               59         DB 00001111B  ; 26: D?n du?c 4 LED
+003A 0E               60         DB 00001110B  ; 27
+003B 0D               61         DB 00001101B  ; 28
+003C 0B               62         DB 00001011B  ; 29
+003D 07               63         DB 00000111B  ; 30: D?n du?c 5 LED
+003E 06               64         DB 00000110B  ; 31
+003F 05               65         DB 00000101B  ; 32
+0040 03               66         DB 00000011B  ; 33: D?n du?c 6 LED
+0041 02               67         DB 00000010B  ; 34
+0042 01               68         DB 00000001B  ; 35: D?n du?c 7 LED
+0043 00               69         DB 00000000B  ; 36: Sáng h?t c? 8 LED
+0044 FF               70         DB 11111111B  ; 37: Reset t?t h?t
+                      71     
+                      72     END
+A51 MACRO ASSEMBLER  DON_LEFTT_RIGHT                                                      12/31/2025 02:06:38 PAGE     3
+
+SYMBOL TABLE LISTING
+------ ----- -------
+
+
+N A M E             T Y P E  V A L U E   ATTRIBUTES
+
+BEGIN_ENTRY. . . .  C ADDR   0000H   A   
+DELAY200MS . . . .  C ADDR   0013H   A   
+LAP1 . . . . . . .  C ADDR   0017H   A   
+LAP2 . . . . . . .  C ADDR   0015H   A   
+LOOP_PATTERN . . .  C ADDR   0002H   A   
+P1 . . . . . . . .  D ADDR   0090H   A   
+PATTERN_TABLE. . .  C ADDR   001FH   A   
+
+
+REGISTER BANK(S) USED: 0 
+
+
+ASSEMBLY COMPLETE.  0 WARNING(S), 0 ERROR(S)

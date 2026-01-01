@@ -1,0 +1,59 @@
+A51 MACRO ASSEMBLER  RIGHT_LEFT                                                           12/31/2025 01:42:58 PAGE     1
+
+
+MACRO ASSEMBLER A51 V8.2.7.0
+OBJECT MODULE PLACED IN .\Objects\right_left.obj
+ASSEMBLER INVOKED BY: C:\Keil_v5\C51\BIN\A51.EXE right_left.asm SET(SMALL) DEBUG PRINT(.\Listings\right_left.lst) OBJECT
+                      (.\Objects\right_left.obj) EP
+
+LOC  OBJ            LINE     SOURCE
+
+                       1     
+0000                   2         ORG 00H             ; Dia chi bat dau chuong trinh
+                       3     
+0000                   4     BEGIN_ENTRY:
+0000 747F              5         MOV A, #01111111B   ; Khoi tao: Bit 7 muc thap (P2.7 tat), cac bit khac muc cao
+                       6         
+0002                   7     MAIN_LOOP:
+0002 F590              8         MOV P1, A           ; Xuat gia tri trong A ra Port 2 de hien thi
+0004 1109              9         ACALL DELAY200MS    ; Goi chuong trinh con tao tre 200ms
+0006 03               10         RR A                ; Xoay phai thanh ghi A (Dich bit 0 sang vi tri ben phai)
+0007 80F9             11         SJMP MAIN_LOOP      ; Quay lai vong lap chinh
+                      12     
+                      13     ; --- CHUONG TRINH CON TAO TRE (DELAY) ---
+0009                  14     DELAY200MS:
+0009 C002             15         PUSH 02H            ; Cat gia tri R2 vao Stack
+000B C001             16         PUSH 01H            ; Cat gia tri R1 vao Stack
+000D 7AC8             17         MOV R2, #200        ; Vong lap ngoai (200 lan)
+000F                  18     LAP2:
+000F 79FA             19         MOV R1, #250        ; Vong lap trong (250 lan)
+0011                  20     LAP1:
+0011 00               21         NOP                 ; Lenh rong ton thoi gian
+0012 00               22         NOP
+0013 D9FC             23         DJNZ R1, LAP1       ; Giam R1, neu khac 0 thi quay lai LAP1
+0015 DAF8             24         DJNZ R2, LAP2       ; Giam R2, neu khac 0 thi quay lai LAP2
+0017 D001             25         POP 01H             ; Lay lai gia tri R1 tu Stack
+0019 D002             26         POP 02H             ; Lay lai gia tri R2 tu Stack
+001B 22               27         RET                 ; Quay ve noi goi ACALL
+                      28     
+                      29         END                 ; Ket thuc tap ma nguon
+A51 MACRO ASSEMBLER  RIGHT_LEFT                                                           12/31/2025 01:42:58 PAGE     2
+
+SYMBOL TABLE LISTING
+------ ----- -------
+
+
+N A M E             T Y P E  V A L U E   ATTRIBUTES
+
+BEGIN_ENTRY. . . .  C ADDR   0000H   A   
+DELAY200MS . . . .  C ADDR   0009H   A   
+LAP1 . . . . . . .  C ADDR   0011H   A   
+LAP2 . . . . . . .  C ADDR   000FH   A   
+MAIN_LOOP. . . . .  C ADDR   0002H   A   
+P1 . . . . . . . .  D ADDR   0090H   A   
+
+
+REGISTER BANK(S) USED: 0 
+
+
+ASSEMBLY COMPLETE.  0 WARNING(S), 0 ERROR(S)

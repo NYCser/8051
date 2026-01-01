@@ -1,0 +1,134 @@
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                    12/11/2025  01:34:22  PAGE 1
+
+
+BL51 BANKED LINKER/LOCATER V6.22.4.0, INVOKED BY:
+C:\USERS\MINHN\APPDATA\LOCAL\KEIL_V5\C51\BIN\BL51.EXE .\Objects\main.obj TO .\Objects\Bai2_4 PRINT (.\Listings\Bai2_4.m5
+>> 1) RAMSIZE (256)
+
+
+MEMORY MODEL: SMALL
+
+
+INPUT MODULES INCLUDED:
+  .\Objects\main.obj (MAIN)
+  C:\USERS\MINHN\APPDATA\LOCAL\KEIL_V5\C51\LIB\C51S.LIB (?C_STARTUP)
+  C:\USERS\MINHN\APPDATA\LOCAL\KEIL_V5\C51\LIB\C51S.LIB (?C_INIT)
+
+
+LINK MAP OF MODULE:  .\Objects\Bai2_4 (MAIN)
+
+
+            TYPE    BASE      LENGTH    RELOCATION   SEGMENT NAME
+            -----------------------------------------------------
+
+            * * * * * * *   D A T A   M E M O R Y   * * * * * * *
+            REG     0000H     0008H     ABSOLUTE     "REG BANK 0"
+            DATA    0008H     0013H     UNIT         ?DT?MAIN
+            IDATA   001BH     0001H     UNIT         ?STACK
+
+            * * * * * * *   C O D E   M E M O R Y   * * * * * * *
+            CODE    0000H     0003H     ABSOLUTE     
+                    0003H     0008H                  *** GAP ***
+            CODE    000BH     0003H     ABSOLUTE     
+                    000EH     07F2H                  *** GAP ***
+            CODE    0800H     008CH     UNIT         ?C_C51STARTUP
+            CODE    088CH     002FH     UNIT         ?PR?ISR_TIMER0?MAIN
+            CODE    08BBH     0020H     UNIT         ?PR?_DELAY_MS?MAIN
+            CODE    08DBH     001DH     UNIT         ?PR?MAIN?MAIN
+            CODE    08F8H     001AH     UNIT         ?C_INITSEG
+            CODE    0912H     0014H     UNIT         ?PR?SETUP_LED7SEG_TIMER0_2MS?MAIN
+
+
+
+OVERLAY MAP OF MODULE:   .\Objects\Bai2_4 (MAIN)
+
+
+SEGMENT
+  +--> CALLED SEGMENT
+---------------------
+?C_C51STARTUP
+  +--> ?PR?MAIN?MAIN
+  +--> ?C_INITSEG
+
+?PR?MAIN?MAIN
+  +--> ?PR?SETUP_LED7SEG_TIMER0_2MS?MAIN
+  +--> ?PR?_DELAY_MS?MAIN
+
+
+
+SYMBOL TABLE OF MODULE:  .\Objects\Bai2_4 (MAIN)
+
+  VALUE           TYPE          NAME
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  12/11/2025  01:34:22  PAGE 2
+
+
+  ----------------------------------
+
+  -------         MODULE        MAIN
+  C:0000H         SYMBOL        _ICE_DUMMY_
+  D:0080H         PUBLIC        P0
+  D:00A0H         PUBLIC        P2
+  C:088CH         PUBLIC        ISR_Timer0
+  D:00A8H         PUBLIC        IE
+  D:0008H         PUBLIC        index
+  C:08DBH         PUBLIC        main
+  D:0009H         PUBLIC        led7seg
+  D:0089H         PUBLIC        TMOD
+  D:008CH         PUBLIC        TH0
+  D:008AH         PUBLIC        TL0
+  C:08BBH         PUBLIC        _delay_ms
+  B:0088H.4       PUBLIC        TR0
+  D:0011H         PUBLIC        digit_patterns
+  C:0912H         PUBLIC        setup_led7seg_timer0_2ms
+  -------         PROC          _DELAY_MS
+  D:0006H         SYMBOL        ms
+  -------         DO            
+  D:0004H         SYMBOL        i
+  D:0002H         SYMBOL        j
+  -------         ENDDO         
+  C:08BBH         LINE#         24
+  C:08BBH         LINE#         26
+  C:08C5H         LINE#         27
+  C:08DAH         LINE#         28
+  -------         ENDPROC       _DELAY_MS
+  -------         PROC          ISR_TIMER0
+  C:088CH         LINE#         30
+  C:0895H         LINE#         32
+  C:0898H         LINE#         33
+  C:089BH         LINE#         36
+  C:08A3H         LINE#         37
+  C:08AFH         LINE#         39
+  C:08B1H         LINE#         40
+  C:08B4H         LINE#         41
+  -------         ENDPROC       ISR_TIMER0
+  -------         PROC          SETUP_LED7SEG_TIMER0_2MS
+  C:0912H         LINE#         43
+  C:0912H         LINE#         44
+  C:0915H         LINE#         45
+  C:0917H         LINE#         47
+  C:091AH         LINE#         48
+  C:091DH         LINE#         49
+  C:0920H         LINE#         51
+  C:0923H         LINE#         52
+  C:0925H         LINE#         53
+  -------         ENDPROC       SETUP_LED7SEG_TIMER0_2MS
+  -------         PROC          MAIN
+  C:08DBH         LINE#         55
+  C:08DBH         LINE#         56
+  C:08DEH         LINE#         58
+  C:08DEH         LINE#         59
+  C:08E0H         LINE#         60
+  C:08EFH         LINE#         61
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  12/11/2025  01:34:22  PAGE 3
+
+
+  C:08F6H         LINE#         62
+  -------         ENDPROC       MAIN
+  -------         ENDMOD        MAIN
+
+******************************************************************************
+* RESTRICTED VERSION WITH 0800H BYTE CODE SIZE LIMIT; USED: 009CH BYTE ( 7%) *
+******************************************************************************
+
+Program Size: data=28.0 xdata=0 code=300
+LINK/LOCATE RUN COMPLETE.  0 WARNING(S),  0 ERROR(S)

@@ -1,0 +1,87 @@
+C51 COMPILER V9.60.7.0   MAIN                                                              12/11/2025 01:12:22 PAGE 1   
+
+
+C51 COMPILER V9.60.7.0, COMPILATION OF MODULE MAIN
+OBJECT MODULE PLACED IN .\Objects\main.obj
+COMPILER INVOKED BY: C:\Users\minhn\AppData\Local\Keil_v5\C51\BIN\C51.EXE main.c OPTIMIZE(8,SPEED) BROWSE DEBUG OBJECTEX
+                    -TEND PRINT(.\Listings\main.lst) TABS(2) OBJECT(.\Objects\main.obj)
+
+line level    source
+
+   1          #include <REGX51.H>
+   2          
+   3          unsigned int count = 0;
+   4          int tmp = 0;
+   5          
+   6          unsigned char led_pattern[] = {
+   7            0xFF,
+   8            0xFE,
+   9            0xFC, 
+  10            0xF8,
+  11            0xF0,
+  12            0xE0,
+  13            0xC0,
+  14            0x80,
+  15            0x00
+  16          };
+  17          
+  18          void timer_setup(void)
+  19          {
+  20   1        TMOD = 0x10;
+  21   1        
+  22   1        TH1 = 0xD8;
+  23   1        TL1 = 0xF0;
+  24   1        
+  25   1        ET1 = 1;
+  26   1        EA = 1;
+  27   1        
+  28   1        TR1 = 1;
+  29   1      }
+  30          
+  31          void timer1_isr(void) interrupt 3
+  32          {
+  33   1        TH1 = 0xD8; 
+  34   1        TL1 = 0xF0;
+  35   1        
+  36   1        count++;
+  37   1        if (count >= 20)
+  38   1        {
+  39   2          count = 0;
+  40   2          
+  41   2          tmp++;
+  42   2          
+  43   2          if (tmp >= 9)
+  44   2          {
+  45   3            tmp = 0;
+  46   3          }
+  47   2          
+  48   2          P2 = led_pattern[tmp];
+  49   2        }
+  50   1      }
+  51          
+  52          void main(void)
+  53          {
+  54   1        P2 = 0xFF;
+C51 COMPILER V9.60.7.0   MAIN                                                              12/11/2025 01:12:22 PAGE 2   
+
+  55   1        timer_setup();
+  56   1        
+  57   1        while (1) 
+  58   1        {
+  59   2      
+  60   2        }
+  61   1      }
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =    101    ----
+   CONSTANT SIZE    =   ----    ----
+   XDATA SIZE       =   ----    ----
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =     13    ----
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =   ----    ----
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)

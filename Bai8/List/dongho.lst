@@ -1,0 +1,148 @@
+A51 MACRO ASSEMBLER  DONGHO                                                               12/31/2025 06:05:11 PAGE     1
+
+
+MACRO ASSEMBLER A51 V8.2.7.0
+OBJECT MODULE PLACED IN .\Objects\dongho.obj
+ASSEMBLER INVOKED BY: C:\Keil_v5\C51\BIN\A51.EXE dongho.asm SET(SMALL) DEBUG PRINT(.\Listings\dongho.lst) OBJECT(.\Objec
+                      ts\dongho.obj) EP
+
+LOC  OBJ            LINE     SOURCE
+
+                       1     ;-----------------------------------------------------------
+                       2     ; CHUONG TRINH: DONG HO [MM:SS] QUET 4 LED (DUNG U9 DE QUET)
+                       3     ; PORT P0: DU LIEU DOAN (SEGMENTS a-g)
+                       4     ; PORT P2: CHON LED (QUA IC GIAI MA U9: P2.2, P2.3, P2.4)
+                       5     ;-----------------------------------------------------------
+                       6     
+  0080                 7     SEGMENT_PORT EQU P0
+  00A0                 8     SELECT_PINS  EQU P2
+                       9     
+                      10     ; O NHO DU LIEU
+  0030                11     SEC_UNIT DATA 30H    ; Giay hang don vi
+  0031                12     SEC_TEN  DATA 31H    ; Giay hang chuc
+  0032                13     MIN_UNIT DATA 32H    ; Phut hang don vi
+  0033                14     MIN_TEN  DATA 33H    ; Phut hang chuc
+  0034                15     TICKS    DATA 34H    ; Bien tao tre 1 giay
+                      16     
+0000                  17     ORG 0000H
+0000 802E             18         SJMP MAIN
+                      19     
+0030                  20     ORG 0030H
+0030                  21     MAIN:
+0030 753000           22         MOV SEC_UNIT, #0
+0033 753100           23         MOV SEC_TEN,  #0
+0036 753200           24         MOV MIN_UNIT, #0
+0039 753300           25         MOV MIN_TEN,  #0
+003C 753464           26         MOV TICKS, #100      ; 100 chu ky quet x 10ms = 1 giay
+                      27     
+003F                  28     CLOCK_LOOP:
+                      29         ; --- BUOC 1: QUET 4 LED TREN PHAN CUNG ---
+                      30         
+                      31         ; LED 0 (Giay don vi) - Chon Y0 cua U9
+003F 53A0E3           32         ANL SELECT_PINS, #11100011B ; Xoa P2.2, P2.3, P2.4 -> Ma 000 (Y0)
+0042 E530             33         MOV A, SEC_UNIT
+0044 1195             34         ACALL SHOW_AND_WAIT
+                      35     
+                      36         ; LED 1 (Giay hang chuc) - Chon Y1 cua U9
+0046 43A004           37         ORL SELECT_PINS, #00000100B ; P2.4=0, P2.3=0, P2.2=1 -> Ma 001 (Y1)
+0049 E531             38         MOV A, SEC_TEN
+004B 1195             39         ACALL SHOW_AND_WAIT
+                      40     
+                      41         ; LED 2 (Phut don vi) - Chon Y2 cua U9
+004D E5A0             42         MOV A, SELECT_PINS
+004F 54E3             43         ANL A, #11100011B
+0051 4408             44         ORL A, #00001000B           ; Ma 010 (Y2)
+0053 F5A0             45         MOV SELECT_PINS, A
+0055 E532             46         MOV A, MIN_UNIT
+0057 1195             47         ACALL SHOW_AND_WAIT
+                      48     
+                      49         ; LED 3 (Phut hang chuc) - Chon Y3 cua U9
+0059 E5A0             50         MOV A, SELECT_PINS
+005B 54E3             51         ANL A, #11100011B
+005D 440C             52         ORL A, #00001100B           ; Ma 011 (Y3)
+005F F5A0             53         MOV SELECT_PINS, A
+0061 E533             54         MOV A, MIN_TEN
+0063 1195             55         ACALL SHOW_AND_WAIT
+                      56     
+                      57         ; --- BUOC 2: KIEM TRA DU 1 GIAY CHUA ---
+A51 MACRO ASSEMBLER  DONGHO                                                               12/31/2025 06:05:11 PAGE     2
+
+0065 D534D7           58         DJNZ TICKS, CLOCK_LOOP
+0068 753464           59         MOV TICKS, #100             ; Reset bien dem giay
+                      60     
+                      61         ; --- BUOC 3: TANG THOI GIAN ---
+006B 0530             62         INC SEC_UNIT
+006D E530             63         MOV A, SEC_UNIT
+006F B40ACD           64         CJNE A, #10, CLOCK_LOOP
+0072 753000           65         MOV SEC_UNIT, #0
+                      66     
+0075 0531             67         INC SEC_TEN
+0077 E531             68         MOV A, SEC_TEN
+0079 B406C3           69         CJNE A, #6, CLOCK_LOOP
+007C 753100           70         MOV SEC_TEN, #0
+                      71     
+007F 0532             72         INC MIN_UNIT
+0081 E532             73         MOV A, MIN_UNIT
+0083 B40AB9           74         CJNE A, #10, CLOCK_LOOP
+0086 753200           75         MOV MIN_UNIT, #0
+                      76     
+0089 0533             77         INC MIN_TEN
+008B E533             78         MOV A, MIN_TEN
+008D B406AF           79         CJNE A, #6, CLOCK_LOOP
+0090 753300           80         MOV MIN_TEN, #0
+                      81     
+0093 80AA             82         SJMP CLOCK_LOOP
+                      83     
+                      84     ; --- HAM HIEN THI VA TRE DE MAT NGUOI KIP NHIN ---
+0095                  85     SHOW_AND_WAIT:
+0095 9000AA           86         MOV DPTR, #DIGIT_PATTERNS
+0098 93               87         MOVC A, @A+DPTR
+0099 F580             88         MOV SEGMENT_PORT, A
+009B 11A1             89         ACALL DELAY_2MS
+009D 758000           90         MOV SEGMENT_PORT, #00H      ; Chong lem (Clear display)
+00A0 22               91         RET
+                      92     
+                      93     ; --- HAM TRE 2MS ---
+00A1                  94     DELAY_2MS:
+00A1 7A04             95         MOV R2, #4
+00A3 79FA             96     D2: MOV R1, #250
+00A5 D9FE             97         DJNZ R1, $
+00A7 DAFA             98         DJNZ R2, D2
+00A9 22               99         RET
+                     100     
+00AA                 101     DIGIT_PATTERNS:
+                     102         ; Ma cho LED Cathode Chung (0-9)
+00AA 3F065B4F        103         DB 3FH, 06H, 5BH, 4FH, 66H, 6DH, 7DH, 07H, 7FH, 6FH
+00AE 666D7D07                
+00B2 7F6F                    
+                     104     
+                     105     END
+A51 MACRO ASSEMBLER  DONGHO                                                               12/31/2025 06:05:11 PAGE     3
+
+SYMBOL TABLE LISTING
+------ ----- -------
+
+
+N A M E             T Y P E  V A L U E   ATTRIBUTES
+
+CLOCK_LOOP . . . .  C ADDR   003FH   A   
+D2 . . . . . . . .  C ADDR   00A3H   A   
+DELAY_2MS. . . . .  C ADDR   00A1H   A   
+DIGIT_PATTERNS . .  C ADDR   00AAH   A   
+MAIN . . . . . . .  C ADDR   0030H   A   
+MIN_TEN. . . . . .  D ADDR   0033H   A   
+MIN_UNIT . . . . .  D ADDR   0032H   A   
+P0 . . . . . . . .  D ADDR   0080H   A   
+P2 . . . . . . . .  D ADDR   00A0H   A   
+SEC_TEN. . . . . .  D ADDR   0031H   A   
+SEC_UNIT . . . . .  D ADDR   0030H   A   
+SEGMENT_PORT . . .  D ADDR   0080H   A   
+SELECT_PINS. . . .  D ADDR   00A0H   A   
+SHOW_AND_WAIT. . .  C ADDR   0095H   A   
+TICKS. . . . . . .  D ADDR   0034H   A   
+
+
+REGISTER BANK(S) USED: 0 
+
+
+ASSEMBLY COMPLETE.  0 WARNING(S), 0 ERROR(S)
